@@ -20,9 +20,12 @@ public class ReminderReceiver extends BroadcastReceiver {
             ReminderScheduler.scheduleSaved(context);
             return;
         }
-        if (!isAdhan && ReminderScheduler.quietHoursActive(context)) {
-            ReminderScheduler.scheduleSaved(context);
-            return;
+        if (ReminderScheduler.quietHoursActive(context)) {
+            // الأذان لا يتأثر بساعات الهدوء (مثل أذان الصفحة)؛ بقية التذكيرات تتأجل.
+            if (!isAdhan) {
+                ReminderScheduler.scheduleSaved(context);
+                return;
+            }
         }
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
