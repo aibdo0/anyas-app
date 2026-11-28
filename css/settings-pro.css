@@ -12,7 +12,7 @@ html:root[data-theme] body #page-settings .settings-section-toggle::before { pos
 html:root[data-theme] body #page-settings .settings-section-toggle::after { display: grid; place-items: center; width: 32px; height: 32px; margin-top: -8px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-soft); color: var(--gold-dark); font-size: 16px; line-height: 1; }
 html:root[data-theme] body #page-settings:not(#xa):not(#xb) .settings-section-toggle[aria-expanded="true"] { border-color: var(--gold) !important; border-radius: 18px 18px 0 0 !important; border-bottom-color: var(--line) !important; margin-bottom: 0 !important; }
 html:root[data-theme] body #page-settings .settings-section-toggle[aria-expanded="true"] + .settings-card { margin: 0 0 6px !important; border-top: 0 !important; border-radius: 0 0 18px 18px !important; border-color: var(--gold) !important; box-shadow: none !important; }
-html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel1"]::before { content: "الاسم والاهتزاز"; }
+html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel1"]::before { content: "الاهتزاز"; }
 html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel2"]::before { content: "الوضع واللغة وتنسيق الوقت"; }
 html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel3"]::before { content: "طريقة الحساب والموقع والمتابعة"; }
 html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel4"]::before { content: "تذكيرات الصلاة والأذكار"; }
