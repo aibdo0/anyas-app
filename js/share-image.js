@@ -44,6 +44,41 @@
     ctx.restore();
   }
 
+  // بطاقة مواقيت الصلاة: المدينة والتاريخ والمواقيت بتنسيق مرتب (text = JSON: {city, date, rows:[[name,time],...]}).
+  function drawPrayer(ctx, json, ST) {
+    var d = {}; try { d = JSON.parse(json) || {}; } catch (e) { d = {}; }
+    var rows = Array.isArray(d.rows) ? d.rows : [];
+    var GOLD = ST.gold, GOLD2 = ST.gold2, FG = ST.fg;
+    ctx.fillStyle = GOLD; ctx.font = "800 54px Tajawal, sans-serif";
+    ctx.fillText("مواقيت الصلاة", W / 2, 250);
+    var tw = ctx.measureText("مواقيت الصلاة").width;
+    ctx.strokeStyle = GOLD2; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(W / 2 - tw / 2 - 150, 234); ctx.lineTo(W / 2 - tw / 2 - 30, 234); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 + tw / 2 + 30, 234); ctx.lineTo(W / 2 + tw / 2 + 150, 234); ctx.stroke();
+    var city = String(d.city || ""), csize = 96;
+    for (; csize >= 52; csize -= 4) { ctx.font = "800 " + csize + "px Tajawal, sans-serif"; if (ctx.measureText(city).width <= W - 240) break; }
+    ctx.fillStyle = FG; ctx.fillText(city, W / 2, 400);
+    ctx.fillStyle = ST.light ? "rgba(59,42,20,.72)" : "rgba(255,248,232,.72)"; ctx.font = "500 42px Tajawal, sans-serif";
+    ctx.fillText(String(d.date || ""), W / 2, 478);
+    var x0 = 130, x1 = W - 130, top = 560, rh = 168, n = rows.length || 1, h = rh * n;
+    ctx.fillStyle = ST.light ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.06)";
+    ctx.strokeStyle = ST.light ? "rgba(138,106,46,.35)" : "rgba(227,201,143,.28)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, top, x1 - x0, h, 40) : ctx.rect(x0, top, x1 - x0, h); ctx.fill(); ctx.stroke();
+    rows.forEach(function (r, i) {
+      var cy = top + i * rh + rh / 2;
+      if (i) { ctx.strokeStyle = ST.light ? "rgba(138,106,46,.22)" : "rgba(227,201,143,.16)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0 + 50, top + i * rh); ctx.lineTo(x1 - 50, top + i * rh); ctx.stroke(); }
+      ctx.textAlign = "right"; ctx.fillStyle = FG; ctx.font = "700 60px Tajawal, sans-serif";
+      ctx.fillText(String(r[0]), x1 - 60, cy + 20);
+      ctx.textAlign = "left"; ctx.fillStyle = GOLD; ctx.font = "800 64px Tajawal, sans-serif";
+      ctx.direction = "ltr"; ctx.fillText(String(r[1]), x0 + 60, cy + 22); ctx.direction = "rtl";
+    });
+    ctx.textAlign = "center";
+    ctx.fillStyle = ST.light ? "#3b2a14" : "#fff"; ctx.font = "800 64px Tajawal, sans-serif";
+    ctx.fillText("أنياس", W / 2, H - 150);
+    ctx.fillStyle = ST.light ? "rgba(59,42,20,.7)" : "rgba(255,255,255,.7)"; ctx.font = "500 32px Tajawal, sans-serif";
+    ctx.fillText("رفيقك اليومي للصلاة والذكر", W / 2, H - 100);
+  }
+
   async function render(kind, text, reference, styleKey) {
     var ST = STYLES[styleKey] || STYLES.photo, GOLD = ST.gold, GOLD2 = ST.gold2;
     try {
@@ -60,7 +95,7 @@
 
     if (ST.pattern) { drawPattern(ctx, "rgba(232,207,143,.12)"); }
     if (ST.stars) { drawStars(ctx); }
-    var photo = styleKey && styleKey !== "photo" ? null : await loadImage("assets/prayer-hero.jpg");
+    var photo = (styleKey && styleKey !== "photo") || kind === "prayer" ? null : await loadImage("assets/prayer-hero.jpg");
     if (photo) {
       var ph = 760, scale = Math.max(W / photo.width, ph / photo.height);
       var dw = photo.width * scale, dh = photo.height * scale;
@@ -78,6 +113,8 @@
     ctx.strokeRect(54, 54, W - 108, H - 108);
     ctx.strokeStyle = "rgba(227,201,143,.22)"; ctx.lineWidth = 1.5;
     ctx.strokeRect(72, 72, W - 144, H - 144);
+
+    if (kind === "prayer") { drawPrayer(ctx, text, ST); return canvas; }
 
     // العنوان بين خطين ذهبيين
     var title = kind === "dhikr" ? "من حصن المسلم" : kind === "verse" ? "من القرآن الكريم" : kind === "ayah" ? "آية اليوم" : "حديث اليوم";
@@ -158,20 +195,21 @@
     }
   }
 
-  async function sendCanvas(canvas, ref, tell) {
+  async function sendCanvas(canvas, ref, tell, fname) {
+    fname = fname || "anyas-ayah.png";
     try {
       if (window.AnyasAndroid && typeof window.AnyasAndroid.shareImage === "function") {
         window.AnyasAndroid.shareImage(toBase64(canvas), ref || "آية");
         tell(""); return;
       }
       var blob = await toBlob(canvas);
-      var file = new File([blob], "anyas-ayah.png", { type: "image/png" });
+      var file = new File([blob], fname, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: ref || "آية" });
         tell("");
       } else {
         var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "anyas-ayah.png";
+        a.href = URL.createObjectURL(blob); a.download = fname;
         document.body.appendChild(a); a.click(); a.remove();
         tell("تم حفظ الصورة.");
       }
@@ -214,7 +252,13 @@
     draw();
   }
 
-  window.anyasShareImage = { render: render, share: share, shareCustom: shareCustom };
+  async function sharePrayerCard(data, styleKey, tell) {
+    var c = await render("prayer", JSON.stringify(data), "مواقيت الصلاة", styleKey || "night");
+    await sendCanvas(c, "مواقيت الصلاة", tell || function () {}, "anyas-prayer-times.png");
+    return c;
+  }
+
+  window.anyasShareImage = { sharePrayerCard: sharePrayerCard, render: render, share: share, shareCustom: shareCustom };
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-share-daily]").forEach(function (btn) {
