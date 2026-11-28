@@ -890,4 +890,19 @@ function paintPager(list) {
   if (!pos) return;
   const toAr = v => String(v).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   pos.textContent = `${toAr((window.__zikrIdx || 0) + 1)} من ${toAr(list.children.length)}`;
+  fitPagerHeight(list);
+}
+
+// ارتفاع القائمة = ارتفاع الذكر الظاهر فقط، حتى لا يمتد لأطول ذكر في القائمة ويترك فراغًا تحت الأقصر.
+function fitPagerHeight(list) {
+  const sync = () => {
+    const card = list.children[window.__zikrIdx || 0];
+    if (card) list.style.height = card.offsetHeight + "px";
+  };
+  sync();
+  if (typeof ResizeObserver === "function") {
+    if (list.__fitRO) list.__fitRO.disconnect();
+    list.__fitRO = new ResizeObserver(sync);
+    [...list.children].forEach(c => list.__fitRO.observe(c));
+  }
 }
