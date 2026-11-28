@@ -16,5 +16,29 @@ html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls
 html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel2"]::before { content: "الوضع واللغة وتنسيق الوقت"; }
 html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel3"]::before { content: "طريقة الحساب والموقع والمتابعة"; }
 html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel4"]::before { content: "تذكيرات الصلاة والأذكار"; }
-html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel5"]::before { content: "النسخ الاحتياطي وإدارة البيانات"; }
+html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel6"]::before { content: "النسخ الاحتياطي وإدارة البيانات"; }
+html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel5"]::before { content: "الأذان والأصوات والمستوى والاختبار"; }
 html:root[data-theme] body #page-settings:not(#xa):not(#xb) .settings-section-toggle { margin: 8px 0 0 !important; }
+/* الصوت والتنبيهات: عنوان مسطح وبطاقات هادئة بنفس لغة الصفحة */
+html:root[data-theme] body #page-settings .audio-library-heading { position: relative; margin: 22px 2px 10px; padding: 4px 4px 12px; border-bottom: 1px solid var(--line); text-align: start; }
+html:root[data-theme] body #page-settings .audio-library-heading::after { content: ""; position: absolute; inset-inline-start: 4px; bottom: -1px; width: 44px; height: 2px; border-radius: 2px; background: var(--gold); }
+html:root[data-theme] body #page-settings .audio-library-kicker { display: none; }
+html:root[data-theme] body #page-settings .audio-library-heading h2 { margin: 0; font-family: "Tajawal", system-ui, sans-serif; font-size: 22px !important; font-weight: 800; color: var(--ink); }
+html:root[data-theme] body #page-settings .audio-library-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+html:root[data-theme] body #page-settings .audio-library-intro { min-height: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface) !important; box-shadow: none; }
+html:root[data-theme] body #page-settings .audio-library-intro-icon { width: 44px; height: 44px; border-radius: 14px; background: var(--surface-soft) !important; color: var(--gold-dark) !important; box-shadow: none; }
+html:root[data-theme] body #page-settings .audio-library-intro-copy small { color: var(--gold-dark) !important; font-size: 12px; }
+html:root[data-theme] body #page-settings .audio-library-intro-copy strong { color: var(--ink) !important; font-size: 17px; }
+html:root[data-theme] body #page-settings .audio-library-intro-copy span { color: var(--muted) !important; font-size: 12px; }
+html:root[data-theme] body #page-settings .master-audio-volume-control { border: 1px solid var(--line) !important; border-radius: 16px; background: var(--surface-soft) !important; box-shadow: none !important; color: var(--ink) !important; }
+html:root[data-theme] body #page-settings .master-audio-volume-control strong,
+html:root[data-theme] body #page-settings .master-audio-volume-control output { color: var(--ink) !important; }
+html:root[data-theme] body #page-settings .master-audio-volume-control small,
+html:root[data-theme] body #page-settings .master-audio-volume-control .audio-volume-scale,
+html:root[data-theme] body #page-settings .master-audio-volume-control .audio-volume-status { color: var(--muted) !important; }
+html:root[data-theme] body #page-settings .master-audio-volume-control output,
+html:root[data-theme] body #page-settings .master-audio-volume-control .audio-mute-toggle { border: 1px solid var(--line) !important; background: var(--surface) !important; color: var(--gold-dark) !important; }
+html:root[data-theme] body #page-settings .master-audio-volume-control .audio-volume-icon { background: var(--surface) !important; color: var(--gold-dark) !important; border: 1px solid var(--line); }
+html:root[data-theme] body #page-settings .audio-group-card { display: grid; gap: 12px; padding: 14px !important; }
+html:root[data-theme] body #page-settings .audio-group-card .audio-library-card { margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html:root[data-theme] body #page-settings .audio-group-card .optional-audio-manager { margin: 0; }
