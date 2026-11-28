@@ -1,0 +1,3 @@
+/* مسافة آخر الصفحة: مقدار واحد يكفي الشريط السفلي فقط (كان يتراكم padding الصفحة + padding التطبيق، فيظهر فراغ كبير). */
+html:root body .app { padding-bottom: 0 !important; }
+html:root body :is(.page, #page-home, #page-more, #page-quran, #page-azkar-detail, #page-prayer-schedule, #page-city-picker, #page-about, #page-privacy, #page-notifications) { padding-bottom: calc(var(--nav-height, 76px) + 28px + env(safe-area-inset-bottom, 0px)) !important; min-height: 0 !important; }
