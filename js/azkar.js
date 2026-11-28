@@ -796,15 +796,28 @@ document.addEventListener(
     } catch (error) { return now.getHours() * 60 + now.getMinutes(); }
   }
 
+  function cityDateKey() {
+    let zone;
+    try {
+      const saved = JSON.parse(localStorage.getItem("anyas_manual_location") || "null");
+      if (saved && saved.timezone) zone = saved.timezone;
+    } catch (error) { /* device zone */ }
+    try { return new Intl.DateTimeFormat("en-CA", zone ? { timeZone: zone } : {}).format(new Date()); }
+    catch (error) { return new Intl.DateTimeFormat("en-CA").format(new Date()); }
+  }
+
   function currentAfterPrayer() {
     const timings = window.todayTimings;
     if (!timings || !hasGroundedLocation()) return null;
+    // مواقيت قديمة (يوم سابق بتوقيت المدينة): لا نعرض البطاقة حتى تتحدّث.
+    if (String(window.anyasPrayerDateKey || "").split("|")[0] !== cityDateKey()) return null;
     const nowMin = minutesInCityZone();
     for (const [key, name] of PRAYERS) {
       const m = /^(\d{1,2}):(\d{2})/.exec(String(timings[key] || ""));
       if (!m) continue;
       const start = Number(m[1]) * 60 + Number(m[2]);
       if (nowMin >= start && nowMin < start + AFTER_PRAYER_MINUTES) return name;
+      if (start + AFTER_PRAYER_MINUTES > 1440 && nowMin < start + AFTER_PRAYER_MINUTES - 1440) return name;
     }
     return null;
   }
