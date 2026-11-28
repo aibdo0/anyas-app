@@ -1964,6 +1964,38 @@ function setupSettingsSectionTabs() {
 
     heading.replaceWith(toggle);
   });
+  reorderSettingsGroups();
+}
+
+// ترتيب مجموعات الإعدادات حسب كثرة الاستخدام، ودمج الاهتزاز في «المظهر والعرض».
+// المعرّفات والمعالجات كما هي؛ يتغير موضع العناصر فقط.
+function reorderSettingsGroups() {
+  const toggles = [...document.querySelectorAll("#page-settings .settings-section-toggle")];
+  const byLabel = (label) => toggles.find((t) => t.textContent.trim() === label);
+  const general = byLabel("عام");
+  const appearance = byLabel("المظهر والعرض");
+  const vibration = document.getElementById("vibrationToggle")?.closest(".setting-row");
+  const appearancePanel = appearance && document.getElementById(appearance.getAttribute("aria-controls"));
+  if (general && appearancePanel && vibration && appearancePanel.parentElement) {
+    appearancePanel.appendChild(vibration);
+    const generalPanel = document.getElementById(general.getAttribute("aria-controls"));
+    generalPanel?.remove();
+    general.remove();
+  }
+  const order = ["الصلاة والمتابعة", "الإشعارات", "الصوت والتنبيهات", "المظهر والعرض", "بياناتك"];
+  const first = byLabel(order[0]);
+  if (!first || !first.parentElement) return;
+  const parent = first.parentElement;
+  const anchor = document.createComment("settings-order");
+  parent.insertBefore(anchor, first);
+  order.forEach((label) => {
+    const t = byLabel(label);
+    if (!t || t.parentElement !== parent) return;
+    const panel = document.getElementById(t.getAttribute("aria-controls"));
+    parent.insertBefore(t, anchor);
+    if (panel) parent.insertBefore(panel, anchor);
+  });
+  anchor.remove();
 }
 
 
