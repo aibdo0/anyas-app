@@ -109,6 +109,14 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const lines = Object.keys(names).map(key => `${names[key]}: ${format(timings[key])}`);
       const text = english ? `Prayer times for ${city}\n${lines.join("\n")}\n\nShared from Anias` : `مواقيت الصلاة في ${city}\n${lines.join("\n")}\n\nمشاركة من تطبيق أنياس`;
       try {
+        if (!english && window.anyasShareImage?.sharePrayerCard && Object.keys(names).every(k => /\d/.test(String(timings[k] || "")))) {
+          const zone = (() => { try { return JSON.parse(localStorage.getItem("anyas_manual_location") || "null")?.timezone || undefined; } catch (e) { return undefined; } })();
+          let date = "";
+          try { date = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: zone }).format(new Date()); } catch (e) { date = ""; }
+          let imageOk = true;
+          await window.anyasShareImage.sharePrayerCard({ city, date, rows: Object.keys(names).map(k => [names[k], format(timings[k])]) }, "night", msg => { if (msg && status) { status.hidden = false; status.textContent = msg; if (/تعذر/.test(msg)) imageOk = false; window.setTimeout(() => { status.hidden = true; }, 2800); } }).catch(() => { imageOk = false; });
+          if (imageOk) return;
+        }
         if (navigator.share) await navigator.share({ title: english ? "Prayer times" : "مواقيت الصلاة", text });
         else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
         else throw new Error("clipboard unavailable");
