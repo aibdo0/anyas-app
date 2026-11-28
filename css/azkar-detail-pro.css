@@ -13,3 +13,6 @@ html:root[data-theme="dark"] body #page-azkar-detail .zikr-count { color: #e3bf8
   #page-azkar-detail .zikr-card::after { inset: 12px; }
   #page-azkar-detail .zikr-text { margin: 4px 0 10px !important; }
 }
+/* ليل + مظهر فاتح: خلفية فاتحة لصفحتي الأذكار كما في يوم المسلم، حتى لا يظهر النص الداكن على خلفية داكنة */
+:root[data-theme="light"][data-time-scene="night"] body:has(#page-azkar.active),
+:root[data-theme="light"][data-time-scene="night"] body:has(#page-azkar-detail.active) { background: var(--page) !important; }
