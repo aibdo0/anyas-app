@@ -119,6 +119,9 @@ final class ReminderScheduler {
     // الأذان التلقائي: منبّه في وقت الصلاة نفسه. setAlarmClock لا يحتاج إذنًا إضافيًا ولا تؤخره إدارة الطاقة.
     private static void scheduleAdhans(Context context, AlarmManager alarm, JSONObject data, JSONObject prayers, float masterVolume) {
         if (!data.optBoolean("autoAdhan", false) || prayers == null) return;
+        // الأوقات المحفوظة تتغير يوميًا: لا نكرر أوقاتًا قديمة أكثر من 3 أيام بعد آخر فتح للتطبيق.
+        long syncedAt = data.optLong("prayersSyncedAt", 0L);
+        if (syncedAt <= 0L || System.currentTimeMillis() - syncedAt > 3L * 24L * 60L * 60L * 1000L) return;
         boolean adhanSound = data.optBoolean("adhanSound", true);
         String normal = adhanFile(data.optString("normalMuezzin", "default"), false);
         String fajr = adhanFile(data.optString("fajrMuezzin", "default"), true);

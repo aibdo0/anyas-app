@@ -1694,6 +1694,7 @@ function syncAndroidNotificationSettings() {
     ayatVoice: localStorage.getItem("anyas_ayatKursiVoice") || "mishary",
     sound: document.getElementById("notificationSound")?.checked === true && !window.anyasAudioMuted,
     volume: masterVolume,
+    prayersSyncedAt: Date.now(),
     autoAdhan: document.getElementById("autoAdhan")?.checked === true,
     adhanSound: !window.anyasAudioMuted,
     normalMuezzin: localStorage.getItem("anyas_normalMuezzin") || "default",
