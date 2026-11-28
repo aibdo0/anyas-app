@@ -191,12 +191,19 @@
   /* عدّاد الصلاة القادمة ومحطات اليوم: من window.nextPrayer و window.todayTimings التي تحسبها وحدة المواقيت */
   function pdate(raw, off) { return typeof window.createPrayerDate === "function" ? window.createPrayerDate(raw, off || 0) : (typeof createPrayerDate === "function" ? createPrayerDate(raw, off || 0) : null); }
   function two(n) { return String(n).padStart(2, "0"); }
+  // يحترم إعداد «تنسيق الوقت» (١٢ أو ٢٤ ساعة) كما تفعل بقية الصفحات.
+  function clock(raw) {
+    var m = String(raw || "").match(/(\d{1,2}):(\d{2})/); if (!m) return "--:--";
+    var h = Number(m[1]);
+    if (typeof window.getTimeFormat === "function" && window.getTimeFormat() === "24") return two(h) + ":" + m[2];
+    return two(h % 12 || 12) + ":" + m[2] + " " + (h >= 12 ? "م" : "ص");
+  }
   function tick() {
     if (!$("ywNextName")) return;
     var np = window.nextPrayer, tm = window.todayTimings, now = new Date();
     if (np && np.time) {
       $("ywNextName").textContent = np.name;
-      $("ywNextTime").textContent = ((String(np.raw || "").match(/\d{1,2}:\d{2}/) || [""])[0]) || two(np.time.getHours()) + ":" + two(np.time.getMinutes());
+      $("ywNextTime").textContent = clock(((String(np.raw || "").match(/\d{1,2}:\d{2}/) || [""])[0]) || two(np.time.getHours()) + ":" + two(np.time.getMinutes()));
       var ms = Math.max(0, np.time - now), s = Math.floor(ms / 1000);
       $("ywCount").textContent = two(Math.floor(s / 3600)) + ":" + two(Math.floor(s % 3600 / 60)) + ":" + two(s % 60);
       var prev = null;
@@ -211,7 +218,7 @@
       var cur = -1;
       PRAYERS.forEach(function (p, i) { var d = pdate(tm[p[0]]); if (d && d <= now) cur = i; });
       var h = PRAYERS.map(function (p, i) {
-        var raw = tm[p[0]] || "", t = (String(raw).match(/\d{1,2}:\d{2}/) || ["--:--"])[0];
+        var raw = tm[p[0]] || "", t = clock(raw);
         var isNext = np && np.name === p[1];
         return '<li class="' + (i === cur ? "is-now" : i < cur ? "is-past" : "") + (isNext ? " is-next" : "") + '"><i></i><strong>' + p[1] + "</strong><small>" + t + "</small></li>";
       }).join("");
