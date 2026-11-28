@@ -1376,7 +1376,7 @@ function setupThemeAndLanguage() {
 
   const updateTimeBackground = () => {
     const hour = new Date().getHours();
-    const scene = hour >= 6 && hour < 18 ? "morning" : "night";
+    const scene = "morning"; // المظهر يحدده المستخدم فقط، لا الساعة
     root.dataset.timeScene = scene;
     root.dataset.autoBackground = timeBackgroundEnabled ? "true" : "false";
     const sceneNames = { morning: "الصباح", night: "الليل" };
