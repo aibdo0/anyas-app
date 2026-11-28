@@ -317,3 +317,8 @@ button.quran-pill { font: inherit; cursor: pointer; -webkit-tap-highlight-color:
 :root[data-theme="dark"] #page-quran .quran-page.quran-open { background: #1b140d !important; }
 #page-quran .quran-page.quran-open .quran-surah-banner { color: #3a2c12; }
 :root[data-theme="dark"] #page-quran .quran-page.quran-open .quran-surah-banner { color: #f1e6d3; }
+/* تركيب أقرب للمرجع: مسافات أوسع حول الكتلة، وكتلة النص أضيق حيث يتسع العرض */
+#page-quran .quran-page.quran-open .quran-surah-banner { margin-top: clamp(40px, 12vh, 110px); }
+#page-quran .quran-page.quran-open .quran-bism { margin-top: clamp(24px, 5vh, 44px); }
+#page-quran .quran-page.quran-open .quran-text { margin-top: clamp(22px, 5vh, 44px); padding-inline: clamp(0px, calc((100vw - 360px) / 2), 44px); }
+#page-quran .quran-page.quran-open .quran-bism + .quran-text { margin-top: 8px; }
