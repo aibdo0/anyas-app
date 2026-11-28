@@ -849,3 +849,14 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
   window.updatePrayerMoment = updatePrayerMoment;
   window.openMosqueDirectory = openMosqueDirectory;
 })();
+
+/* ملء شريط مستوى الصوت بحسب القيمة */
+(function () {
+  function sync() { var r = document.getElementById("adhanVolume"); if (r) r.style.setProperty("--vol", ((Number(r.value) - Number(r.min || 0)) / (Number(r.max || 100) - Number(r.min || 0)) * 100) + "%"); }
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "adhanVolume") sync(); });
+  document.addEventListener("DOMContentLoaded", function () {
+    sync();
+    var o = document.getElementById("volumeValue");
+    if (o && window.MutationObserver) new MutationObserver(sync).observe(o, { childList: true, characterData: true, subtree: true });
+  });
+})();

@@ -212,7 +212,8 @@
       PRAYERS.forEach(function (p, i) { var d = pdate(tm[p[0]]); if (d && d <= now) cur = i; });
       var h = PRAYERS.map(function (p, i) {
         var raw = tm[p[0]] || "", t = (String(raw).match(/\d{1,2}:\d{2}/) || ["--:--"])[0];
-        return '<li class="' + (i === cur ? "is-now" : i < cur ? "is-past" : "") + '"><i></i><strong>' + p[1] + "</strong><small>" + t + "</small></li>";
+        var isNext = np && np.name === p[1];
+        return '<li class="' + (i === cur ? "is-now" : i < cur ? "is-past" : "") + (isNext ? " is-next" : "") + '"><i></i><strong>' + p[1] + "</strong><small>" + t + "</small></li>";
       }).join("");
       if ($("ywTl").dataset.h !== h) { $("ywTl").innerHTML = h; $("ywTl").dataset.h = h; }
     }

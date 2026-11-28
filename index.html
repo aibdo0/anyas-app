@@ -70,12 +70,12 @@
 <link rel="stylesheet" href="css/home-rest.css?v=20261128-1">
 <link rel="stylesheet" href="css/home-hero.css?v=20261128-4">
 <link rel="stylesheet" href="css/adhkar-card.css?v=20261128-1">
-<link rel="stylesheet" href="css/yawm.css?v=20261128-2">
+<link rel="stylesheet" href="css/yawm.css?v=20261129-1">
 <link rel="stylesheet" href="css/nav-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/azkar-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/azkar-detail-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/schedule-pro.css?v=20261128-1">
-<link rel="stylesheet" href="css/settings-pro.css?v=20261128-1">
+<link rel="stylesheet" href="css/settings-pro.css?v=20261129-1">
 <link rel="stylesheet" href="css/more-compose.css?v=20261128-1">
 <link rel="stylesheet" href="css/tasks-fold.css?v=20261128-1">
 <link rel="stylesheet" href="css/worship-head.css?v=20261128-2">
@@ -896,10 +896,6 @@ aria-selected="false"
 
 <div class="settings-card">
 
-<div class="setting-row name-setting-row">
-  <div class="setting-info"><div class="setting-title">اسمك في التحية</div><div class="setting-description">غيّر الاسم فقط، وتبقى عبارة التحية كما هي</div></div>
-  <input id="userNameInput" class="select-control name-input" type="text" maxlength="24" placeholder="أخي المسلم" autocomplete="nickname">
-</div>
 
 
 <div class="setting-row">
@@ -948,16 +944,6 @@ aria-selected="false"
   </div>
 </div>
 
-<div class="setting-row time-background-setting">
-  <div class="setting-info">
-    <div class="setting-title">خلفيات التطبيق حسب الوقت</div>
-    <div class="setting-description" id="timeBackgroundDescription">خلفية صباحية أو ليلية هادئة للتطبيق ويمكنك إيقافها متى شئت</div>
-  </div>
-  <label class="switch" aria-label="تفعيل الخلفيات حسب وقت اليوم">
-    <input id="timeBackgroundToggle" type="checkbox">
-    <span class="switch-track"></span><span class="switch-knob"></span>
-  </label>
-</div>
 
 
 <div class="setting-row">
@@ -1702,11 +1688,10 @@ type="button"
     <span class="audio-volume-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></span>
     <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small>يسري على المعاينات والتنبيهات</small></span>
     <output id="volumeValue">100%</output>
-    <button id="audioMuteToggle" class="audio-mute-toggle" type="button" aria-pressed="false">كتم الصوت</button>
   </div>
   <input id="adhanVolume" type="range" min="0" max="100" step="1" value="100" aria-label="مستوى الصوت لجميع الأصوات">
   <div class="audio-volume-scale" aria-hidden="true"><span>هادئ</span><span>مرتفع</span></div>
-  <p id="audioVolumeStatus" class="audio-volume-status" aria-live="polite">الصوت يعمل</p>
+  <div class="audio-volume-foot"><p id="audioVolumeStatus" class="audio-volume-status" aria-live="polite">الصوت يعمل</p><button id="audioMuteToggle" class="audio-mute-toggle" type="button" aria-pressed="false">كتم الصوت</button></div>
 </div>
 
 <div class="audio-test-panel" aria-label="اختبار الصوت والإشعارات">
@@ -2475,9 +2460,9 @@ type="button"
 <script src="js/optional-audio.js?v=20261014-2"></script>
 <script src="js/settings.js?v=20261125-1"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
-<script src="js/app-enhancements.js?v=20261128-1"></script>
+<script src="js/app-enhancements.js?v=20261129-1"></script>
 <script src="js/daily-devotions.js?v=20261125-4"></script>
-<script src="js/yawm.js?v=20261128-2"></script>
+<script src="js/yawm.js?v=20261129-1"></script>
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261128-1"></script>
 <script src="js/quran.js?v=20261125-2"></script>
