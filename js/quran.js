@@ -500,7 +500,7 @@
       if (txt) body += '<p class="quran-text">' + txt + "</p>";
       if (a > n) { s++; a = 1; } else break;
     }
-    $("quranReader").innerHTML = '<article class="quran-page' + (viewMode() === "verse" ? " quran-verses" : "") + '"><div class="quran-pills"><button type="button" class="quran-pill" data-open="surah">سورة ' + Q.names[st[0] - 1] +
+    $("quranReader").innerHTML = '<article class="quran-page' + (viewMode() === "verse" ? " quran-verses" : (pg <= 2 ? " quran-open" : "")) + '"><div class="quran-pills"><button type="button" class="quran-pill" data-open="surah">سورة ' + Q.names[st[0] - 1] +
       '</button><button type="button" class="quran-pill" data-open="juz">' + JUZ[juzOf(st[0], st[1]) - 1] + "</button></div>" + body +
       '<div class="quran-pageno"><span>' + ar(pg) + '</span></div><button type="button" class="quran-read-confirm" data-read-confirm aria-pressed="' + (readConfirmed(pg) ? "true" : "false") + '">' + confirmLabel(pg) + "</button></article>";
     closeSheet();
