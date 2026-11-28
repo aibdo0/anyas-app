@@ -759,25 +759,90 @@ document.addEventListener(
 
 
 // بطاقة ورد الوقت: صباحًا «ابدأ ورد الصباح» وبعد الظهر «ورد المساء».
+// بعد كل صلاة بـ ٤٥ دقيقة تتحول إلى «أذكار بعد الصلاة»، ولا تظهر إلا إذا كانت المواقيت
+// لمدينة محددة (مدينة مختارة أو موقع GPS فعلي)، وليس لموقع القاهرة الافتراضي.
 (function () {
+  const AFTER_PRAYER_MINUTES = 45;
+  const PRAYERS = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+  let fallbackLocation = false;
+  window.addEventListener("anyas:location-updated", function (event) {
+    fallbackLocation = Boolean(event.detail && event.detail.fallback);
+    update();
+  });
+
+  function hasGroundedLocation() {
+    if (fallbackLocation) return false;
+    try {
+      const saved = JSON.parse(localStorage.getItem("anyas_manual_location") || "null");
+      if (saved && Number.isFinite(Number(saved.latitude)) && Number.isFinite(Number(saved.longitude))) return true;
+    } catch (error) { /* no saved city */ }
+    const loc = window.lastKnownLocation;
+    return Boolean(loc && Number.isFinite(Number(loc.latitude)) && Number.isFinite(Number(loc.longitude))
+      && !(Number(loc.latitude) === 30.0444 && Number(loc.longitude) === 31.2357));
+  }
+
+  // الوقت الحالي بتوقيت المدينة (لا بتوقيت الجهاز) بالدقائق من منتصف الليل.
+  function minutesInCityZone() {
+    let zone = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem("anyas_manual_location") || "null");
+      zone = saved && saved.timezone ? saved.timezone : null;
+    } catch (error) { /* device zone */ }
+    const now = new Date();
+    if (!zone) return now.getHours() * 60 + now.getMinutes();
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+      return Number(parts.find(x => x.type === "hour").value) * 60 + Number(parts.find(x => x.type === "minute").value);
+    } catch (error) { return now.getHours() * 60 + now.getMinutes(); }
+  }
+
+  function cityDateKey() {
+    let zone;
+    try {
+      const saved = JSON.parse(localStorage.getItem("anyas_manual_location") || "null");
+      if (saved && saved.timezone) zone = saved.timezone;
+    } catch (error) { /* device zone */ }
+    try { return new Intl.DateTimeFormat("en-CA", zone ? { timeZone: zone } : {}).format(new Date()); }
+    catch (error) { return new Intl.DateTimeFormat("en-CA").format(new Date()); }
+  }
+
+  function currentAfterPrayer() {
+    const timings = window.todayTimings;
+    if (!timings || !hasGroundedLocation()) return null;
+    // مواقيت قديمة (يوم سابق بتوقيت المدينة): لا نعرض البطاقة حتى تتحدّث.
+    if (String(window.anyasPrayerDateKey || "").split("|")[0] !== cityDateKey()) return null;
+    const nowMin = minutesInCityZone();
+    for (const [key, name] of PRAYERS) {
+      const m = /^(\d{1,2}):(\d{2})/.exec(String(timings[key] || ""));
+      if (!m) continue;
+      const start = Number(m[1]) * 60 + Number(m[2]);
+      if (nowMin >= start && nowMin < start + AFTER_PRAYER_MINUTES) return name;
+      if (start + AFTER_PRAYER_MINUTES > 1440 && nowMin < start + AFTER_PRAYER_MINUTES - 1440) return name;
+    }
+    return null;
+  }
+
   function update() {
     const card = document.getElementById("azkarSmartCard");
     if (!card) return;
     const alt = document.getElementById("azkarSmartAlt");
     const hour = new Date().getHours();
     const morning = hour >= 3 && hour < 15;
-    card.dataset.openWird = morning ? "morning" : "evening";
+    const after = currentAfterPrayer();
+    card.dataset.openWird = after ? "afterPrayer" : (morning ? "morning" : "evening");
+    card.dataset.afterPrayer = after ? "true" : "false";
     if (alt) {
       alt.dataset.openWird = morning ? "evening" : "morning";
       alt.textContent = morning ? "أذكار المساء" : "أذكار الصباح";
     }
-    document.getElementById("azkarSmartTitle").textContent = morning ? "ابدأ ورد الصباح" : "ورد المساء";
-    document.getElementById("azkarSmartSub").textContent = morning ? "ابدأ يومك بالذكر" : "اختم يومك بالذكر";
-    document.getElementById("azkarSmartIcon").textContent = morning ? "☀" : "☾";
+    document.getElementById("azkarSmartTitle").textContent = after ? "أذكار بعد الصلاة" : (morning ? "ابدأ ورد الصباح" : "ورد المساء");
+    document.getElementById("azkarSmartSub").textContent = after ? "بعد صلاة " + after : (morning ? "ابدأ يومك بالذكر" : "اختم يومك بالذكر");
+    document.getElementById("azkarSmartIcon").textContent = after ? "✦" : (morning ? "☀" : "☾");
   }
   document.addEventListener("DOMContentLoaded", update);
   document.addEventListener("visibilitychange", update);
   window.addEventListener("pageshow", update);
+  setInterval(update, 60000);
   update();
 })();
 
