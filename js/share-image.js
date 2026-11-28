@@ -223,7 +223,7 @@
   function shareCustom(text, ref, notify, kind) {
     kind = kind || "verse";
     if (!String(text || "").trim()) return;
-    openPicker(function (st) { return render(kind, text, ref, st); }, ref, notify, undefined, "photo");
+    openPicker(function (st) { return render(kind, text, ref, st); }, ref, notify, "anyas-" + kind + ".png", "photo");
   }
 
   // منتقي الخلفية العام: renderFn(styleKey) يرجع canvas. بعده يظهر اختيار «حفظ/مشاركة».
