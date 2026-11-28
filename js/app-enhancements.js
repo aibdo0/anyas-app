@@ -472,6 +472,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
         gregorianDate.textContent = `${weekday ? `${weekday} · ` : ""}${dayDate.toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}`;
         dateCopy.append(monthLabel, gregorianDate);
         dateHeader.append(dateNumber, dateCopy);
+        const dayTimings = typeof applyPrayerOffsetsToTimings === "function" ? applyPrayerOffsetsToTimings(day.timings) : day.timings;
         const times = document.createElement("div");
         times.className = "schedule-month-times";
         times.setAttribute("aria-label", "مواقيت الصلوات");
@@ -481,16 +482,16 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
           const prayerName = document.createElement("span");
           prayerName.textContent = prayerLabel(key, dayDate);
           const time = document.createElement("strong");
-          time.textContent = formatScheduleTime(day.timings?.[key]);
+          time.textContent = formatScheduleTime(dayTimings?.[key]);
           timeCell.append(prayerName, time);
           times.appendChild(timeCell);
         });
         row.append(dateHeader, times);
         list.appendChild(row);
-        shareRows.push({ d: hijriDay, w: gregorianDate.textContent, fri: dayDate.getDay() === 5, t: prayerKeys.map(key => formatScheduleTime(day.timings?.[key])) });
+        shareRows.push({ d: hijriDay, w: gregorianDate.textContent, fri: dayDate.getDay() === 5, t: prayerKeys.map(key => formatScheduleTime(dayTimings?.[key])) });
       });
       const city = currentCoordinates()?.city || "مدينتك";
-      monthShare = { city, title: `${monthName} ${toArabic(monthYear)} هـ`, heads: prayerKeys.map(k => prayerNames[k]), rows: shareRows, note: "حسب جدول التطبيق، دون تعديلات الدقائق اليدوية" };
+      monthShare = { city, title: `${monthName} ${toArabic(monthYear)} هـ`, heads: prayerKeys.map(k => prayerNames[k]), rows: shareRows, note: (() => { try { return Object.values(getPrayerOffsets()).some(v => parseInt(v, 10)) ? "حسب جدول التطبيق مع تعديلات الدقائق اليدوية" : "حسب جدول التطبيق"; } catch (e) { return "حسب جدول التطبيق"; } })() };
       syncMonthShare();
     }
     function addRow(name, time) {
