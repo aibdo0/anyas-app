@@ -1694,6 +1694,10 @@ function syncAndroidNotificationSettings() {
     ayatVoice: localStorage.getItem("anyas_ayatKursiVoice") || "mishary",
     sound: document.getElementById("notificationSound")?.checked === true && !window.anyasAudioMuted,
     volume: masterVolume,
+    autoAdhan: document.getElementById("autoAdhan")?.checked === true,
+    adhanSound: !window.anyasAudioMuted,
+    normalMuezzin: localStorage.getItem("anyas_normalMuezzin") || "default",
+    fajrMuezzin: localStorage.getItem("anyas_fajrMuezzin") || "default",
     quietHours: window.anyasGetQuietHoursSettings?.() || { enabled: false, start: "22:00", end: "06:00" }
   }));
 }

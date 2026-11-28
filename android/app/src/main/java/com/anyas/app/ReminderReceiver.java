@@ -14,7 +14,13 @@ public class ReminderReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         String id = intent.getStringExtra("id");
         if (id == null) return;
-        if (ReminderScheduler.quietHoursActive(context)) {
+        boolean isAdhan = id.startsWith("adhan_");
+        // التطبيق مفتوح: الأذان يُشغَّل من الصفحة نفسها، فلا نكرره هنا.
+        if (isAdhan && MainActivity.appInForeground) {
+            ReminderScheduler.scheduleSaved(context);
+            return;
+        }
+        if (!isAdhan && ReminderScheduler.quietHoursActive(context)) {
             ReminderScheduler.scheduleSaved(context);
             return;
         }
@@ -37,9 +43,33 @@ public class ReminderReceiver extends BroadcastReceiver {
             try {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(player);
                 else context.startService(player);
-            } catch (Exception ignored) { }
+            } catch (Exception blocked) {
+                // النظام منع بدء خدمة الصوت: نعرض الإشعار بصوت النظام بدل أن يصل صامتًا.
+                showFallbackNotification(context, id, title, body);
+            }
         }
         ReminderScheduler.scheduleSaved(context);
+    }
+
+    private static void showFallbackNotification(Context context, String id, String title, String body) {
+        try {
+            if (Build.VERSION.SDK_INT < 26) return;
+            ReminderScheduler.createChannels(context);
+            NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager == null) return;
+            if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+            Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pending = PendingIntent.getActivity(context, ReminderScheduler.requestCode(id) ^ 0x1f3, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification n = new Notification.Builder(context, "reminders_fallback")
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setColor(Color.rgb(196, 154, 85))
+                    .setContentTitle(title == null ? "أنياس" : title)
+                    .setContentText(body == null ? "حان وقت تذكيرك." : body)
+                    .setAutoCancel(true)
+                    .setContentIntent(pending)
+                    .build();
+            manager.notify(ReminderScheduler.requestCode(id) ^ 0x1f3, n);
+        } catch (Exception ignored) { }
     }
 
     static void showNotification(Context context, String id, String title, String body) {

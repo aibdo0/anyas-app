@@ -109,8 +109,56 @@ final class ReminderScheduler {
                 if (target != null) addDaily(reminders, "notifyLastThird", "الثلث الأخير من الليل", target, "qiyam-al-layl-reminder.mp3");
             }
             for (Reminder reminder : reminders) scheduleOne(context, alarm, reminder, sound, masterVolume);
+            scheduleAdhans(context, alarm, data, prayers, masterVolume);
             if (enabled(enabled, "notifyRainSunnah")) RainReceiver.schedule(context);
             else RainReceiver.cancel(context);
+        } catch (Exception ignored) {
+        }
+    }
+
+    // الأذان التلقائي: منبّه في وقت الصلاة نفسه. setAlarmClock لا يحتاج إذنًا إضافيًا ولا تؤخره إدارة الطاقة.
+    private static void scheduleAdhans(Context context, AlarmManager alarm, JSONObject data, JSONObject prayers, float masterVolume) {
+        if (!data.optBoolean("autoAdhan", false) || prayers == null) return;
+        boolean adhanSound = data.optBoolean("adhanSound", true);
+        String normal = adhanFile(data.optString("normalMuezzin", "default"), false);
+        String fajr = adhanFile(data.optString("fajrMuezzin", "default"), true);
+        String[][] names = {{"Fajr", "الفجر"}, {"Dhuhr", "الظهر"}, {"Asr", "العصر"}, {"Maghrib", "المغرب"}, {"Isha", "العشاء"}};
+        for (String[] n : names) {
+            String t = time(prayers, n[0]);
+            if (t == null) continue;
+            Reminder r = new Reminder("adhan_" + n[0], "حان وقت صلاة " + n[1], t, "الأذان الآن.", "Fajr".equals(n[0]) ? fajr : normal, DAILY);
+            scheduleAdhanAlarm(context, alarm, r, adhanSound, masterVolume);
+        }
+    }
+
+    static String adhanFile(String choice, boolean isFajr) {
+        if (isFajr) return "fajr.mp3";
+        if ("ahmedAlNafis".equals(choice)) return "ahmed-al-nafis-normal.mp3";
+        if ("ahmedAlNafisOld".equals(choice)) return "ahmed-al-nafis-old-normal.mp3";
+        return "adhan.mp3";
+    }
+
+    private static void scheduleAdhanAlarm(Context context, AlarmManager alarm, Reminder reminder, boolean sound, float masterVolume) {
+        try {
+            Calendar target = Calendar.getInstance();
+            String[] parts = reminder.time.split(":");
+            target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
+            target.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
+            target.set(Calendar.SECOND, 0);
+            target.set(Calendar.MILLISECOND, 0);
+            if (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.DAY_OF_YEAR, 1);
+            Intent intent = new Intent(context, ReminderReceiver.class)
+                    .putExtra("id", reminder.id)
+                    .putExtra("title", reminder.title)
+                    .putExtra("body", reminder.body)
+                    .putExtra("sound", sound)
+                    .putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile)
+                    .putExtra("volume", masterVolume)
+                    .putExtra("time", reminder.time);
+            PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent show = PendingIntent.getActivity(context, requestCode("adhan-show"), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            alarm.setAlarmClock(new AlarmManager.AlarmClockInfo(target.getTimeInMillis(), show), pending);
         } catch (Exception ignored) {
         }
     }
@@ -220,7 +268,7 @@ final class ReminderScheduler {
     }
 
     static void cancelKnown(Context context, AlarmManager alarm) {
-        String[] ids = {"notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyHadith", "notifyDailyAyah", "notifyBaqiyat", "notifySalawat_1", "notifySalawat_2", "notifyAyatKursi", "notifySunrise", "notifyDuha", "beforeFajrReminder", "notifyLastThird", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat", "prayer_Fajr", "prayer_Dhuhr", "prayer_Asr", "prayer_Maghrib", "prayer_Isha", "prayerlog_Fajr", "prayerlog_Dhuhr", "prayerlog_Asr", "prayerlog_Maghrib", "prayerlog_Isha"};
+        String[] ids = {"notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyHadith", "notifyDailyAyah", "notifyBaqiyat", "notifySalawat_1", "notifySalawat_2", "notifyAyatKursi", "notifySunrise", "notifyDuha", "beforeFajrReminder", "notifyLastThird", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat", "prayer_Fajr", "prayer_Dhuhr", "prayer_Asr", "prayer_Maghrib", "prayer_Isha", "prayerlog_Fajr", "prayerlog_Dhuhr", "prayerlog_Asr", "prayerlog_Maghrib", "prayerlog_Isha", "adhan_Fajr", "adhan_Dhuhr", "adhan_Asr", "adhan_Maghrib", "adhan_Isha"};
         for (String id : ids) cancel(context, alarm, id);
     }
 
@@ -298,6 +346,9 @@ final class ReminderScheduler {
         playback.setDescription("إشعار مؤقت أثناء تشغيل صوت التذكير.");
         playback.setSound(null, null);
         manager.createNotificationChannel(playback);
+        NotificationChannel fallback = new NotificationChannel("reminders_fallback", "تذكيرات أنياس (صوت النظام)", NotificationManager.IMPORTANCE_DEFAULT);
+        fallback.setDescription("تُستخدم فقط إذا منع النظام تشغيل صوت التذكير من أنياس.");
+        manager.createNotificationChannel(fallback);
     }
 
     static class Reminder {
