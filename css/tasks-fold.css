@@ -1,0 +1,10 @@
+/* يوم المسلم: قسم «زاد يومك» قابل للطي */
+#yawmRoot .yw-sec.is-folded > :not(.yw-h) { display: none !important; }
+html:root[data-theme] body #yawmRoot .yw-sec > .yw-h[role="button"] { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); cursor: pointer; }
+html:root[data-theme] body #yawmRoot .yw-sec.is-folded > .yw-h { margin-bottom: 0; }
+#yawmRoot .yw-fold-sub { flex: 1; color: var(--muted); font-size: 12px; font-weight: 500; text-align: start; }
+#yawmRoot .yw-fold-chevron { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-soft); color: var(--gold-dark); }
+#yawmRoot .yw-fold-chevron::before { content: "⌄"; font-size: 16px; line-height: 1; transition: transform .18s ease; }
+#yawmRoot .yw-h[aria-expanded="true"] .yw-fold-chevron::before { transform: rotate(180deg); }
+#yawmRoot .yw-h:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #yawmRoot .yw-fold-chevron::before { transition: none; } }
