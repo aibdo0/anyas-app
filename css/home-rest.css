@@ -21,3 +21,5 @@ html:root[data-theme] body #page-home .home-shortcuts .nearby-mosque-card { just
 #page-home .home-shortcuts .mosque-info { padding: 0 !important; }
 #page-home .home-shortcuts .mosque-title, #page-home .home-shortcuts .mosque-description { margin: 0 !important; padding: 0 !important; display: block; }
 #page-home .home-shortcuts .mosque-icon { line-height: 1 !important; font-size: 19px !important; }
+html:root[data-theme] body #page-home .home-shortcuts #nearbyMosqueButton.home-qibla-card,
+html:root[data-theme] body #page-home .home-shortcuts #openQiblaButton.home-qibla-card { padding: 14px !important; }
