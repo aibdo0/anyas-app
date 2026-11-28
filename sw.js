@@ -49,6 +49,7 @@ const CORE_ASSETS = [
   "./js/home-hero.js",
   "./css/yawm.css",
   "./css/nav-pro.css",
+  "./css/azkar-pro.css",
   "./data/app-version.js?v=20261014-3",
   "./js/i18n.js?v=20261014-1",
   "./data/azkar-topics.js",
