@@ -1,0 +1,23 @@
+/* المزيد: تركيب أوضح. بطاقة رئيسية للعبادات، بلاطتان للأدوات، قائمة هادئة للتطبيق */
+html:root[data-theme] body #page-more .more-group { margin: 0 0 20px; }
+/* ١) العبادات: بطاقة مميزة */
+html:root[data-theme] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu { border-color: rgba(196,154,85,.45) !important; background: linear-gradient(135deg, rgba(196,154,85,.18), var(--surface) 62%) !important; }
+html:root[data-theme="dark"] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu { border-color: rgba(212,179,111,.4) !important; background: linear-gradient(135deg, rgba(212,179,111,.16), var(--surface) 62%) !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu-item { min-height: 84px !important; grid-template-columns: 52px minmax(0, 1fr) 18px !important; padding: 16px !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu-icon { width: 52px; height: 52px; border-radius: 17px; background: var(--surface) !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu-icon svg { width: 25px; height: 25px; }
+html:root[data-theme] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu-copy strong { font-size: 17px; }
+html:root[data-theme] body #page-more [aria-labelledby="moreDailyHeading"] .more-menu-copy small { font-size: 12px; }
+/* ٢) الأدوات: بلاطتان متجاورتان */
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-item { display: grid !important; grid-template-columns: 1fr !important; grid-template-rows: auto auto; align-content: start; justify-items: start; gap: 12px !important; min-height: 138px !important; padding: 16px 14px !important; border: 1px solid var(--line) !important; border-radius: 18px !important; background: var(--surface) !important; box-shadow: var(--shadow); text-align: start; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-item::before { display: none !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-arrow { display: none !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-icon { width: 46px; height: 46px; border-radius: 15px; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-copy { display: grid; gap: 4px; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-copy strong { font-size: 16px; }
+html:root[data-theme] body #page-more [aria-labelledby="moreToolsHeading"] .more-menu-copy small { font-size: 11.5px; }
+/* ٣) التطبيق: صفوف أخف */
+html:root[data-theme] body #page-more [aria-labelledby="moreSettingsHeading"] .more-menu-item { min-height: 58px !important; }
+html:root[data-theme] body #page-more [aria-labelledby="moreSettingsHeading"] .more-menu-icon { width: 36px; height: 36px; border-radius: 12px; }
+html:root[data-theme] body #page-more [aria-labelledby="moreSettingsHeading"] .more-menu-item + .more-menu-item::before { inset-inline-start: 62px; }
