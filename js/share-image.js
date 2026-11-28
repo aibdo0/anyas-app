@@ -156,6 +156,56 @@
   function toBlob(canvas) { return new Promise(function (res) { canvas.toBlob(res, "image/png"); }); }
   function toBase64(canvas) { return canvas.toDataURL("image/png").split(",")[1]; }
 
+
+  // اختيار داخل التطبيق قبل أي إجراء: «حفظ في المعرض» (أندرويد فقط) أو «مشاركة».
+  // على الويب لا يوجد معرض: الزر الأول «تنزيل الصورة» ويُنزّل الملف عبر المتصفح، ولا نقول أبدًا إنه حُفظ في المعرض.
+  function chooseAction(native) {
+    return new Promise(function (resolve) {
+      var old = document.getElementById("shareChoiceSheet"); if (old) old.remove();
+      var ov = document.createElement("div"); ov.id = "shareChoiceSheet"; ov.className = "share-picker";
+      ov.innerHTML = '<div class="share-picker-box" dir="rtl"><h2>ماذا تريد أن تفعل بالصورة؟</h2><div class="share-picker-actions"><button type="button" class="sp-save sp-go"></button><button type="button" class="sp-share"></button></div><div class="share-picker-actions" style="margin-top:10px"><button type="button" class="sp-cancel">إلغاء</button></div></div>';
+      ov.querySelector(".sp-save").textContent = native ? "حفظ في المعرض" : "تنزيل الصورة";
+      ov.querySelector(".sp-share").textContent = "مشاركة";
+      function done(v) { ov.remove(); resolve(v); }
+      ov.querySelector(".sp-save").addEventListener("click", function () { done("save"); });
+      ov.querySelector(".sp-share").addEventListener("click", function () { done("share"); });
+      ov.querySelector(".sp-cancel").addEventListener("click", function () { done(null); });
+      ov.addEventListener("click", function (e) { if (e.target === ov) done(null); });
+      document.body.appendChild(ov);
+    });
+  }
+
+  // يرجع رسالة للمستخدم ("" = لا رسالة).
+  async function deliver(canvas, title, fname) {
+    var hasNative = !!(window.AnyasAndroid && typeof window.AnyasAndroid.shareImage === "function");
+    var canSave = hasNative && typeof window.AnyasAndroid.saveImage === "function";
+    var choice = (!hasNative || canSave) ? await chooseAction(canSave) : "share";
+    if (!choice) return "";
+    if (choice === "save") {
+      if (canSave) {
+        var r = String(window.AnyasAndroid.saveImage(toBase64(canvas), fname) || "");
+        if (r === "ok") return "تم حفظ الصورة في المعرض.";
+        return "تعذّر الحفظ في المعرض. جرّب المشاركة.";
+      }
+      var blob0 = await toBlob(canvas);
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob0); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      return "تم تنزيل الصورة على الجهاز.";
+    }
+    if (hasNative) { window.AnyasAndroid.shareImage(toBase64(canvas), title); return ""; }
+    var blob = await toBlob(canvas);
+    var file = new File([blob], fname, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: title });
+      return "";
+    }
+    var b = document.createElement("a");
+    b.href = URL.createObjectURL(blob); b.download = fname;
+    document.body.appendChild(b); b.click(); b.remove();
+    return "تم تنزيل الصورة على الجهاز.";
+  }
+
   var note;
   function say(msg) {
     var el = document.getElementById("homeShareStatus");
@@ -173,22 +223,9 @@
     say("جارٍ تجهيز الصورة…");
     try {
       var canvas = await render(kind, text, ref);
-      if (window.AnyasAndroid && typeof window.AnyasAndroid.shareImage === "function") {
-        window.AnyasAndroid.shareImage(toBase64(canvas), kind === "ayah" ? "آية اليوم" : "حديث اليوم");
-        say("");
-        return;
-      }
-      var blob = await toBlob(canvas);
-      var file = new File([blob], "anyas-" + kind + ".png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: kind === "ayah" ? "آية اليوم" : "حديث اليوم" });
-        say("تم فتح قائمة المشاركة.");
-      } else {
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "anyas-" + kind + ".png";
-        document.body.appendChild(a); a.click(); a.remove();
-        say("تم حفظ الصورة.");
-      }
+      say("");
+      var msg = await deliver(canvas, kind === "ayah" ? "آية اليوم" : "حديث اليوم", "anyas-" + kind + ".png");
+      say(msg);
     } catch (e) {
       if (e && e.name === "AbortError") { say(""); return; }
       say("تعذرت مشاركة الصورة. حاول مرة أخرى.");
@@ -198,21 +235,7 @@
   async function sendCanvas(canvas, ref, tell, fname) {
     fname = fname || "anyas-ayah.png";
     try {
-      if (window.AnyasAndroid && typeof window.AnyasAndroid.shareImage === "function") {
-        window.AnyasAndroid.shareImage(toBase64(canvas), ref || "آية");
-        tell(""); return;
-      }
-      var blob = await toBlob(canvas);
-      var file = new File([blob], fname, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: ref || "آية" });
-        tell("");
-      } else {
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = fname;
-        document.body.appendChild(a); a.click(); a.remove();
-        tell("تم حفظ الصورة.");
-      }
+      tell(await deliver(canvas, ref || "آية", fname));
     } catch (e) {
       if (e && e.name === "AbortError") { tell(""); return; }
       tell("تعذرت مشاركة الصورة. حاول مرة أخرى.");

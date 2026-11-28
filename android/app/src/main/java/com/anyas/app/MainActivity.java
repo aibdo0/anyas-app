@@ -3,7 +3,10 @@ package com.anyas.app;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.provider.MediaStore;
+import java.io.OutputStream;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -218,6 +221,31 @@ public class MainActivity extends Activity {
                 Intent chooser = Intent.createChooser(send, title == null ? "مشاركة" : title);
                 runOnUiThread(() -> startActivity(chooser));
             } catch (Exception ignored) { /* فشل المشاركة لا يوقف التطبيق */ }
+        }
+        // حفظ صورة PNG في معرض الصور (Pictures/Anyas). أندرويد 10 فأعلى بدون صلاحية. يرجع "ok" عند النجاح فقط.
+        @JavascriptInterface public String saveImage(String base64Png, String fileName) {
+            try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "unsupported";
+                byte[] bytes = Base64.decode(base64Png, Base64.DEFAULT);
+                String name = (fileName == null || fileName.isEmpty() ? "anyas" : fileName.replaceAll("[^A-Za-z0-9._-]", "_"));
+                if (!name.toLowerCase().endsWith(".png")) name += ".png";
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Anyas");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                android.content.ContentResolver resolver = getContentResolver();
+                Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return "error";
+                try (OutputStream out = resolver.openOutputStream(uri)) {
+                    if (out == null) { resolver.delete(uri, null, null); return "error"; }
+                    out.write(bytes);
+                }
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                resolver.update(uri, done, null, null);
+                return "ok";
+            } catch (Exception e) { return "error"; }
         }
         @JavascriptInterface public String getNotificationHistory() {
             return NotificationHistory.getJson(MainActivity.this);
