@@ -33,7 +33,8 @@
     document.documentElement.dir = locale === "en" ? "ltr" : "rtl";
     document.documentElement.dataset.autoBackground = String(autoBackground);
     var hour = new Date().getHours();
-    document.documentElement.dataset.timeScene = hour >= 6 && hour < 18 ? "morning" : "night";
+    // المظهر (فاتح/داكن) يحدده المستخدم فقط؛ لا نفرض مشهد «الليل» على الواجهة حسب الساعة.
+    document.documentElement.dataset.timeScene = "morning";
   })();
 </script>
 
@@ -62,7 +63,7 @@
 <link rel="stylesheet" href="css/quran.css?v=20261128-3">
 <link rel="stylesheet" href="css/privacy.css?v=20261008-1">
 <link rel="stylesheet" href="css/home-header.css?v=20261128-2">
-<link rel="stylesheet" href="css/home-polish.css?v=20261125-6">
+<link rel="stylesheet" href="css/home-polish.css?v=20261129-1">
 <link rel="stylesheet" href="css/daily-cards.css?v=20261128-1">
 <link rel="stylesheet" href="css/qibla-clear.css?v=20261128-1">
 <link rel="stylesheet" href="css/screens-pro.css?v=20261128-1">
@@ -2458,7 +2459,7 @@ type="button"
 <script src="js/tasks-fold.js?v=20261128-1"></script>
 <script src="js/week-summary.js?v=20261128-3"></script>
 <script src="js/optional-audio.js?v=20261014-2"></script>
-<script src="js/settings.js?v=20261125-1"></script>
+<script src="js/settings.js?v=20261129-1"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
 <script src="js/app-enhancements.js?v=20261129-2"></script>
 <script src="js/daily-devotions.js?v=20261125-4"></script>

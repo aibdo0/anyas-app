@@ -308,3 +308,6 @@ html[lang="en"] #page-home .next-prayer .countdown::before { content: "Remaining
 #page-tasks .prayer-track-item.locked { opacity: .55; filter: grayscale(.4); }
 #page-tasks .prayer-track-item.unlogged { border-color: #c9694f !important; background: rgba(201,105,79,.12) !important; }
 #page-tasks .prayer-track-item.unlogged .track-status { color: #e8957f; }
+
+/* خلفية الصفحة الرئيسية: فحمية محايدة في الداكن (بدل الكحلي)، وتتبع الفاتح في المظهر الفاتح حتى في الليل. صورة بطاقة الصلاة لم تتغير. */
+:root[data-theme="dark"] body:has(#page-home.active) { background: radial-gradient(circle at 50% -8%, rgba(255, 255, 255, .06), transparent 32rem), #111214 !important; }
