@@ -1,0 +1,25 @@
+/* شريط التنقل السفلي: خفيف، بنفس لغة الألوان الذهبية */
+html:root[data-theme] body .bottom-nav {
+  width: min(calc(100% - 28px), 560px) !important;
+  min-height: 66px !important;
+  padding: 6px 8px !important;
+  border: 1px solid rgba(196,154,85,.38) !important;
+  border-radius: 24px !important;
+  background: rgba(253,249,240,.96) !important;
+  box-shadow: 0 10px 28px rgba(92,66,24,.16), 0 1px 0 rgba(255,255,255,.7) inset !important;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+html:root[data-theme] body .bottom-nav::before { display: none !important; }
+html:root[data-theme] body .bottom-nav .nav-item { min-height: 52px !important; margin-top: 0 !important; border-radius: 18px !important; background: transparent !important; color: #8d7447 !important; }
+html:root[data-theme] body .bottom-nav .nav-item .nav-icon { width: 46px !important; height: 40px !important; color: #8d7447 !important; background: transparent !important; }
+html:root[data-theme] body .bottom-nav .nav-item .nav-icon svg { width: 25px !important; height: 25px !important; stroke-width: 1.8 !important; }
+html:root[data-theme] body .bottom-nav .nav-item.active { background: transparent !important; color: #5e4518 !important; }
+html:root[data-theme] body .bottom-nav .nav-item.active .nav-icon { width: 62px !important; height: 40px !important; border-radius: 16px !important; background: linear-gradient(135deg,#d9b872,#c49a55) !important; color: #3d2c0f !important; box-shadow: 0 4px 10px rgba(196,154,85,.35); }
+html:root[data-theme="dark"] body .bottom-nav { background: rgba(31,25,19,.96) !important; border-color: rgba(212,179,111,.3) !important; box-shadow: 0 12px 30px rgba(0,0,0,.5) !important; }
+html:root[data-theme="dark"] body .bottom-nav .nav-item, html:root[data-theme="dark"] body .bottom-nav .nav-item .nav-icon { color: #b99d66 !important; }
+html:root[data-theme="dark"] body .bottom-nav .nav-item.active { background: transparent !important; }
+html:root[data-theme="dark"] body .bottom-nav .nav-item.active .nav-icon { background: linear-gradient(135deg,#d4b36f,#b88f48) !important; color: #20170c !important; box-shadow: none; }
+html:root[data-theme] body .bottom-nav .nav-item::before, html:root[data-theme] body .bottom-nav .nav-item::after, html:root[data-theme] body .bottom-nav .nav-item .nav-icon::before, html:root[data-theme] body .bottom-nav .nav-item .nav-icon::after { display: none !important; content: none !important; }
+html:root[data-theme] body .bottom-nav .nav-item .nav-icon svg { stroke: currentColor !important; }
+html:root[data-theme] body .bottom-nav .nav-item.active .nav-icon svg { stroke: #3d2c0f !important; stroke-width: 2.1 !important; }
+html:root[data-theme="dark"] body .bottom-nav .nav-item.active .nav-icon svg { stroke: #20170c !important; }

@@ -48,6 +48,7 @@ const CORE_ASSETS = [
   "./css/adhkar-card.css",
   "./js/home-hero.js",
   "./css/yawm.css",
+  "./css/nav-pro.css",
   "./data/app-version.js?v=20261014-3",
   "./js/i18n.js?v=20261014-1",
   "./data/azkar-topics.js",
