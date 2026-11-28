@@ -1099,7 +1099,7 @@ html[lang="en"] .prayer-time, html[lang="en"] .prayer-value { direction: ltr; }
 /* 2026-10-12 — ضبط التناسق البصري للموبايل دون تغيير الهوية */
 :root[data-time-scene="night"] body,
 :root[data-theme="dark"] body {
-  background: radial-gradient(circle at 50% -8%, rgba(67, 74, 87, .34), transparent 32rem), #101722 !important;
+  background: radial-gradient(circle at 50% -8%, rgba(255, 255, 255, .06), transparent 32rem), #111214 !important;
 }
 :root[data-time-scene="night"] #page-home .main-header,
 :root[data-theme="dark"] #page-home .main-header {
