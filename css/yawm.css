@@ -63,3 +63,13 @@ html[data-theme="dark"] .yw-tl li.is-now strong, html[data-theme="dark"] .yw-tl 
 :root[data-theme="light"][data-time-scene="night"] body:has(#page-tasks.active) { background: var(--page) !important; }
 .yw-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 2px; }
 .yw-note { margin: 4px 0 0; font-size: 12px; color: var(--gold-dark); }
+
+/* الصلاة القادمة في «محطات يومك» */
+.yw-tl { gap: 6px; }
+.yw-tl li { padding: 9px 0 8px; border: 1px solid transparent; border-radius: 14px; }
+.yw-tl li.is-next { border-color: rgba(196,154,85,.55); background: rgba(196,154,85,.13); }
+.yw-tl li.is-next i { background: var(--surface); box-shadow: 0 0 0 2px var(--gold); }
+.yw-tl li.is-next strong, .yw-tl li.is-next small { color: var(--gold-dark); font-weight: 800; }
+html[data-theme="dark"] .yw-tl li.is-next { background: rgba(212,179,111,.14); border-color: rgba(212,179,111,.5); }
+html[data-theme="dark"] .yw-tl li.is-next strong, html[data-theme="dark"] .yw-tl li.is-next small { color: #e6c984; }
+html[data-theme="dark"] .yw-tl li.is-next i { background: #1c1c1e; box-shadow: 0 0 0 2px #d4b36f; }
