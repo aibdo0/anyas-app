@@ -64,3 +64,10 @@ html:root[data-theme] body #page-mosques .mosque-refresh-button { min-height: 40
 html:root[data-theme="dark"] body #page-mosques .mosque-refresh-button { color: #e3c98f; }
 html:root[data-theme] body #page-mosques .mosque-failure { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; line-height: 1.8; text-align: center; color: var(--muted); }
 html:root[data-theme] body #page-mosques .mosque-retry-button { min-height: 40px; border: 0; border-radius: 12px; background: var(--gold); color: #1b150a; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* header = Muslim Day (يوم المسلم) header: flat, title 26/800, muted sub-line, thin line + gold accent, no logo tile */
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header { border-bottom: 1px solid var(--line) !important; padding: 6px 4px 12px !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand::before { display: none !important; content: none !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand { min-height: 0 !important; padding: 0 !important; margin-top: 2px; font-family: "Tajawal", system-ui, sans-serif; font-size: 26px !important; font-weight: 800; line-height: 1.3; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .date { margin-top: 4px !important; padding: 0 !important; font-size: 12.5px !important; font-weight: 400 !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .back-button { background: var(--gold-pale) !important; border: 1px solid var(--line) !important; }
