@@ -12,7 +12,12 @@
 #page-home #nearbyMosqueButton .mosque-title { color: var(--ink) !important; }
 :root[data-theme="dark"] #page-home #nearbyMosqueButton.home-qibla-card {
   border-color: rgba(222,192,126,.2) !important;
-  background: rgba(255,255,255,.04) !important;
+  background: #131314 !important;
+}
+/* بطاقة القبلة بنفس الأسود الفحمي في المظهر الداكن (بدل الرمادي المزرق) */
+:root[data-theme="dark"] #page-home #openQiblaButton.home-qibla-card {
+  border: 1px solid rgba(222,192,126,.2) !important;
+  background: #131314 !important;
 }
 :root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-icon { color: #e3c98f; }
 :root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-title { color: #fff !important; }
