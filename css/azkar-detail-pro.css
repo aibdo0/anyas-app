@@ -16,3 +16,9 @@ html:root[data-theme="dark"] body #page-azkar-detail .zikr-count { color: #e3bf8
 /* ليل + مظهر فاتح: خلفية فاتحة لصفحتي الأذكار كما في يوم المسلم، حتى لا يظهر النص الداكن على خلفية داكنة */
 :root[data-theme="light"][data-time-scene="night"] body:has(#page-azkar.active),
 :root[data-theme="light"][data-time-scene="night"] body:has(#page-azkar-detail.active) { background: var(--page) !important; }
+
+/* قراءة الذكر: بطاقة بحجم المحتوى (بدون فراغ كبير)، خط الذكر Amiri زي المصحف بحجم أهدى، والصفحة تنتهي فوق الشريط السفلي */
+html:root[data-theme] body #page-azkar-detail { min-height: 0 !important; padding-bottom: 104px !important; }
+html:root[data-theme] body #page-azkar-detail #azkarList.azkar-pager-list > .zikr-card { min-height: 0 !important; padding: 30px 24px 18px !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-text { flex: 0 1 auto !important; font-family: "Amiri", "Noto Naskh Arabic", serif !important; font-weight: 400 !important; font-size: clamp(21px, 5.6vw, 25px) !important; line-height: 2.25 !important; margin: 8px 0 14px !important; }
+html:root[data-theme="light"] body #page-azkar-detail .zikr-text { color: #111 !important; }
