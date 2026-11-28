@@ -1,0 +1,25 @@
+/* باقي الرئيسية: اختصارات مدمجة في صف واحد + «القادم» شريط رفيع */
+html:root[data-theme] body #page-home .home-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html:root[data-theme] body #page-home .home-shortcuts .nearby-mosque-card {
+  flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start; gap: 10px !important;
+  min-height: 0 !important; height: auto; padding: 14px !important; border-radius: 18px !important; text-align: right;
+}
+#page-home .home-shortcuts .mosque-icon { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; border-radius: 13px !important; }
+#page-home .home-shortcuts .mosque-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
+#page-home .home-shortcuts .mosque-title { font-size: 15px !important; }
+#page-home .home-shortcuts .mosque-description { font-size: 11.5px !important; line-height: 1.5; opacity: .8; }
+#page-home .home-shortcuts .mosque-arrow { display: none !important; }
+html:root[data-theme] body #page-home .upcoming-card {
+  display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 0 !important; padding: 10px 16px !important; border-radius: 999px !important;
+}
+#page-home .upcoming-card .upcoming-label { margin: 0 !important; font-size: 11.5px !important; white-space: nowrap; }
+#page-home .upcoming-card .upcoming-text { margin: 0 !important; font-size: 14px !important; font-weight: 700; text-align: left; }
+html:root[data-theme] body #page-home .home-shortcuts .nearby-mosque-card { justify-content: flex-start !important; margin: 0 !important; padding: 14px !important; width: auto !important; }
+#page-home .home-shortcuts .mosque-icon { margin: 0 !important; align-self: flex-start; }
+#page-home .home-shortcuts .mosque-info { margin: 0 !important; }
+#page-home .home-shortcuts .mosque-info { padding: 0 !important; }
+#page-home .home-shortcuts .mosque-title, #page-home .home-shortcuts .mosque-description { margin: 0 !important; padding: 0 !important; display: block; }
+#page-home .home-shortcuts .mosque-icon { line-height: 1 !important; font-size: 19px !important; }
+html:root[data-theme] body #page-home .home-shortcuts #nearbyMosqueButton.home-qibla-card,
+html:root[data-theme] body #page-home .home-shortcuts #openQiblaButton.home-qibla-card { padding: 14px !important; }
