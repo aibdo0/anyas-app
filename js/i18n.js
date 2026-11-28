@@ -1,5 +1,13 @@
 (() => {
   const manual = {
+    "تحديث موقعي": "Update my location", "تشغيل البوصلة": "Start compass",
+    "الاتجاه من مستشعر الجهاز · لا يتوفر تقدير رقمي للدقة": "Direction from the device sensor · no numeric accuracy estimate available",
+    "توقف مستشعر الاتجاه": "Direction sensor stopped",
+    "لم تصل قراءة جديدة من البوصلة. حرّك الهاتف أو أعد تشغيل البوصلة؛ الدرجة أعلاه تبقى صحيحة.": "No new compass reading arrived. Move the phone or restart the compass; the bearing above is still correct.",
+    "لم تُحدَّد مدينة": "No city selected",
+    "اختر مدينتك من الرئيسية، أو اضغط «تحديد اتجاه القبلة» للسماح بتحديد موقعك.": "Choose your city from Home, or tap \"Determine Qibla direction\" to allow location access.",
+    "دقة البوصلة: بانتظار بيانات المستشعر.": "Compass accuracy: waiting for sensor data.",
+    "الأقرب": "Nearest",
     "أنياس": "Anias", "القاهرة": "Cairo", "مصر": "Egypt",
     "الفجر": "Fajr", "الشروق": "Sunrise", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha",
     "عن التطبيق": "About the App", "معلومات عن أنياس": "About Anias",
