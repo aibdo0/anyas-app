@@ -263,6 +263,8 @@ function activateOrientation() {
   window.addEventListener("deviceorientation", getHeading, true);
   window.setTimeout(() => {
     if (orientationDataReceived || orientationWarningShown) return;
+    // بدون اتجاه محسوب (الموقع فشل أو لم يُحدَّد) تبقى رسالة الموقع ظاهرة ولا تُستبدل برسالة الحساس.
+    if (qiblaBearing === null) return;
     orientationWarningShown = true;
     updateCompassAccuracy(null);
     const status = document.getElementById("qiblaStatus");
