@@ -322,7 +322,23 @@ public class MainActivity extends Activity {
                 if (anyEnabled && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43);
                 } else ReminderScheduler.scheduleSaved(MainActivity.this);
+                requestExactAlarmAccessOnce(json);
             });
         }
+    }
+
+    private static boolean exactAlarmAsked = false;
+
+    // Android 12+: الأذان الدقيق يحتاج «المنبّهات والتذكيرات». نفتح شاشة الإذن مرة واحدة فقط لكل تشغيل، وإن رُفض يستمر الأذان بمنبّه غير دقيق قد يتأخر.
+    private void requestExactAlarmAccessOnce(String json) {
+        try {
+            if (exactAlarmAsked || Build.VERSION.SDK_INT < 31) return;
+            if (!new JSONObject(json).optBoolean("autoAdhan", false)) return;
+            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (am == null || am.canScheduleExactAlarms()) return;
+            exactAlarmAsked = true;
+            Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (Exception ignored) { }
     }
 }

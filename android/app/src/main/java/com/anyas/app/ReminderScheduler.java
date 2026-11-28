@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -116,22 +117,64 @@ final class ReminderScheduler {
         }
     }
 
-    // الأذان التلقائي: منبّه في وقت الصلاة نفسه. setAlarmClock لا يحتاج إذنًا إضافيًا ولا تؤخره إدارة الطاقة.
+    // الأذان التلقائي: منبّه في وقت كل صلاة بتاريخه (من جدول أيام قادمة يرسله التطبيق)، وليس وقتًا يتكرر يوميًا.
+    // إذا لم يصل جدول الأيام (بلا إنترنت) نستخدم أوقات اليوم المحفوظة ما دامت حديثة (3 أيام)، وبعدها لا نكرر أوقاتًا قديمة.
     private static void scheduleAdhans(Context context, AlarmManager alarm, JSONObject data, JSONObject prayers, float masterVolume) {
-        if (!data.optBoolean("autoAdhan", false) || prayers == null) return;
-        // الأوقات المحفوظة تتغير يوميًا: لا نكرر أوقاتًا قديمة أكثر من 3 أيام بعد آخر فتح للتطبيق.
-        long syncedAt = data.optLong("prayersSyncedAt", 0L);
-        if (syncedAt <= 0L || System.currentTimeMillis() - syncedAt > 3L * 24L * 60L * 60L * 1000L) return;
+        if (!data.optBoolean("autoAdhan", false)) return;
         boolean adhanSound = data.optBoolean("adhanSound", true);
         String normal = adhanFile(data.optString("normalMuezzin", "default"), false);
         String fajr = adhanFile(data.optString("fajrMuezzin", "default"), true);
+        JSONObject days = data.optJSONObject("adhanTimes");
+        long now = System.currentTimeMillis();
+        long syncedAt = data.optLong("prayersSyncedAt", 0L);
+        boolean freshFallback = syncedAt > 0L && now - syncedAt <= 3L * 24L * 60L * 60L * 1000L;
         String[][] names = {{"Fajr", "الفجر"}, {"Dhuhr", "الظهر"}, {"Asr", "العصر"}, {"Maghrib", "المغرب"}, {"Isha", "العشاء"}};
+        boolean scheduledAny = false;
         for (String[] n : names) {
-            String t = time(prayers, n[0]);
-            if (t == null) continue;
-            Reminder r = new Reminder("adhan_" + n[0], "حان وقت صلاة " + n[1], t, "الأذان الآن.", "Fajr".equals(n[0]) ? fajr : normal, DAILY);
-            scheduleAdhanAlarm(context, alarm, r, adhanSound, masterVolume);
+            long target = -1L;
+            String clock = null;
+            JSONArray list = days == null ? null : days.optJSONArray(n[0]);
+            if (list != null) {
+                for (int i = 0; i < list.length(); i++) {
+                    long t = list.optLong(i, 0L);
+                    if (t > now) { target = t; break; }
+                }
+            } else if (freshFallback && prayers != null) {
+                clock = time(prayers, n[0]);
+                if (clock != null) target = nextClockMillis(clock);
+            }
+            if (target <= 0L) continue;
+            Reminder r = new Reminder("adhan_" + n[0], "حان وقت صلاة " + n[1], clock == null ? "" : clock, "الأذان الآن.", "Fajr".equals(n[0]) ? fajr : normal, DAILY);
+            if (scheduleAdhanAlarm(context, alarm, r, target, adhanSound, masterVolume)) scheduledAny = true;
         }
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean exhausted = !scheduledAny && days != null;
+        if (exhausted && !prefs.getBoolean("adhanStaleNotified", false)) {
+            prefs.edit().putBoolean("adhanStaleNotified", true).apply();
+            ReminderReceiver.showNotification(context, "adhan_stale", "تحديث مواقيت الأذان", "انتهت المواقيت المحفوظة. افتح أنياس ليتجدد جدول الأذان.", false);
+        } else if (scheduledAny && prefs.getBoolean("adhanStaleNotified", false)) {
+            prefs.edit().putBoolean("adhanStaleNotified", false).apply();
+        }
+    }
+
+    private static long nextClockMillis(String clock) {
+        try {
+            String[] parts = clock.split(":");
+            Calendar target = Calendar.getInstance();
+            target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
+            target.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
+            target.set(Calendar.SECOND, 0);
+            target.set(Calendar.MILLISECOND, 0);
+            if (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.DAY_OF_YEAR, 1);
+            return target.getTimeInMillis();
+        } catch (Exception e) {
+            return -1L;
+        }
+    }
+
+    // Android 12+ (API 31): setAlarmClock يحتاج إذن SCHEDULE_EXACT_ALARM؛ إن لم يكن ممنوحًا نستخدم منبّهًا غير دقيق يعمل في وضع Doze (قد يتأخر).
+    static boolean canExactAlarms(AlarmManager alarm) {
+        return Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms();
     }
 
     static String adhanFile(String choice, boolean isFajr) {
@@ -141,15 +184,8 @@ final class ReminderScheduler {
         return "adhan.mp3";
     }
 
-    private static void scheduleAdhanAlarm(Context context, AlarmManager alarm, Reminder reminder, boolean sound, float masterVolume) {
+    private static boolean scheduleAdhanAlarm(Context context, AlarmManager alarm, Reminder reminder, long targetMillis, boolean sound, float masterVolume) {
         try {
-            Calendar target = Calendar.getInstance();
-            String[] parts = reminder.time.split(":");
-            target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
-            target.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
-            target.set(Calendar.SECOND, 0);
-            target.set(Calendar.MILLISECOND, 0);
-            if (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.DAY_OF_YEAR, 1);
             Intent intent = new Intent(context, ReminderReceiver.class)
                     .putExtra("id", reminder.id)
                     .putExtra("title", reminder.title)
@@ -159,10 +195,25 @@ final class ReminderScheduler {
                     .putExtra("volume", masterVolume)
                     .putExtra("time", reminder.time);
             PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            PendingIntent show = PendingIntent.getActivity(context, requestCode("adhan-show"), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            alarm.setAlarmClock(new AlarmManager.AlarmClockInfo(target.getTimeInMillis(), show), pending);
+            if (canExactAlarms(alarm)) {
+                Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                PendingIntent show = PendingIntent.getActivity(context, requestCode("adhan-show"), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                alarm.setAlarmClock(new AlarmManager.AlarmClockInfo(targetMillis, show), pending);
+            } else {
+                alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, targetMillis, pending);
+            }
+            return true;
+        } catch (SecurityException denied) {
+            try {
+                Intent intent = new Intent(context, ReminderReceiver.class).putExtra("id", reminder.id).putExtra("title", reminder.title).putExtra("body", reminder.body).putExtra("sound", sound).putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile).putExtra("volume", masterVolume);
+                PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, targetMillis, pending);
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
         } catch (Exception ignored) {
+            return false;
         }
     }
 
