@@ -52,6 +52,7 @@ const CORE_ASSETS = [
   "./css/azkar-pro.css",
   "./css/azkar-detail-pro.css",
   "./css/schedule-pro.css",
+  "./css/settings-pro.css",
   "./css/more-pro.css",
   "./data/app-version.js?v=20261014-3",
   "./js/i18n.js?v=20261014-1",

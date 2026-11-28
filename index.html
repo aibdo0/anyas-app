@@ -75,6 +75,7 @@
 <link rel="stylesheet" href="css/azkar-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/azkar-detail-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/schedule-pro.css?v=20261128-1">
+<link rel="stylesheet" href="css/settings-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/more-pro.css?v=20261128-3">
 </head>
 <body>
@@ -897,6 +898,40 @@ aria-selected="false"
 </div>
 
 
+<div class="setting-row">
+
+<div class="setting-info">
+
+<div class="setting-title">
+الاهتزاز
+</div>
+
+<div class="setting-description">
+اهتزاز الهاتف عند التفاعل مع الأزرار
+</div>
+
+</div>
+
+<label class="switch">
+
+<input id="vibrationToggle" type="checkbox">
+
+<span class="switch-track"></span>
+<span class="switch-knob"></span>
+
+</label>
+
+</div>
+
+
+</div>
+
+<div class="settings-section-title">
+المظهر والعرض
+</div>
+
+<div class="settings-card">
+
 <div class="appearance-setting">
   <div class="setting-info">
     <div class="setting-title">مظهر التطبيق</div>
@@ -956,34 +991,6 @@ English
 <option value="24">٢٤ ساعة</option>
 </select>
 </div>
-
-
-<div class="setting-row">
-
-<div class="setting-info">
-
-<div class="setting-title">
-الاهتزاز
-</div>
-
-<div class="setting-description">
-اهتزاز الهاتف عند التفاعل مع الأزرار
-</div>
-
-</div>
-
-<label class="switch">
-
-<input id="vibrationToggle" type="checkbox">
-
-<span class="switch-track"></span>
-<span class="switch-knob"></span>
-
-</label>
-
-</div>
-
-
 </div>
 
 
@@ -1662,12 +1669,11 @@ type="button"
 </div>
 
 
-<div class="audio-library-heading">
-  <span class="audio-library-kicker">الصوت والتجربة</span>
-  <h2>الصوت والتنبيهات</h2>
-  <p>اختر أصواتك واضبطها واختبر التنبيهات من مكان واحد.</p>
+<div class="settings-section-title">
+الصوت والتنبيهات
 </div>
 
+<div class="settings-card audio-group-card">
 
 <div class="audio-library-intro">
   <span class="audio-library-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></span>
@@ -1997,6 +2003,9 @@ data-audio="fajrAudio"
 </details>
 
 </div>
+
+</div>
+
 
 <div class="settings-section-title">
 بياناتك
