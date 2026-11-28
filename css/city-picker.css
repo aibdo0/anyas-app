@@ -44,3 +44,7 @@ html:root[data-theme] body #page-city-picker .city-result { display: flex; flex-
 #page-city-picker #commonCityResults .city-result-name, #page-city-picker #recentCityResults .city-result-name { font-size: 13.5px; }
 #page-city-picker .city-local-section > strong { font-size: 12px; margin-top: 4px; }
 #page-city-picker #citySearchInput::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .brand { color: var(--ink) !important; }
+html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .date { color: var(--muted) !important; }
+html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .back-button { color: var(--gold-dark) !important; }
+html:root[data-theme="dark"] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .back-button { color: #e3c98f !important; }

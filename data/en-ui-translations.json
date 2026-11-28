@@ -513,5 +513,10 @@
   "سنغافورة (MUIS)": "Singapore (MUIS)",
   "جامعة طهران": "University of Tehran",
   "لجنة رؤية الهلال (Moonsighting)": "Moonsighting Committee",
-  "متبقي": "Remaining"
+  "متبقي": "Remaining",
+  "بحث على الإنترنت": "Search online",
+  "جارٍ تجهيز قائمة المدن…": "Preparing the city list…",
+  "تعذر تحميل قائمة المدن. جرّب البحث على الإنترنت.": "Couldn't load the city list. Try searching online.",
+  "لا نتائج في المدن المحفوظة. جرّب «بحث على الإنترنت».": "No matches in the saved cities. Try \"Search online\".",
+  "دون اتصال: نتائج المدن الشائعة فقط.": "Offline: common cities only."
 }

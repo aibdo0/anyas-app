@@ -138,3 +138,10 @@
 ## ملاحظة مهمة
 
 أي حالة مكتوب أمامها «يحتاج توثيقًا» لا تعني أن الأصل مخالف بالضرورة؛ تعني فقط أن مصدره أو إذن إعادة توزيعه غير مثبت داخل المستودع حتى الآن.
+
+## GeoNames (قائمة الأماكن للبحث أثناء الكتابة)
+
+- **الملف:** `data/places-index.json`، مبني من `cities5000` و`alternateNamesV2` و`admin1CodesASCII` و`countryInfo` (تنزيل بتاريخ 2026-11-28).
+- **المصدر:** https://www.geonames.org/ ، https://download.geonames.org/export/dump/
+- **الترخيص:** Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- **الإسناد:** البيانات من GeoNames، وقد حُوّلت إلى صيغة مضغوطة (أسماء عربية/إنجليزية وإحداثيات والمنطقة الزمنية). الإسناد ظاهر في صفحة الخصوصية.
