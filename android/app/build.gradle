@@ -25,6 +25,7 @@ android {
         targetSdk 34
         versionCode centralizedVersionCode
         versionName centralizedVersionName
+        manifestPlaceholders = [appLabel: 'أنياس']
     }
     signingConfigs {
         if (hasReleaseSigning) {
@@ -37,6 +38,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // نسخة اختبار حفظ الصور: معرّف وأسم مختلفان، لا تستبدل التطبيق الحالي ولا تشارك بياناته ولا نسخة الأذان التجريبية.
+            applicationIdSuffix '.gallerytest'
+            manifestPlaceholders = [appLabel: 'أنياس (معرض)']
+        }
         release {
             if (hasReleaseSigning) signingConfig signingConfigs.release
             minifyEnabled false
