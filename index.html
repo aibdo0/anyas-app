@@ -64,6 +64,8 @@
 <link rel="stylesheet" href="css/home-header.css?v=20261128-2">
 <link rel="stylesheet" href="css/home-polish.css?v=20261125-6">
 <link rel="stylesheet" href="css/daily-cards.css?v=20261128-1">
+<link rel="stylesheet" href="css/qibla-clear.css?v=20261128-1">
+<link rel="stylesheet" href="css/screens-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/city-picker.css?v=20261128-4">
 <link rel="stylesheet" href="css/home-rest.css?v=20261128-1">
 <link rel="stylesheet" href="css/home-hero.css?v=20261128-4">
@@ -143,12 +145,7 @@
   <span id="themeToggleIcon" aria-hidden="true">☾</span>
 </button>
 
-<button class="notification-bell-button" id="notificationBellButton" type="button" aria-label="الإشعارات" title="الإشعارات">
-  <svg class="notification-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-  </svg>
-  <span class="notification-badge" id="notificationBadge" aria-live="polite" hidden>0</span>
-</button>
+
 
 <div class="date-line">
 <span id="todayHijri">--</span>
@@ -642,7 +639,7 @@ id="qiblaBackButton"
 
 <section class="section">
 
-<div class="qibla-card card">
+<div class="qibla-card card" data-compass="off" data-bearing="none">
 
 <div class="qibla-status" id="qiblaStatus" role="status" aria-live="polite" aria-atomic="true">
 جاري تجهيز البوصلة...
@@ -697,6 +694,8 @@ aria-label="اتجاه القبلة"
 <div class="qibla-direction" id="qiblaDirection">
 اتجاه القبلة
 </div>
+
+<div class="qibla-distance" id="qiblaDistance"></div>
 
 
 <button
@@ -2376,34 +2375,10 @@ data-audio="fajrAudio"
 
 <main class="page" id="page-mosques">
   <header class="plain-header"><button class="back-button" id="mosquesBackButton" type="button">رجوع</button><div class="brand">أقرب مسجد</div><div class="date" id="mosquesLocationLabel">حول موقعك الحالي</div></header>
-  <section class="mosques-card"><div id="mosquesList" class="mosques-list" aria-live="polite"><div class="schedule-loading">جارٍ البحث عن المساجد…</div></div><button id="openMosquesMapButton" class="secondary-action" type="button">فتح النتائج على الخريطة</button></section>
+  <section class="mosques-card"><div id="mosquesList" class="mosques-list" aria-live="polite"><div class="schedule-loading">جارٍ البحث عن المساجد…</div></div><button id="refreshMosquesButton" class="mosque-refresh-button" type="button">تحديث موقعي</button><button id="openMosquesMapButton" class="secondary-action" type="button">فتح النتائج على الخريطة</button></section>
 </main>
 
-<main class="page" id="page-notifications">
-  <header class="plain-header notification-page-header"><button class="back-button" id="notificationsBackButton" type="button">رجوع</button><div class="brand">صندوق الإشعارات</div><div class="date">كل الإشعارات التي وصلتك محفوظة هنا</div></header>
-  <section class="notifications-overview" aria-live="polite">
-    <span class="notifications-overview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
-    <span class="notifications-overview-copy"><small>سجل محفوظ على هذا الجهاز</small><strong>التنبيهات التي وصلتك فعلًا</strong><span>تبقى هنا لتراجعها حتى بعد إغلاق أنياس.</span></span>
-    <span class="notifications-overview-count"><strong id="notificationUnreadCount">٠</strong><small id="notificationUnreadLabel">إشعارات غير مقروءة</small></span>
-  </section>
-  <section class="notifications-card">
-    <div class="notification-list-header">
-      <div class="notification-list-title"><h2>آخر ما وصلك</h2><p>الأحدث أولًا؛ السجل محفوظ على هذا الجهاز.</p></div>
-      <div class="notification-list-toolbar">
-        <div class="notification-filter-group" role="group" aria-label="تصفية الإشعارات">
-          <button class="notification-filter-button" id="filterAllNotificationsButton" type="button" aria-pressed="true">الكل</button>
-          <button class="notification-filter-button" id="filterUnreadNotificationsButton" type="button" aria-pressed="false">غير المقروءة</button>
-        </div>
-        <div class="notification-list-actions">
-          <button class="secondary-action notification-manage-button" id="markAllNotificationsReadButton" type="button">تحديد الكل كمقروء</button>
-          <button class="secondary-action notification-manage-button" id="manageNotificationsButton" type="button">إعدادات التذكيرات</button>
-          <button class="secondary-action notification-manage-button notification-danger-button" id="clearNotificationsButton" type="button">مسح السجل</button>
-        </div>
-      </div>
-    </div>
-    <div id="notificationList" class="notification-list" aria-live="polite"><div class="notification-empty"><strong>لا توجد إشعارات بعد</strong><small>ستظهر هنا التنبيهات عند وصولها، لتراجعها متى شئت.</small></div></div>
-  </section>
-</main>
+
 
 <!-- =====================================================
      التنقل السفلي

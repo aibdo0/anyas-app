@@ -659,10 +659,14 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
     manage?.addEventListener("click", openSettingsFromEmpty);
   }
 
-  async function openMosqueDirectory() {
+  async function openMosqueDirectory(override) {
+    const mosqueBack = byId("mosquesBackButton");
+    if (mosqueBack && !byId("page-mosques")?.classList.contains("active")) {
+      mosqueBack.dataset.returnTo = document.querySelector(".nav-item.active")?.dataset.page === "more" ? "more" : "home";
+    }
     openPage("mosques");
     const list = byId("mosquesList");
-    const location = currentCoordinates();
+    const location = override || currentCoordinates();
     const latitude = Number(location?.latitude);
     const longitude = Number(location?.longitude);
     const cityName = location?.city || "موقعك الحالي";
@@ -766,14 +770,41 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
         item.append(icon, info, actions);
         list.appendChild(item);
       });
+      const nearest = list.firstElementChild;
+      if (nearest) {
+        nearest.classList.add("is-nearest");
+        const badge = document.createElement("em");
+        badge.className = "mosque-nearest-badge";
+        badge.textContent = document.documentElement.lang === "en" ? "Nearest" : "الأقرب";
+        nearest.querySelector("strong")?.before(badge);
+      }
     } catch (error) {
-      list.textContent = `تعذر تحميل مساجد قرب ${cityName} الآن. استخدم زر الخريطة للبحث المباشر.`;
+      list.replaceChildren();
+      const failure = document.createElement("div");
+      failure.className = "mosque-failure";
+      const failureText = document.createElement("span");
+      failureText.textContent = `تعذر الاتصال بخدمة الخرائط الآن، فهذه ليست نتيجة «لا توجد مساجد». تأكد من الإنترنت ثم أعد المحاولة، أو استخدم زر الخريطة.`;
+      const retry = document.createElement("button");
+      retry.type = "button"; retry.className = "mosque-retry-button"; retry.textContent = "إعادة المحاولة";
+      retry.addEventListener("click", () => openMosqueDirectory(override));
+      failure.append(failureText, retry);
+      list.appendChild(failure);
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     initGreeting(); initOfflineMode(); initCityPicker(); initPrayerSchedule(); initPrayerShare(); initNotificationsList();
-    byId("mosquesBackButton")?.addEventListener("click", () => openPage("home"));
+    byId("refreshMosquesButton")?.addEventListener("click", () => {
+      const list = byId("mosquesList");
+      if (!navigator.geolocation) { if (list) list.textContent = "هذا الجهاز لا يوفّر تحديد الموقع. اختر مدينتك من الرئيسية."; return; }
+      if (list) list.textContent = "جارٍ تحديد موقعك…";
+      navigator.geolocation.getCurrentPosition(
+        position => openMosqueDirectory({ latitude: position.coords.latitude, longitude: position.coords.longitude, city: "موقعك الحالي" }),
+        () => { if (list) list.textContent = "تعذر تحديد موقعك. اسمح للتطبيق باستخدام الموقع أو اختر مدينتك."; },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+      );
+    });
+    byId("mosquesBackButton")?.addEventListener("click", () => openPage(byId("mosquesBackButton").dataset.returnTo || "home"));
     updateFridayPrayerLabel(); updatePrayerMoment(); setInterval(updatePrayerMoment, 5000);
   });
   window.updatePrayerMoment = updatePrayerMoment;

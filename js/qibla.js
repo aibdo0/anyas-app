@@ -9,6 +9,17 @@ let northProjectionAvailable = true;
 let orientationStarted = false;
 let orientationWarningShown = false;
 let orientationDataReceived = false;
+let qiblaPlace = "";
+let qiblaOrigin = null;
+
+// المسافة على سطح الكرة الأرضية (هافرساين) بالكيلومتر
+function distanceToKaaba(latitude, longitude) {
+  const r = Math.PI / 180;
+  const dLat = (KAABA_LATITUDE - latitude) * r;
+  const dLon = (KAABA_LONGITUDE - longitude) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(latitude * r) * Math.cos(KAABA_LATITUDE * r) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 // حساب اتجاه القبلة
 function calculateQibla(latitude, longitude) {
@@ -78,8 +89,17 @@ function updateQiblaInfo() {
 
   if (directionElement) {
     directionElement.textContent =
-      `اتجاه القبلة: ${getDirectionName(qiblaBearing)}`;
+      `${qiblaPlace ? `من ${qiblaPlace}: ` : "اتجاه القبلة: "}${getDirectionName(qiblaBearing)}`;
   }
+  const distanceElement = document.getElementById("qiblaDistance");
+  if (distanceElement && qiblaOrigin) {
+    const km = Math.round(distanceToKaaba(qiblaOrigin.latitude, qiblaOrigin.longitude));
+    distanceElement.textContent = `المسافة إلى الكعبة: ${km.toLocaleString("ar-EG")} كم تقريبًا`;
+  }
+  const startButton = document.getElementById("startQiblaButton");
+  if (startButton && !orientationStarted) startButton.textContent = "تشغيل البوصلة";
+  const card = document.querySelector("#page-qibla .qibla-card");
+  if (card) card.dataset.bearing = "ready";
 }
 
 // ضبط الدرجة بين 0 و 360
@@ -96,6 +116,11 @@ function updateCompassAccuracy(event) {
   if (typeof accuracy !== "number" || !Number.isFinite(accuracy) || accuracy < 0) {
     indicator.dataset.accuracy = "unknown";
     delete indicator.dataset.accuracyDegrees;
+    if (event && (event.absolute === true || typeof event.webkitCompassHeading === "number")) {
+      const sensorMessage = "الاتجاه من مستشعر الجهاز · لا يتوفر تقدير رقمي للدقة";
+      if (indicator.textContent !== sensorMessage) indicator.textContent = sensorMessage;
+      return;
+    }
     const message = "لا يوفّر هذا المتصفح تقديرًا رقميًا لدقة البوصلة؛ راجع إرشادات المعايرة.";
     if (indicator.textContent !== message) indicator.textContent = message;
     return;
@@ -145,6 +170,8 @@ function updateArrow() {
   const arrow = document.getElementById("qiblaArrow");
   const ring = document.querySelector("#page-qibla .compass-ring");
   if (!arrow || !ring) return;
+  const card = document.querySelector("#page-qibla .qibla-card");
+  if (card) card.dataset.compass = compassCardRotation === null || arrowRotation === null ? "off" : "live";
   document.querySelectorAll("#page-qibla .compass-mark").forEach(mark => {
     mark.style.visibility = northProjectionAvailable ? "visible" : "hidden";
   });
@@ -297,7 +324,7 @@ async function startOrientation() {
 }
 
 // الحصول على موقع المستخدم
-function getLocation() {
+function getLocation(auto = false) {
   const status =
     document.getElementById("qiblaStatus");
 
@@ -312,6 +339,8 @@ function getLocation() {
   }
   if (savedLocation?.latitude != null && savedLocation?.longitude != null &&
       Number.isFinite(Number(savedLocation.latitude)) && Number.isFinite(Number(savedLocation.longitude))) {
+    qiblaPlace = savedLocation.city || "";
+    qiblaOrigin = { latitude: Number(savedLocation.latitude), longitude: Number(savedLocation.longitude) };
     qiblaBearing = calculateQibla(Number(savedLocation.latitude), Number(savedLocation.longitude));
     currentHeading = null;
     compassCardRotation = null;
@@ -320,7 +349,9 @@ function getLocation() {
     updateQiblaInfo();
     updateArrow();
     if (status) status.textContent = "تم استخدام المدينة المختارة";
-    if (message) message.textContent = `اتجاه القبلة من ${savedLocation.city || "مدينتك"}. انتظر ضبط البوصلة ثم اتبع السهم.`;
+    if (message) message.textContent = auto
+      ? `اتجاه القبلة محسوب من ${savedLocation.city || "مدينتك"}. اضغط «تشغيل البوصلة» لعرض السهم إن كان جهازك يوفّر مستشعر الاتجاه.`
+      : `اتجاه القبلة من ${savedLocation.city || "مدينتك"}. انتظر ضبط البوصلة ثم اتبع السهم.`;
     return;
   }
 
@@ -351,6 +382,8 @@ function getLocation() {
       const longitude =
         position.coords.longitude;
 
+      qiblaPlace = "";
+      qiblaOrigin = { latitude, longitude };
       qiblaBearing = calculateQibla(latitude, longitude);
       currentHeading = null;
       compassCardRotation = null;
@@ -409,11 +442,26 @@ function startQibla() {
 
 // تجهيز صفحة القبلة
 function setupQiblaCompassButton() {
+  const qCard = document.querySelector("#page-qibla .qibla-card");
+  if (qCard) { qCard.dataset.compass = "off"; qCard.dataset.bearing = "none"; }
   const button =
     document.getElementById("startQiblaButton");
   const arrow = document.getElementById("qiblaArrow");
 
   if (arrow) arrow.style.visibility = "hidden";
+
+  const page = document.getElementById("page-qibla");
+  if (page && "MutationObserver" in window) {
+    // عند فتح الشاشة: احسب الاتجاه فورًا إن كانت هناك مدينة محفوظة (بدون طلب أذونات)
+    new MutationObserver(() => {
+      if (page.classList.contains("active") && qiblaBearing === null) {
+        try {
+          const saved = JSON.parse(localStorage.getItem("anyas_manual_location") || "null");
+          if (saved?.latitude != null && saved?.longitude != null) getLocation(true);
+        } catch (error) { /* لا شيء */ }
+      }
+    }).observe(page, { attributes: true, attributeFilter: ["class"] });
+  }
 
   if (!button) return;
 
