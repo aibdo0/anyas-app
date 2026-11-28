@@ -659,18 +659,33 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
     manage?.addEventListener("click", openSettingsFromEmpty);
   }
 
-  async function openMosqueDirectory() {
+  async function openMosqueDirectory(override) {
+    const mosqueBack = byId("mosquesBackButton");
+    if (mosqueBack && !byId("page-mosques")?.classList.contains("active")) {
+      mosqueBack.dataset.returnTo = document.querySelector(".nav-item.active")?.dataset.page === "more" ? "more" : "home";
+    }
     openPage("mosques");
     const list = byId("mosquesList");
-    const location = currentCoordinates();
+    const en = document.documentElement.lang === "en";
+    let savedCity = null;
+    try { savedCity = JSON.parse(localStorage.getItem("anyas_manual_location") || "null"); } catch (error) { savedCity = null; }
+    const hasSavedCity = savedCity?.latitude != null && savedCity?.longitude != null && Number.isFinite(Number(savedCity.latitude)) && Number.isFinite(Number(savedCity.longitude));
+    const location = override || (hasSavedCity ? savedCity : currentCoordinates());
     const latitude = Number(location?.latitude);
     const longitude = Number(location?.longitude);
     const cityName = location?.city || "موقعك الحالي";
-    if (!list || location?.latitude == null || location?.longitude == null || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      if (list) list.textContent = "حدّد مدينتك أولًا لعرض المساجد القريبة.";
+    // الإحداثيات الافتراضية للتطبيق (القاهرة) ليست موقع المستخدم: لا نعرض نتائج على أنها قريبة منه.
+    const isDefaultCoords = !override && !hasSavedCity && Math.abs(latitude - 30.0444) < 1e-6 && Math.abs(longitude - 31.2357) < 1e-6;
+    const label = byId("mosquesLocationLabel");
+    const mapButton = byId("openMosquesMapButton");
+    if (!list || location?.latitude == null || location?.longitude == null || !Number.isFinite(latitude) || !Number.isFinite(longitude) || isDefaultCoords) {
+      if (list) list.textContent = en ? "Choose your city from Home, or tap \"Update my location\" to search near you." : "اختر مدينتك من الرئيسية، أو اضغط «تحديث موقعي» للبحث حول مكانك.";
+      if (label) label.textContent = en ? "Location not set" : "لم يتحدد موقعك بعد";
+      if (mapButton) mapButton.hidden = true;
       return;
     }
-    const mapButton = byId("openMosquesMapButton");
+    if (mapButton) mapButton.hidden = false;
+    if (label) label.textContent = override ? (en ? "Around your current location" : "حول موقعك الحالي") : (en ? `Near ${cityName}` : `قرب ${cityName}`);
     if (mapButton) mapButton.textContent = document.documentElement.lang === "en" ? "Open all mosques on the map" : "فتح كل المساجد على الخريطة";
     const mosqueMapUrl = `https://www.google.com/maps/search/${encodeURIComponent("مسجد")}/@${latitude},${longitude},15z`;
     if (mapButton) mapButton.onclick = () => window.open(mosqueMapUrl, "_blank");
@@ -766,14 +781,42 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
         item.append(icon, info, actions);
         list.appendChild(item);
       });
+      const nearest = list.firstElementChild;
+      if (nearest) {
+        nearest.classList.add("is-nearest");
+        const badge = document.createElement("em");
+        badge.className = "mosque-nearest-badge";
+        badge.textContent = document.documentElement.lang === "en" ? "Nearest" : "الأقرب";
+        nearest.querySelector("strong")?.before(badge);
+      }
     } catch (error) {
-      list.textContent = `تعذر تحميل مساجد قرب ${cityName} الآن. استخدم زر الخريطة للبحث المباشر.`;
+      list.replaceChildren();
+      const failure = document.createElement("div");
+      failure.className = "mosque-failure";
+      const failureText = document.createElement("span");
+      failureText.textContent = en ? "Could not reach the map service. This is not a \"no mosques\" result. Check your connection and try again, or use the map button." : "تعذر الاتصال بخدمة الخرائط الآن، فهذه ليست نتيجة «لا توجد مساجد». تأكد من الإنترنت ثم أعد المحاولة، أو استخدم زر الخريطة.";
+      const retry = document.createElement("button");
+      retry.type = "button"; retry.className = "mosque-retry-button"; retry.textContent = en ? "Try again" : "إعادة المحاولة";
+      retry.addEventListener("click", () => openMosqueDirectory(override));
+      failure.append(failureText, retry);
+      list.appendChild(failure);
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     initGreeting(); initOfflineMode(); initCityPicker(); initPrayerSchedule(); initPrayerShare(); initNotificationsList();
-    byId("mosquesBackButton")?.addEventListener("click", () => openPage("home"));
+    byId("refreshMosquesButton")?.addEventListener("click", () => {
+      const list = byId("mosquesList");
+      const en = document.documentElement.lang === "en";
+      if (!navigator.geolocation) { if (list) list.textContent = en ? "This device cannot provide location. Choose your city from Home." : "هذا الجهاز لا يوفّر تحديد الموقع. اختر مدينتك من الرئيسية."; return; }
+      if (list) list.textContent = en ? "Finding your location…" : "جارٍ تحديد موقعك…";
+      navigator.geolocation.getCurrentPosition(
+        position => openMosqueDirectory({ latitude: position.coords.latitude, longitude: position.coords.longitude, city: "موقعك الحالي" }),
+        () => { if (list) list.textContent = en ? "Could not get your location. Allow location access or choose your city." : "تعذر تحديد موقعك. اسمح للتطبيق باستخدام الموقع أو اختر مدينتك."; },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+      );
+    });
+    byId("mosquesBackButton")?.addEventListener("click", () => openPage(byId("mosquesBackButton").dataset.returnTo || "home"));
     updateFridayPrayerLabel(); updatePrayerMoment(); setInterval(updatePrayerMoment, 5000);
   });
   window.updatePrayerMoment = updatePrayerMoment;

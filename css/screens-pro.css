@@ -1,0 +1,73 @@
+/* notifications + nearest mosque: compact, calmer hierarchy */
+html:root[data-theme] body #page-notifications .notifications-overview { padding: 10px 14px !important; gap: 10px !important; min-height: 0 !important; }
+html:root[data-theme] body #page-notifications .notifications-overview-copy span,
+html:root[data-theme] body #page-notifications .notifications-overview-copy small { display: none !important; }
+html:root[data-theme] body #page-notifications .notifications-overview-copy strong { font-size: 14px !important; }
+html:root[data-theme] body #page-notifications .notification-list-title p { display: none !important; }
+html:root[data-theme] body #page-notifications .notification-list-actions { display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; justify-content: space-between; }
+html:root[data-theme] body #page-notifications .notification-manage-button { flex: 1 1 auto; min-height: 34px !important; padding: 6px 8px !important; font-size: 12px !important; border-radius: 10px !important; background: transparent !important; color: var(--gold-dark) !important; border: 1px solid var(--line) !important; box-shadow: none !important; width: auto !important; }
+html:root[data-theme] body #page-notifications .notification-danger-button { flex: 0 0 auto; color: #a24a40 !important; }
+html:root[data-theme="dark"] body #page-notifications .notification-manage-button { color: var(--gold) !important; }
+html:root[data-theme="dark"] body #page-notifications .notification-danger-button { color: #e49a8f !important; }
+html:root[data-theme] body #page-notifications .notification-history-item { padding: 10px 12px !important; min-height: 0 !important; }
+html:root[data-theme] body #page-notifications .notification-item-delete { min-height: 28px !important; padding: 3px 9px !important; font-size: 11px !important; border: 0 !important; background: transparent !important; opacity: .75; align-self: start; }
+html:root[data-theme] body #page-mosques .mosque-result { grid-template-columns: 38px 1fr auto !important; }
+html:root[data-theme] body #page-mosques .mosque-result.is-nearest { border-color: var(--gold) !important; background: color-mix(in srgb, var(--gold) 9%, var(--surface)) !important; padding: 12px !important; min-height: 74px !important; }
+html:root[data-theme] body #page-mosques .mosque-result.is-nearest strong { font-size: 15px; }
+html:root[data-theme] body #page-mosques .mosque-nearest-badge { display: inline-block; margin-inline-end: 6px; padding: 1px 8px; border-radius: 99px; background: var(--gold); color: #fff; font-size: 10px; font-style: normal; font-weight: 800; vertical-align: 1px; }
+html:root[data-theme="dark"] body #page-mosques .mosque-nearest-badge { color: #1b150a; }
+html:root[data-theme] body #page-mosques .mosque-result-actions { flex-direction: row !important; flex-wrap: nowrap !important; }
+html:root[data-theme] body #page-mosques .mosque-result { grid-template-columns: 38px 1fr !important; }
+html:root[data-theme] body #page-mosques .mosque-result-actions { grid-column: 1 / -1; justify-content: flex-start !important; }
+html:root[data-theme] body #page-notifications .notifications-overview { display: flex !important; align-items: center !important; }
+html:root[data-theme] body #page-notifications .notifications-overview-copy { flex: 1; }
+html:root[data-theme] body #page-notifications .notifications-overview-count { display: flex !important; flex-direction: row !important; align-items: center; gap: 6px; width: auto !important; padding: 4px 10px !important; white-space: nowrap; }
+html:root[data-theme] body #page-notifications .notifications-overview-count small { font-size: 11px !important; white-space: nowrap; }
+
+/* headers: same look as the home header (logo tile + title + subtitle, flat, gold accent) */
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header {
+  min-height: 0 !important; margin: 0 0 16px !important; padding: 6px 2px 14px !important; position: relative;
+  display: grid !important; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center;
+  border: 0 !important; border-bottom: 1px solid rgba(196,154,85,.28) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; backdrop-filter: none !important;
+}
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header::before { display: none !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header::after {
+  display: block !important; content: ""; position: absolute; inset-block-end: -1px; inset-inline-start: 2px; inset-inline-end: auto; top: auto; width: 44px; height: 2px; border: 0 !important; border-radius: 2px; background: #c49a55; box-shadow: none !important;
+}
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand {
+  grid-column: 1; grid-row: 1; position: relative; display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 58px 0 0; font-size: 26px !important; font-weight: 800; line-height: 1.2; text-align: right;
+}
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand::before {
+  display: block !important; content: "" !important; position: absolute; inset-inline-start: auto; inset-inline-end: 0; top: 1px; width: 46px; height: 46px; border-radius: 14px;
+  background: url("../assets/icons/icon-192.png") center / cover no-repeat; border: 1px solid rgba(196,154,85,.55); box-shadow: 0 4px 14px rgba(196,154,85,.22);
+}
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .date { grid-column: 1; grid-row: 2; margin: 0 !important; padding: 0 2px 0 0; font-size: 12.5px !important; font-weight: 600; text-align: right; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .back-button {
+  position: static !important; grid-column: 2; grid-row: 1 / 3; width: auto; min-height: 36px; padding: 0 14px !important; border-radius: 999px !important;
+  border: 0 !important; background: rgba(196,154,85,.12) !important; font-size: 13px; font-weight: 800; box-shadow: none !important;
+}
+html:root[data-theme] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header .brand { color: var(--ink) !important; }
+html:root[data-theme] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header .date { color: var(--muted) !important; }
+html:root[data-theme] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header .back-button { color: var(--gold-dark) !important; }
+html:root[data-theme="dark"] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header .brand { color: #fff !important; }
+html:root[data-theme="dark"] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header .date { color: rgba(255,255,255,.72) !important; }
+html:root[data-theme="dark"] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header .back-button { color: #e3c98f !important; }
+html:root[data-theme="dark"] body #page-mosques #openMosquesMapButton { color: #1b150a !important; background: var(--gold) !important; border-color: transparent !important; }
+html:root[data-theme] body .page:is(#page-qibla,#page-mosques,#page-notifications):not(#page-home):not(#page-more):not(#page-x) > .plain-header::after {
+  position: absolute !important; z-index: auto !important; top: auto !important; bottom: -1px !important; inset-inline-start: 2px !important; inset-inline-end: auto !important;
+  width: 44px !important; height: 2px !important; border: 0 !important; border-radius: 2px !important; background: #c49a55 !important; box-shadow: none !important;
+}
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand { padding: 0 !important; padding-inline-start: 58px !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand::before { inset-inline-end: auto !important; inset-inline-start: 0 !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .date { padding: 0 !important; }
+html:root[data-theme] body #page-mosques .mosque-refresh-button { min-height: 40px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--gold-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+html:root[data-theme="dark"] body #page-mosques .mosque-refresh-button { color: #e3c98f; }
+html:root[data-theme] body #page-mosques .mosque-failure { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; line-height: 1.8; text-align: center; color: var(--muted); }
+html:root[data-theme] body #page-mosques .mosque-retry-button { min-height: 40px; border: 0; border-radius: 12px; background: var(--gold); color: #1b150a; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* header = Muslim Day (يوم المسلم) header: flat, title 26/800, muted sub-line, thin line + gold accent, no logo tile */
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header { border-bottom: 1px solid var(--line) !important; padding: 6px 4px 12px !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand::before { display: none !important; content: none !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .brand { min-height: 0 !important; padding: 0 !important; margin-top: 2px; font-family: "Tajawal", system-ui, sans-serif; font-size: 26px !important; font-weight: 800; line-height: 1.3; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .date { margin-top: 4px !important; padding: 0 !important; font-size: 12.5px !important; font-weight: 400 !important; }
+html:root[data-theme] body :is(#page-qibla,#page-mosques,#page-notifications) > .plain-header .back-button { background: var(--gold-pale) !important; border: 1px solid var(--line) !important; }
