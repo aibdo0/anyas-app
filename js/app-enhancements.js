@@ -711,7 +711,11 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       let lastError;
       for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
         try {
-          const response = await fetch(endpoint, { method: "POST", body: query });
+          const controller = new AbortController();
+          const timer = window.setTimeout(() => controller.abort(), 12000);
+          let response;
+          try { response = await fetch(endpoint, { method: "POST", body: query, signal: controller.signal }); }
+          finally { window.clearTimeout(timer); }
           if (!response.ok) throw new Error(`Overpass HTTP ${response.status}`);
           return await response.json();
         } catch (error) {
