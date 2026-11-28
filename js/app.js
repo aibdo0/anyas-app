@@ -323,10 +323,9 @@ function goToPage(pageId) {
     "privacy",
     "prayer-report",
     "worship",
-    "city-picker",
     "prayer-schedule",
     "mosques"
-  ].includes(pageId) ? "more" : pageId === "tasbeeh" ? "tasks" : pageId === "qibla" ? (document.getElementById("qiblaBackButton")?.dataset.returnTo === "more" ? "more" : "home") : pageId;
+  ].includes(pageId) ? "more" : pageId === "city-picker" ? "home" : pageId === "tasbeeh" ? "tasks" : pageId === "qibla" ? (document.getElementById("qiblaBackButton")?.dataset.returnTo === "more" ? "more" : "home") : pageId;
 
   document
     .querySelectorAll(".nav-item")

@@ -159,32 +159,156 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       renderLocalCities();
       openPage("home");
     };
-    const renderButtons = (container, cities) => {
+    const labelOf = location => (location.country ? `${location.city}، ${location.country}` : location.city);
+    const renderButtons = (container, cities, query = "") => {
       if (!container) return;
       container.replaceChildren();
+      const needle = normalize(query);
       cities.forEach(location => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "city-result";
-        button.textContent = location.country ? `${location.city}، ${location.country}` : location.city;
+        const name = document.createElement("span");
+        name.className = "city-result-name";
+        const cityName = String(location.city || "");
+        if (needle && normalize(cityName).startsWith(needle)) {
+          const mark = document.createElement("mark");
+          mark.textContent = cityName.slice(0, needle.length);
+          name.append(mark, cityName.slice(needle.length));
+        } else {
+          name.textContent = cityName;
+        }
+        button.appendChild(name);
+        const detail = [location.admin1, location.country].filter(Boolean).join(document.documentElement.lang === "en" ? ", " : "، ");
+        if (detail) {
+          const sub = document.createElement("span");
+          sub.className = "city-result-detail";
+          sub.textContent = detail;
+          button.appendChild(sub);
+        }
         button.addEventListener("click", () => selectCity(location));
         container.appendChild(button);
       });
     };
+    const commonSection = byId("commonCitiesSection");
+    const statusLine = byId("citySearchStatus");
+    const clearButton = byId("citySearchClear");
+    const setStatus = text => { if (!statusLine) return; statusLine.textContent = text || ""; statusLine.hidden = !text; };
+    const sameSpot = (a, b) => Math.abs(Number(a.latitude) - Number(b.latitude)) < 0.05 && Math.abs(Number(a.longitude) - Number(b.longitude)) < 0.05;
+    const lang = () => (document.documentElement.lang === "en" ? "en" : "ar");
+    // توحيد الحروف العربية واللاتينية للمطابقة: بلا تشكيل ولا تطويل، وهمزات الألف واحدة، والياء/الألف المقصورة، والتاء المربوطة.
+    const fold = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").toLocaleLowerCase().trim();
+    const stripAl = value => value.replace(/^\u0627\u0644/, "");
+    // فهرس الأماكن (GeoNames، ترخيص CC BY 4.0) محفوظ مع التطبيق، يُحمّل عند فتح الشاشة، فلا يُرسل ما تكتبه لأي خدمة.
+    let placeIndex = null, placeIndexState = "idle";
+    const loadPlaceIndex = () => {
+      if (placeIndexState !== "idle") return;
+      placeIndexState = "loading";
+      fetch("data/places-index.json?v=20261128-1")
+        .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+        .then(data => {
+          data.p.forEach(row => { row.f = [stripAl(fold(row[0])), fold(row[1])]; });
+          placeIndex = data; placeIndexState = "ready";
+          if (input.value.trim()) onType();
+        })
+        .catch(() => { placeIndexState = "idle"; if (input.value.trim()) onType(); setStatus("تعذر تحميل قائمة المدن. جرّب البحث على الإنترنت."); });
+    };
+    const placeToLocation = row => {
+      const data = placeIndex, country = data.c[row[2]] || [], admin = data.a[row[3]] || [];
+      const en = lang() === "en";
+      return {
+        city: en ? row[1] : (row[0] || row[1]),
+        admin1: en ? (admin[1] || "") : (admin[0] || admin[1] || ""),
+        country: en ? (country[1] || "") : (country[0] || country[1] || ""),
+        latitude: row[4], longitude: row[5], timezone: data.tz[row[6]]
+      };
+    };
+    // الأسماء التي تبدأ بما كُتب أولًا (مرتبة بعدد السكان)، ثم المدن الشائعة المحلية المحتوية للنص.
+    const searchLocal = query => {
+      const needle = fold(query), needleAr = stripAl(needle);
+      const out = [];
+      const push = location => { if (!out.some(item => sameSpot(item, location))) out.push(location); };
+      readRecent().forEach(city => { const n = fold(city.city); if (n.startsWith(needle) || stripAl(n).startsWith(needleAr)) push(city); });
+      commonCities.forEach(city => { const n = fold(city.city); if (n.startsWith(needle) || stripAl(n).startsWith(needleAr)) push(city); });
+      if (placeIndex) {
+        // الدول العربية أولًا ثم باقي العالم، وكل مجموعة بترتيب عدد السكان.
+        const arab = new Set(["DZ", "BH", "KM", "DJ", "EG", "IQ", "JO", "KW", "LB", "LY", "MR", "MA", "OM", "PS", "QA", "SA", "SO", "SD", "SY", "TN", "AE", "YE"]);
+        for (const pass of [true, false]) {
+          for (const row of placeIndex.p) {
+            if (arab.has(row[2]) !== pass) continue;
+            if (row.f[0].startsWith(needleAr) || row.f[1].startsWith(needle)) { push(placeToLocation(row)); if (out.length >= 25) break; }
+          }
+          if (out.length >= 25) break;
+        }
+      }
+      if (out.length < 25) commonCities.forEach(city => { if (fold(`${city.city} ${city.country}`).includes(needle)) push(city); });
+      return out.slice(0, 25);
+    };
     const renderLocalCities = (query = "") => {
-      const needle = normalize(query);
-      const matches = city => !needle || normalize(`${city.city} ${city.country}`).includes(needle);
-      const recent = readRecent().filter(matches);
-      const common = commonCities.filter(matches).filter(city => !recent.some(item => Number(item.latitude).toFixed(3) === Number(city.latitude).toFixed(3) && Number(item.longitude).toFixed(3) === Number(city.longitude).toFixed(3)));
-      if (recentSection) recentSection.hidden = recent.length === 0;
+      const needle = fold(query);
+      const recent = readRecent();
+      const common = commonCities.filter(city => !recent.some(item => sameSpot(item, city)));
+      if (recentSection) recentSection.hidden = !!needle || recent.length === 0;
+      if (commonSection) commonSection.hidden = !!needle;
       renderButtons(recentResults, recent);
       renderButtons(commonResults, common.slice(0, 12));
       return recent.length + common.length;
     };
-    open.addEventListener("click", () => openPage("city-picker"));
+    const addOnlineRow = query => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "city-result city-online-row";
+      const name = document.createElement("span");
+      name.className = "city-result-name";
+      name.textContent = "بحث على الإنترنت";
+      row.appendChild(name);
+      row.addEventListener("click", () => onlineSearch(query));
+      results.appendChild(row);
+    };
+    // بحث الإنترنت بطلب صريح فقط (زر أو Enter)، بدون إرسال أثناء الكتابة. المصدر الأول Open-Meteo Geocoding، وإن لم يرجع شيئًا يُجرَّب Nominatim.
+    const onlineSearch = async query => {
+      if (!query) return;
+      if (!navigator.onLine) { setStatus("دون اتصال: نتائج المدن الشائعة فقط."); return; }
+      setStatus("جارٍ البحث…");
+      const online = [];
+      try {
+        const response = await window.anyasFetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=${lang()}&format=json`, {}, { timeoutMs: 9000, retries: 1 });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        (data.results || []).forEach(item => online.push({ city: item.name, admin1: item.admin1 || "", country: item.country || "", latitude: item.latitude, longitude: item.longitude, timezone: item.timezone }));
+      } catch (error) { /* يُجرَّب Nominatim */ }
+      let failed = false;
+      if (!online.length) {
+        try {
+          const response = await window.anyasFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=${lang()}&q=${encodeURIComponent(query)}`, {}, { timeoutMs: 9000, retries: 1 });
+          const places = await response.json();
+          places.forEach(place => online.push({ city: place.name || query, admin1: "", country: place.address?.country || "", latitude: place.lat, longitude: place.lon }));
+        } catch (error) { failed = true; }
+      }
+      const merged = [...searchLocal(query)];
+      online.forEach(loc => { if (!merged.some(item => sameSpot(item, loc))) merged.push(loc); });
+      renderButtons(results, merged, query);
+      setStatus(merged.length ? "" : (failed ? "تعذر البحث الآن. جرّب مرة أخرى أو استخدم مدينة شائعة." : "لم نجد المدينة. جرّب كتابة المدينة والدولة."));
+    };
+    // بحث فوري أثناء الكتابة من حرف واحد، محليًا بالكامل.
+    const onType = () => {
+      const q = input.value.trim();
+      if (clearButton) clearButton.hidden = !q;
+      if (!q) { results.replaceChildren(); setStatus(""); renderLocalCities(); return; }
+      loadPlaceIndex();
+      renderLocalCities(q);
+      const found = searchLocal(q);
+      renderButtons(results, found, q);
+      addOnlineRow(q);
+      setStatus(placeIndexState === "loading" ? "جارٍ تجهيز قائمة المدن…" : (found.length ? "" : "لا نتائج في المدن المحفوظة. جرّب «بحث على الإنترنت»."));
+    };
+    open.addEventListener("click", () => { openPage("city-picker"); document.querySelectorAll(".nav-item").forEach(nav => nav.classList.toggle("active", nav.getAttribute("data-page") === "home")); loadPlaceIndex(); });
     back?.addEventListener("click", () => openPage("home"));
     renderLocalCities();
-    input.addEventListener("input", () => renderLocalCities(input.value));
+    input.addEventListener("input", onType);
+    input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); onlineSearch(input.value.trim()); } });
+    clearButton?.addEventListener("click", () => { input.value = ""; onType(); input.focus(); });
     current?.addEventListener("click", () => {
       try { localStorage.setItem("anyas_location_start_choice", "current"); } catch (error) { /* optional */ }
       localStorage.removeItem("anyas_manual_location");
@@ -192,41 +316,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       window.detectLocationAndLoadTimes?.();
       openPage("home");
     });
-    search.addEventListener("click", async () => {
-      const query = input.value.trim();
-      if (!query) return;
-      results.textContent = "جارٍ البحث…";
-      try {
-        const language = document.documentElement.lang === "en" ? "en" : "ar";
-        const localMatches = commonCities.filter(city => normalize(`${city.city} ${city.country}`).includes(normalize(query)));
-        if (!navigator.onLine) {
-          results.replaceChildren();
-          renderButtons(results, localMatches);
-          if (!localMatches.length) results.textContent = "لا توجد مدينة محفوظة بهذا الاسم دون اتصال.";
-          return;
-        }
-        const response = await window.anyasFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=${language}&q=${encodeURIComponent(query)}`, {}, { timeoutMs: 9000, retries: 1 });
-        const places = await response.json();
-        results.replaceChildren();
-        const seen = new Set();
-        [...localMatches.map(city => ({ ...city, display_name: `${city.city}، ${city.country}` })), ...places].forEach(place => {
-          const key = `${Number(place.lat ?? place.latitude).toFixed(3)},${Number(place.lon ?? place.longitude).toFixed(3)}`;
-          if (seen.has(key)) return;
-          seen.add(key);
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "city-result";
-          button.textContent = place.display_name || `${place.city}، ${place.country}`;
-          button.addEventListener("click", () => selectCity({ latitude: place.lat ?? place.latitude, longitude: place.lon ?? place.longitude, city: place.name || place.city || query, country: place.address?.country || place.country || "" }));
-          results.appendChild(button);
-        });
-        if (!results.children.length) results.textContent = "لم نجد المدينة. جرّب كتابة المدينة والدولة.";
-      } catch (error) {
-        results.replaceChildren();
-        renderButtons(results, commonCities.filter(city => normalize(`${city.city} ${city.country}`).includes(normalize(query))));
-        if (!results.children.length) results.textContent = "تعذر البحث الآن. جرّب مرة أخرى أو استخدم مدينة شائعة.";
-      }
-    });
+    search.addEventListener("click", () => onlineSearch(input.value.trim()));
   }
 
   function initPrayerSchedule() {

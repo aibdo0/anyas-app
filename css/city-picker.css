@@ -1,0 +1,53 @@
+/* شاشة مدينة الصلاة: هيدر رفيع، بحث فوري، نتائج بسطرين */
+html:root[data-theme] body #page-city-picker .plain-header.city-head {
+  min-height: 0 !important; margin: 0 0 14px !important; padding: 4px 2px 14px !important;
+  display: flex !important; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible;
+}
+#page-city-picker .plain-header.city-head::after { display: none !important; }
+#page-city-picker .city-head-text { flex: 1; min-width: 0; text-align: right; }
+html:root[data-theme] body #page-city-picker .city-head .brand { margin: 0; padding: 0; font-size: 22px !important; font-weight: 900; color: var(--ink) !important; }
+#page-city-picker .city-head .brand::before { display: none !important; content: none !important; }
+html:root[data-theme] body #page-city-picker .city-head .date { margin: 2px 0 0 !important; font-size: 12.5px !important; font-weight: 500; color: var(--muted) !important; }
+html:root[data-theme] body #page-city-picker .city-head .back-button {
+  position: static !important; flex: 0 0 auto; width: auto; min-height: 38px; padding: 0 14px !important; border-radius: 999px !important;
+  border: 1px solid var(--line) !important; background: var(--surface) !important; color: var(--gold-dark) !important; font-size: 13px; font-weight: 800; box-shadow: none !important;
+}
+:root[data-theme="dark"] #page-city-picker .city-head .back-button { color: #e3c98f !important; }
+
+html:root[data-theme] body #page-city-picker .city-picker-card { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; gap: 12px !important; }
+#page-city-picker .city-picker-card > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#page-city-picker .city-search-row { position: relative; display: block !important; }
+#page-city-picker #citySearchButton { display: none !important; }
+html:root[data-theme] body #page-city-picker #citySearchInput {
+  width: 100%; min-height: 52px !important; padding: 0 46px 0 44px !important; border-radius: 16px !important; font-size: 16px; box-sizing: border-box;
+  border: 1px solid var(--line) !important; background: var(--surface) !important; box-shadow: 0 6px 18px rgba(0,0,0,.08);
+}
+#page-city-picker .city-search-icon { position: absolute; inset-inline-start: 16px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); pointer-events: none; z-index: 1;
+  background: currentColor; color: var(--gold-dark); opacity: .9;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+:root[data-theme="dark"] #page-city-picker .city-search-icon { color: #e3c98f; }
+#page-city-picker .city-search-clear { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--surface-soft); color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; z-index: 2; }
+#page-city-picker .city-search-clear[hidden] { display: none; }
+html:root[data-theme] body #page-city-picker #useCurrentLocationButton { min-height: 48px; border-radius: 14px; font-size: 14px; }
+#page-city-picker .city-search-status { padding: 2px 4px; font-size: 12.5px; color: var(--muted); }
+#page-city-picker .city-search-status[hidden] { display: none; }
+#page-city-picker #citySearchResults { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#page-city-picker #citySearchResults:empty { display: none; }
+html:root[data-theme] body #page-city-picker .city-result { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 56px; padding: 10px 14px; border-radius: 14px; text-align: right; }
+#page-city-picker .city-result-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+#page-city-picker .city-result-name mark { background: none; color: var(--gold-dark); }
+:root[data-theme="dark"] #page-city-picker .city-result-name mark { color: #e3c98f; }
+#page-city-picker .city-result-detail { font-size: 12px; color: var(--muted); font-weight: 500; }
+#page-city-picker #commonCityResults .city-result, #page-city-picker #recentCityResults .city-result { min-height: 48px; }
+#page-city-picker #commonCityResults .city-result-name, #page-city-picker #recentCityResults .city-result-name { font-size: 13.5px; }
+#page-city-picker .city-local-section > strong { font-size: 12px; margin-top: 4px; }
+#page-city-picker #citySearchInput::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .brand { color: var(--ink) !important; }
+html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .date { color: var(--muted) !important; }
+html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .back-button { color: var(--gold-dark) !important; }
+html:root[data-theme="dark"] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .back-button { color: #e3c98f !important; }
+html[lang="en"] #page-city-picker .plain-header.city-head { flex-direction: row !important; }
+html[lang="en"] #page-city-picker .city-head-text { text-align: left; }
+html[lang="en"] #page-city-picker .city-result { align-items: flex-start; text-align: left !important; }
