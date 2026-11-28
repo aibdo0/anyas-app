@@ -322,3 +322,21 @@ button.quran-pill { font: inherit; cursor: pointer; -webkit-tap-highlight-color:
 #page-quran .quran-page.quran-open .quran-bism { margin-top: clamp(24px, 5vh, 44px); }
 #page-quran .quran-page.quran-open .quran-text { margin-top: clamp(22px, 5vh, 44px); padding-inline: clamp(0px, calc((100vw - 360px) / 2), 44px); }
 #page-quran .quran-page.quran-open .quran-bism + .quran-text { margin-top: 8px; }
+
+/* الفاتحة وأول البقرة مع «لون المصحف» المختار: الخلفية والحبر والعنوان يتبعون المصحف المختار، لا الوضع الداكن/الفاتح للتطبيق (كان الحبر الداكن يظهر على خلفية داكنة). */
+html:root[data-theme] #page-quran[data-mushaf="paper"] .quran-page.quran-open,
+html:root[data-theme] #page-quran[data-mushaf="white"] .quran-page.quran-open,
+html:root[data-theme] #page-quran[data-mushaf="green"] .quran-page.quran-open,
+html:root[data-theme] #page-quran[data-mushaf="night"] .quran-page.quran-open { background: var(--mq-bg) !important; }
+html:root[data-theme] #page-quran[data-mushaf="paper"] .quran-page.quran-open .quran-text,
+html:root[data-theme] #page-quran[data-mushaf="white"] .quran-page.quran-open .quran-text,
+html:root[data-theme] #page-quran[data-mushaf="green"] .quran-page.quran-open .quran-text,
+html:root[data-theme] #page-quran[data-mushaf="night"] .quran-page.quran-open .quran-text,
+html:root[data-theme] #page-quran[data-mushaf="paper"] .quran-page.quran-open .quran-bism,
+html:root[data-theme] #page-quran[data-mushaf="white"] .quran-page.quran-open .quran-bism,
+html:root[data-theme] #page-quran[data-mushaf="green"] .quran-page.quran-open .quran-bism,
+html:root[data-theme] #page-quran[data-mushaf="night"] .quran-page.quran-open .quran-bism,
+html:root[data-theme] #page-quran[data-mushaf="paper"] .quran-page.quran-open .quran-surah-banner,
+html:root[data-theme] #page-quran[data-mushaf="white"] .quran-page.quran-open .quran-surah-banner,
+html:root[data-theme] #page-quran[data-mushaf="green"] .quran-page.quran-open .quran-surah-banner,
+html:root[data-theme] #page-quran[data-mushaf="night"] .quran-page.quran-open .quran-surah-banner { color: var(--mq-fg) !important; }
