@@ -48,3 +48,6 @@ html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more
 html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .date { color: var(--muted) !important; }
 html:root[data-theme] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .back-button { color: var(--gold-dark) !important; }
 html:root[data-theme="dark"] body .page#page-city-picker:not(#page-home):not(#page-more):not(#page-x) .plain-header.city-head .back-button { color: #e3c98f !important; }
+html[lang="en"] #page-city-picker .plain-header.city-head { flex-direction: row !important; }
+html[lang="en"] #page-city-picker .city-head-text { text-align: left; }
+html[lang="en"] #page-city-picker .city-result { align-items: flex-start; text-align: left !important; }

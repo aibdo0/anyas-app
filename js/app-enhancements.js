@@ -179,7 +179,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
           name.textContent = cityName;
         }
         button.appendChild(name);
-        const detail = [location.admin1, location.country].filter(Boolean).join("، ");
+        const detail = [location.admin1, location.country].filter(Boolean).join(document.documentElement.lang === "en" ? ", " : "، ");
         if (detail) {
           const sub = document.createElement("span");
           sub.className = "city-result-detail";
@@ -266,25 +266,30 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       row.addEventListener("click", () => onlineSearch(query));
       results.appendChild(row);
     };
-    // بحث الإنترنت بطلب صريح فقط (زر أو Enter)، بدون إرسال أثناء الكتابة. الخدمة هي نفسها السابقة: Nominatim.
+    // بحث الإنترنت بطلب صريح فقط (زر أو Enter)، بدون إرسال أثناء الكتابة. المصدر الأول Open-Meteo Geocoding، وإن لم يرجع شيئًا يُجرَّب Nominatim.
     const onlineSearch = async query => {
       if (!query) return;
       if (!navigator.onLine) { setStatus("دون اتصال: نتائج المدن الشائعة فقط."); return; }
       setStatus("جارٍ البحث…");
+      const online = [];
       try {
-        const response = await window.anyasFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=${lang()}&q=${encodeURIComponent(query)}`, {}, { timeoutMs: 9000, retries: 1 });
-        const places = await response.json();
-        const local = searchLocal(query);
-        const merged = [...local];
-        places.forEach(place => {
-          const loc = { city: place.name || query, admin1: "", country: place.address?.country || "", latitude: place.lat, longitude: place.lon, display: place.display_name };
-          if (!merged.some(item => sameSpot(item, loc))) merged.push(loc);
-        });
-        renderButtons(results, merged, query);
-        setStatus(merged.length ? "" : "لم نجد المدينة. جرّب كتابة المدينة والدولة.");
-      } catch (error) {
-        setStatus("تعذر البحث الآن. جرّب مرة أخرى أو استخدم مدينة شائعة.");
+        const response = await window.anyasFetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=${lang()}&format=json`, {}, { timeoutMs: 9000, retries: 1 });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        (data.results || []).forEach(item => online.push({ city: item.name, admin1: item.admin1 || "", country: item.country || "", latitude: item.latitude, longitude: item.longitude, timezone: item.timezone }));
+      } catch (error) { /* يُجرَّب Nominatim */ }
+      let failed = false;
+      if (!online.length) {
+        try {
+          const response = await window.anyasFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=${lang()}&q=${encodeURIComponent(query)}`, {}, { timeoutMs: 9000, retries: 1 });
+          const places = await response.json();
+          places.forEach(place => online.push({ city: place.name || query, admin1: "", country: place.address?.country || "", latitude: place.lat, longitude: place.lon }));
+        } catch (error) { failed = true; }
       }
+      const merged = [...searchLocal(query)];
+      online.forEach(loc => { if (!merged.some(item => sameSpot(item, loc))) merged.push(loc); });
+      renderButtons(results, merged, query);
+      setStatus(merged.length ? "" : (failed ? "تعذر البحث الآن. جرّب مرة أخرى أو استخدم مدينة شائعة." : "لم نجد المدينة. جرّب كتابة المدينة والدولة."));
     };
     // بحث فوري أثناء الكتابة من حرف واحد، محليًا بالكامل.
     const onType = () => {
