@@ -10,15 +10,12 @@
 }
 #page-home #nearbyMosqueButton .mosque-icon { color: var(--gold-dark); }
 #page-home #nearbyMosqueButton .mosque-title { color: var(--ink) !important; }
-:root[data-theme="dark"] #page-home #nearbyMosqueButton.home-qibla-card,
-:root[data-time-scene="night"] #page-home #nearbyMosqueButton.home-qibla-card {
+:root[data-theme="dark"] #page-home #nearbyMosqueButton.home-qibla-card {
   border-color: rgba(222,192,126,.2) !important;
   background: rgba(255,255,255,.04) !important;
 }
-:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-icon,
-:root[data-time-scene="night"] #page-home #nearbyMosqueButton .mosque-icon { color: #e3c98f; }
-:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-title,
-:root[data-time-scene="night"] #page-home #nearbyMosqueButton .mosque-title { color: #fff !important; }
+:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-icon { color: #e3c98f; }
+:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-title { color: #fff !important; }
 #page-home .home-qibla-card .mosque-icon {
   display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center;
   border: 1px solid rgba(196,154,85,.28); border-radius: 14px; font-size: 20px;
