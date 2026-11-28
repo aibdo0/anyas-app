@@ -341,6 +341,15 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       loadSchedule(tab.dataset.scheduleView);
     }));
     let latestScheduleRequest = 0;
+    let monthShare = null;
+    const monthShareButton = byId("shareMonthScheduleButton"), monthShareStatus = byId("shareMonthScheduleStatus");
+    function syncMonthShare() { if (monthShareButton) monthShareButton.hidden = !monthShare; if (monthShareStatus) { monthShareStatus.hidden = true; monthShareStatus.textContent = ""; } }
+    monthShareButton?.addEventListener("click", async () => {
+      if (!monthShare || !window.anyasShareImage?.shareMonthCard) return;
+      monthShareButton.disabled = true;
+      await window.anyasShareImage.shareMonthCard(monthShare, "night", msg => { if (msg && monthShareStatus) { monthShareStatus.hidden = false; monthShareStatus.textContent = msg; } });
+      monthShareButton.disabled = false;
+    });
     async function loadSchedule(view) {
       const requestId = ++latestScheduleRequest;
       const location = currentCoordinates();
@@ -348,6 +357,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const longitude = Number(location?.longitude);
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) { list.textContent = "حدّد مدينتك أولًا."; return; }
       list.innerHTML = '<div class="schedule-loading">جارٍ تحميل المواقيت…</div>';
+      monthShare = null; syncMonthShare();
       const date = new Date();
       if (view === "tomorrow") date.setDate(date.getDate() + 1);
       const year = date.getFullYear();
@@ -434,6 +444,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       hint.textContent = "التاريخ الميلادي للتوضيح";
       note.append(title, hint);
       list.appendChild(note);
+      const shareRows = [];
       data.slice(0, 31).forEach(day => {
         const gregorian = day.date?.gregorian || {};
         const gregYear = Number(gregorian.year) || new Date().getFullYear();
@@ -476,7 +487,11 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
         });
         row.append(dateHeader, times);
         list.appendChild(row);
+        shareRows.push({ d: hijriDay, w: gregorianDate.textContent, fri: dayDate.getDay() === 5, t: prayerKeys.map(key => formatScheduleTime(day.timings?.[key])) });
       });
+      const city = currentCoordinates()?.city || "مدينتك";
+      monthShare = { city, title: `${monthName} ${toArabic(monthYear)} هـ`, heads: prayerKeys.map(k => prayerNames[k]), rows: shareRows, note: "حسب جدول التطبيق، دون تعديلات الدقائق اليدوية" };
+      syncMonthShare();
     }
     function addRow(name, time) {
       const row = document.createElement("div"); row.className = "schedule-row";
