@@ -23,3 +23,4 @@ html:root[data-theme] body .manual-prayer-card input[type=number] { width: 96px;
 html:root[data-theme] body .manual-prayer-card input[type=number]:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 html:root[data-theme] body .manual-prayer-card #saveManualPrayerSettings { min-height: 48px; margin-top: 8px; border: 0; border-radius: 14px; color: #2a2010 !important; background: linear-gradient(135deg,#d4b36f,#c49a55) !important; font-size: 16px; font-weight: 800; }
 html:root[data-theme] body .manual-prayer-card input[type=number] { background: var(--surface-soft) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+html:root[data-theme="dark"] body #scheduleManualAdjustButton { border: 0 !important; color: #2a2010 !important; background: linear-gradient(135deg,#d4b36f,#c49a55) !important; font-weight: 800; }
