@@ -232,23 +232,11 @@ check("Android reminder actions open the right app section and mark only the mat
   assert.match(activity, /"tasks"\.equals\(page\)/);
 });
 
-check("notification inbox supports marking all items read", () => {
-  assert.match(index, /id="markAllNotificationsReadButton"/);
-  assert.match(enhancements, /const markAll = byId\("markAllNotificationsReadButton"\)/);
-  assert.match(enhancements, /markAll\?\.addEventListener\("click", \(\) => render\(true\)\)/);
-  assert.match(enhancements, /localStorage\.setItem\("anyas_notification_history"/);
-  assert.match(enhancements, /markNotificationHistoryRead/);
-});
-
-check("notification inbox can filter unread items only", () => {
-  assert.match(index, /id="filterAllNotificationsButton"[^>]+aria-pressed="true"/);
-  assert.match(index, /id="filterUnreadNotificationsButton"[^>]+aria-pressed="false"/);
-  assert.match(enhancements, /let unreadOnly = false/);
-  assert.match(enhancements, /const visibleItems = unreadOnly \? items\.filter\(item => !item\.read\) : items/);
-  assert.match(enhancements, /filterAll\?\.addEventListener\("click"/);
-  assert.match(enhancements, /filterUnread\?\.addEventListener\("click"/);
-  assert.match(enhancements, /لا توجد إشعارات غير مقروءة/);
-  assert.match(read("css/theme-white-gold.css"), /notification-list-actions button\[aria-pressed="true"\]/);
+check("notification inbox UI is removed while reminder settings stay", () => {
+  assert.doesNotMatch(index, /id="notificationBellButton"/);
+  assert.doesNotMatch(index, /id="page-notifications"/);
+  assert.match(index, /id="notificationSettingsHeading"/);
+  assert.match(index, /id="notifyPrayerSoon"/);
 });
 
 check("quiet hours are optional and correctly handle midnight crossings", () => {
