@@ -64,6 +64,7 @@
 <link rel="stylesheet" href="css/home-header.css?v=20261128-2">
 <link rel="stylesheet" href="css/home-polish.css?v=20261125-6">
 <link rel="stylesheet" href="css/daily-cards.css?v=20261128-1">
+<link rel="stylesheet" href="css/city-picker.css?v=20261128-1">
 <link rel="stylesheet" href="css/home-hero.css?v=20261128-4">
 <link rel="stylesheet" href="css/adhkar-card.css?v=20261128-1">
 <link rel="stylesheet" href="css/yawm.css?v=20261128-2">
@@ -2362,8 +2363,8 @@ data-audio="fajrAudio"
 </dialog>
 
 <main class="page" id="page-city-picker">
-  <header class="plain-header"><button class="back-button" id="cityPickerBackButton" type="button">رجوع</button><div class="brand">مدينة الصلاة</div><div class="date">اكتب مدينتك يدويًا لحساب المواقيت</div></header>
-  <section class="city-picker-card"><label for="citySearchInput">المدينة أو الدولة</label><div class="city-search-row"><input id="citySearchInput" type="search" placeholder="مثال: القاهرة، مصر"><button id="citySearchButton" type="button">بحث</button></div><div class="city-local-section" id="recentCitiesSection" hidden><strong>مدنك الأخيرة</strong><div id="recentCityResults" class="city-search-results"></div></div><div class="city-local-section"><strong>مدن شائعة — تعمل دون إنترنت</strong><div id="commonCityResults" class="city-search-results"></div></div><div id="citySearchResults" class="city-search-results" aria-live="polite"></div><button id="useCurrentLocationButton" class="secondary-action" type="button">استخدام موقعي الحالي</button></section>
+  <header class="plain-header city-head"><button class="back-button" id="cityPickerBackButton" type="button">رجوع</button><div class="city-head-text"><div class="brand">مدينة الصلاة</div><div class="date">اكتب مدينتك يدويًا لحساب المواقيت</div></div></header>
+  <section class="city-picker-card"><label for="citySearchInput">المدينة أو الدولة</label><div class="city-search-row"><span class="city-search-icon" aria-hidden="true"></span><input id="citySearchInput" type="search" placeholder="مثال: القاهرة، مصر" autocomplete="off" enterkeyhint="search"><button id="citySearchClear" class="city-search-clear" type="button" aria-label="مسح" hidden>×</button><button id="citySearchButton" type="button">بحث</button></div><button id="useCurrentLocationButton" class="secondary-action" type="button">استخدام موقعي الحالي</button><div id="citySearchStatus" class="city-search-status" aria-live="polite" hidden></div><div id="citySearchResults" class="city-search-results" aria-live="polite"></div><div class="city-local-section" id="recentCitiesSection" hidden><strong>مدنك الأخيرة</strong><div id="recentCityResults" class="city-search-results"></div></div><div class="city-local-section" id="commonCitiesSection"><strong>مدن شائعة — تعمل دون إنترنت</strong><div id="commonCityResults" class="city-search-results"></div></div></section>
 </main>
 
 <main class="page" id="page-prayer-schedule">

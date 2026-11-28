@@ -159,32 +159,108 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       renderLocalCities();
       openPage("home");
     };
-    const renderButtons = (container, cities) => {
+    const labelOf = location => (location.country ? `${location.city}، ${location.country}` : location.city);
+    const renderButtons = (container, cities, query = "") => {
       if (!container) return;
       container.replaceChildren();
+      const needle = normalize(query);
       cities.forEach(location => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "city-result";
-        button.textContent = location.country ? `${location.city}، ${location.country}` : location.city;
+        const name = document.createElement("span");
+        name.className = "city-result-name";
+        const cityName = String(location.city || "");
+        if (needle && normalize(cityName).startsWith(needle)) {
+          const mark = document.createElement("mark");
+          mark.textContent = cityName.slice(0, needle.length);
+          name.append(mark, cityName.slice(needle.length));
+        } else {
+          name.textContent = cityName;
+        }
+        button.appendChild(name);
+        const detail = [location.admin1, location.country].filter(Boolean).join("، ");
+        if (detail) {
+          const sub = document.createElement("span");
+          sub.className = "city-result-detail";
+          sub.textContent = detail;
+          button.appendChild(sub);
+        }
         button.addEventListener("click", () => selectCity(location));
         container.appendChild(button);
       });
     };
+    const commonSection = byId("commonCitiesSection");
+    const statusLine = byId("citySearchStatus");
+    const clearButton = byId("citySearchClear");
+    const setStatus = text => { if (!statusLine) return; statusLine.textContent = text || ""; statusLine.hidden = !text; };
+    const sameSpot = (a, b) => Math.abs(Number(a.latitude) - Number(b.latitude)) < 0.05 && Math.abs(Number(a.longitude) - Number(b.longitude)) < 0.05;
+    // الأسماء التي تبدأ بما كُتب أولًا، ثم التي تحتويه.
+    const rankLocal = query => {
+      const needle = normalize(query);
+      const pool = [...readRecent(), ...commonCities];
+      const starts = [], contains = [];
+      pool.forEach(city => {
+        const name = normalize(city.city);
+        if (name.startsWith(needle) || normalize(city.country).startsWith(needle)) starts.push(city);
+        else if (normalize(`${city.city} ${city.country}`).includes(needle)) contains.push(city);
+      });
+      return [...starts, ...contains].filter((c, i, arr) => arr.findIndex(o => sameSpot(o, c)) === i);
+    };
     const renderLocalCities = (query = "") => {
       const needle = normalize(query);
-      const matches = city => !needle || normalize(`${city.city} ${city.country}`).includes(needle);
-      const recent = readRecent().filter(matches);
-      const common = commonCities.filter(matches).filter(city => !recent.some(item => Number(item.latitude).toFixed(3) === Number(city.latitude).toFixed(3) && Number(item.longitude).toFixed(3) === Number(city.longitude).toFixed(3)));
-      if (recentSection) recentSection.hidden = recent.length === 0;
+      const recent = readRecent();
+      const common = commonCities.filter(city => !recent.some(item => sameSpot(item, city)));
+      if (recentSection) recentSection.hidden = !!needle || recent.length === 0;
+      if (commonSection) commonSection.hidden = !!needle;
       renderButtons(recentResults, recent);
       renderButtons(commonResults, common.slice(0, 12));
       return recent.length + common.length;
     };
+    // بحث فوري أثناء الكتابة: المدن المحلية فورًا، ثم نتائج Open-Meteo (من ٣ أحرف) بعد توقف قصير عن الكتابة.
+    let searchTimer = null, searchController = null, searchToken = 0;
+    const runSearch = async query => {
+      const token = ++searchToken;
+      if (searchController) searchController.abort();
+      const local = rankLocal(query);
+      renderButtons(results, local, query);
+      renderLocalCities(query);
+      const needle = normalize(query);
+      if (needle.length < 3) { setStatus(local.length ? "" : "اكتب ٣ أحرف أو أكثر للبحث في كل المدن."); return; }
+      if (!navigator.onLine) { setStatus(local.length ? "دون اتصال: نتائج المدن الشائعة فقط." : "لا توجد مدينة محفوظة بهذا الاسم دون اتصال."); return; }
+      setStatus("جارٍ البحث…");
+      searchController = new AbortController();
+      const timer = setTimeout(() => searchController.abort(), 7000);
+      try {
+        const language = document.documentElement.lang === "en" ? "en" : "ar";
+        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=15&language=${language}&format=json`, { signal: searchController.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (token !== searchToken) return;
+        const online = (data.results || []).map(item => ({ city: item.name, admin1: item.admin1 || "", country: item.country || "", latitude: item.latitude, longitude: item.longitude, timezone: item.timezone }));
+        online.sort((x, y) => Number(normalize(y.city).startsWith(needle)) - Number(normalize(x.city).startsWith(needle)));
+        const merged = [...local];
+        online.forEach(place => { if (!merged.some(item => sameSpot(item, place))) merged.push(place); });
+        renderButtons(results, merged, query);
+        setStatus(merged.length ? "" : "لم نجد المدينة. جرّب كتابة اسمها بشكل مختلف.");
+      } catch (error) {
+        if (token !== searchToken) return;
+        setStatus(local.length ? "تعذر البحث على الإنترنت الآن. هذه المدن الشائعة المطابقة." : "تعذر البحث الآن. جرّب مرة أخرى أو استخدم مدينة شائعة.");
+      } finally { clearTimeout(timer); }
+    };
+    const onType = () => {
+      const q = input.value.trim();
+      if (clearButton) clearButton.hidden = !q;
+      clearTimeout(searchTimer);
+      if (!q) { searchToken++; if (searchController) searchController.abort(); results.replaceChildren(); setStatus(""); renderLocalCities(); return; }
+      runSearch(q);
+    };
     open.addEventListener("click", () => openPage("city-picker"));
     back?.addEventListener("click", () => openPage("home"));
     renderLocalCities();
-    input.addEventListener("input", () => renderLocalCities(input.value));
+    input.addEventListener("input", () => { clearTimeout(searchTimer); const q = input.value.trim(); if (clearButton) clearButton.hidden = !q; if (!q) { onType(); return; } searchTimer = setTimeout(onType, 280); });
+    input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); clearTimeout(searchTimer); onType(); } });
+    clearButton?.addEventListener("click", () => { input.value = ""; onType(); input.focus(); });
     current?.addEventListener("click", () => {
       try { localStorage.setItem("anyas_location_start_choice", "current"); } catch (error) { /* optional */ }
       localStorage.removeItem("anyas_manual_location");
@@ -192,41 +268,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       window.detectLocationAndLoadTimes?.();
       openPage("home");
     });
-    search.addEventListener("click", async () => {
-      const query = input.value.trim();
-      if (!query) return;
-      results.textContent = "جارٍ البحث…";
-      try {
-        const language = document.documentElement.lang === "en" ? "en" : "ar";
-        const localMatches = commonCities.filter(city => normalize(`${city.city} ${city.country}`).includes(normalize(query)));
-        if (!navigator.onLine) {
-          results.replaceChildren();
-          renderButtons(results, localMatches);
-          if (!localMatches.length) results.textContent = "لا توجد مدينة محفوظة بهذا الاسم دون اتصال.";
-          return;
-        }
-        const response = await window.anyasFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=${language}&q=${encodeURIComponent(query)}`, {}, { timeoutMs: 9000, retries: 1 });
-        const places = await response.json();
-        results.replaceChildren();
-        const seen = new Set();
-        [...localMatches.map(city => ({ ...city, display_name: `${city.city}، ${city.country}` })), ...places].forEach(place => {
-          const key = `${Number(place.lat ?? place.latitude).toFixed(3)},${Number(place.lon ?? place.longitude).toFixed(3)}`;
-          if (seen.has(key)) return;
-          seen.add(key);
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "city-result";
-          button.textContent = place.display_name || `${place.city}، ${place.country}`;
-          button.addEventListener("click", () => selectCity({ latitude: place.lat ?? place.latitude, longitude: place.lon ?? place.longitude, city: place.name || place.city || query, country: place.address?.country || place.country || "" }));
-          results.appendChild(button);
-        });
-        if (!results.children.length) results.textContent = "لم نجد المدينة. جرّب كتابة المدينة والدولة.";
-      } catch (error) {
-        results.replaceChildren();
-        renderButtons(results, commonCities.filter(city => normalize(`${city.city} ${city.country}`).includes(normalize(query))));
-        if (!results.children.length) results.textContent = "تعذر البحث الآن. جرّب مرة أخرى أو استخدم مدينة شائعة.";
-      }
-    });
+    search.addEventListener("click", () => { clearTimeout(searchTimer); onType(); });
   }
 
   function initPrayerSchedule() {
