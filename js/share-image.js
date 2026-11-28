@@ -258,7 +258,64 @@
     return c;
   }
 
-  window.anyasShareImage = { sharePrayerCard: sharePrayerCard, render: render, share: share, shareCustom: shareCustom };
+
+  // جدول مواقيت الشهر كاملًا كصورة طويلة. data = {title, city, heads:[...], rows:[{d, w, t:[...], fri}]}
+  async function renderMonthCard(data, styleKey) {
+    var ST = STYLES[styleKey] || STYLES.night, rows = data.rows || [];
+    try { await Promise.all([document.fonts.load("800 40px Tajawal"), document.fonts.load("500 30px Tajawal")]); } catch (e) { /* الخط الاحتياطي يكفي */ }
+    var RH = 78, TOP = 640, MH = TOP + 90 + rows.length * RH + 320, MW = W;
+    var canvas = document.createElement("canvas"); canvas.width = MW; canvas.height = MH;
+    var ctx = canvas.getContext("2d"); ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    var bg = ctx.createLinearGradient(0, 0, 0, MH); bg.addColorStop(0, ST.top); bg.addColorStop(1, ST.bot);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, MW, MH);
+    if (ST.stars) { var seed = 7; for (var i = 0; i < 220; i++) { seed = (seed * 9301 + 49297) % 233280; var a = seed / 233280; seed = (seed * 9301 + 49297) % 233280; var bx = seed / 233280; seed = (seed * 9301 + 49297) % 233280; ctx.globalAlpha = .2 + a * .55; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(a * MW, bx * MH, .8 + (seed / 233280) * 1.8, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+    ctx.strokeStyle = "rgba(227,201,143,.55)"; ctx.lineWidth = 3; ctx.strokeRect(54, 54, MW - 108, MH - 108);
+    ctx.strokeStyle = "rgba(227,201,143,.22)"; ctx.lineWidth = 1.5; ctx.strokeRect(72, 72, MW - 144, MH - 144);
+    var GOLD = ST.gold, GOLD2 = ST.gold2, FG = ST.fg, SOFT = ST.light ? "rgba(59,42,20,.72)" : "rgba(255,248,232,.72)";
+    ctx.fillStyle = GOLD; ctx.font = "800 54px Tajawal, sans-serif"; ctx.fillText("مواقيت الصلاة", MW / 2, 250);
+    var tw = ctx.measureText("مواقيت الصلاة").width; ctx.strokeStyle = GOLD2; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(MW / 2 - tw / 2 - 150, 234); ctx.lineTo(MW / 2 - tw / 2 - 30, 234); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(MW / 2 + tw / 2 + 30, 234); ctx.lineTo(MW / 2 + tw / 2 + 150, 234); ctx.stroke();
+    var city = String(data.city || ""), cs = 96;
+    for (; cs >= 52; cs -= 4) { ctx.font = "800 " + cs + "px Tajawal, sans-serif"; if (ctx.measureText(city).width <= MW - 240) break; }
+    ctx.fillStyle = FG; ctx.fillText(city, MW / 2, 400);
+    ctx.fillStyle = SOFT; ctx.font = "500 44px Tajawal, sans-serif"; ctx.fillText(String(data.title || ""), MW / 2, 480);
+    var x0 = 96, x1 = MW - 96, tw2 = x1 - x0, dateW = 326, colW = (tw2 - dateW) / 5, hy = TOP;
+    ctx.fillStyle = ST.light ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.06)"; ctx.strokeStyle = ST.light ? "rgba(138,106,46,.35)" : "rgba(227,201,143,.28)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, hy, tw2, 90 + rows.length * RH, 36) : ctx.rect(x0, hy, tw2, 90 + rows.length * RH); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = GOLD; ctx.font = "800 28px Tajawal, sans-serif";
+    ctx.textAlign = "right"; ctx.fillText("اليوم", x1 - 36, hy + 58);
+    ctx.textAlign = "center";
+    (data.heads || []).forEach(function (h, i) { ctx.fillText(h, x1 - dateW - colW * i - colW / 2, hy + 58); });
+    rows.forEach(function (r, i) {
+      var y = hy + 90 + i * RH, cy = y + RH / 2;
+      ctx.strokeStyle = ST.light ? "rgba(138,106,46,.22)" : "rgba(227,201,143,.16)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0 + 30, y); ctx.lineTo(x1 - 30, y); ctx.stroke();
+      if (r.fri) { ctx.fillStyle = ST.light ? "rgba(138,106,46,.10)" : "rgba(227,201,143,.08)"; ctx.fillRect(x0 + 14, y + 2, tw2 - 28, RH - 3); }
+      ctx.textAlign = "right"; ctx.fillStyle = GOLD; ctx.font = "800 40px Tajawal, sans-serif"; ctx.fillText(String(r.d), x1 - 36, cy + 14);
+      ctx.fillStyle = r.fri ? GOLD : FG; ctx.font = "500 24px Tajawal, sans-serif"; ctx.fillText(String(r.w), x1 - 92, cy + 10);
+      ctx.direction = "ltr";
+      r.t.forEach(function (v, j) {
+        var parts = String(v).split(" "), cx = x1 - dateW - colW * j - colW / 2;
+        ctx.font = "700 31px Tajawal, sans-serif"; var w1 = ctx.measureText(parts[0]).width;
+        ctx.font = "500 20px Tajawal, sans-serif"; var w2 = parts[1] ? ctx.measureText(parts[1]).width + 5 : 0;
+        var left = cx - (w1 + w2) / 2; ctx.textAlign = "left"; ctx.fillStyle = FG; ctx.font = "700 31px Tajawal, sans-serif"; ctx.fillText(parts[0], left, cy + 12);
+        if (parts[1]) { ctx.fillStyle = SOFT; ctx.font = "500 20px Tajawal, sans-serif"; ctx.fillText(parts[1], left + w1 + 5, cy + 12); }
+      });
+      ctx.textAlign = "center"; ctx.direction = "rtl";
+    });
+    if (data.note) { ctx.textAlign = "center"; ctx.fillStyle = SOFT; ctx.font = "500 28px Tajawal, sans-serif"; ctx.fillText(String(data.note), MW / 2, hy + 90 + rows.length * RH + 70); }
+    ctx.textAlign = "center"; ctx.fillStyle = ST.light ? "#3b2a14" : "#fff"; ctx.font = "800 64px Tajawal, sans-serif"; ctx.fillText("أنياس", MW / 2, MH - 170);
+    ctx.fillStyle = ST.light ? "rgba(59,42,20,.7)" : "rgba(255,255,255,.7)"; ctx.font = "500 32px Tajawal, sans-serif"; ctx.fillText("رفيقك اليومي للصلاة والذكر", MW / 2, MH - 120);
+    return canvas;
+  }
+  async function shareMonthCard(data, styleKey, tell) {
+    var c = await renderMonthCard(data, styleKey || "night");
+    await sendCanvas(c, "مواقيت الشهر", tell || function () {}, "anyas-prayer-month.png");
+    return c;
+  }
+
+  window.anyasShareImage = { shareMonthCard: shareMonthCard, renderMonthCard: renderMonthCard, sharePrayerCard: sharePrayerCard, render: render, share: share, shareCustom: shareCustom };
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-share-daily]").forEach(function (btn) {
