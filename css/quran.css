@@ -298,4 +298,8 @@ button.quran-pill { font: inherit; cursor: pointer; -webkit-tap-highlight-color:
   #page-quran:not(.quran-plain) .quran-pills { margin-top: 12px; margin-bottom: 8px; }
   #page-quran .quran-pill { padding: 4px 12px; font-size: 15px; }
   #page-quran .quran-surah-banner { margin: 4px 0 2px; padding: 4px 10px; font-size: 20px; }
+  #page-quran .quran-page { display: flex; flex-direction: column; min-height: calc(100vh - 126px); min-height: calc(100svh - 126px); box-sizing: border-box; }
+  #page-quran .quran-page .quran-pageno { margin-top: auto; padding-top: 10px; }
+  #page-quran .quran-text { line-height: 2.05; }
+  #quranReadView { margin-inline: -6px; }
 }
