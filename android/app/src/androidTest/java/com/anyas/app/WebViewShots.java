@@ -20,6 +20,15 @@ public class WebViewShots {
         a.runOnUiThread(() -> a.web.evaluateJavascript(s, v -> l.countDown()));
         assertTrue(l.await(10, TimeUnit.SECONDS));
     }
+    private static String jsRet(final MainActivity a, final String s) throws Exception {
+        final CountDownLatch l = new CountDownLatch(1); final String[] out = new String[1];
+        a.runOnUiThread(() -> a.web.evaluateJavascript(s, v -> { out[0] = v; l.countDown(); }));
+        assertTrue(l.await(10, TimeUnit.SECONDS)); return out[0];
+    }
+    private static void note(Context c, String name, String text) throws Exception {
+        File d = new File(c.getExternalFilesDir(null), "render"); d.mkdirs();
+        try (FileOutputStream o = new FileOutputStream(new File(d, name))) { o.write(text.getBytes("UTF-8")); }
+    }
     private static void shot(Context c, String name) throws Exception {
         Bitmap b = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
         File d = new File(c.getExternalFilesDir(null), "render"); d.mkdirs();
@@ -80,12 +89,13 @@ public class WebViewShots {
         Thread.sleep(1200); shot(c, "wv-12-names-scrolled.png");
         js(a, "window.goToPage('more');");
         Thread.sleep(1000);
-        js(a, "(function(){var b=document.querySelector('[data-more-go=\\"radio\\"]');if(b)b.click();})()");
+        js(a, "(function(){var b=document.querySelector('[data-more-go=\"radio\"]');if(b)b.click();})()");
         Thread.sleep(2000); shot(c, "wv-13-radio.png");
-        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\\"mix\\"] button');if(b)b.click();})()");
+        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\"mix\"] button');if(b)b.click();})()");
         Thread.sleep(9000);
         js(a, "window.scrollBy(0,600);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=600;})");
         Thread.sleep(800); shot(c, "wv-14-radio-playing.png");
+        note(c, "wv-radio-state-playing.txt", jsRet(a, "(function(){var a=document.getElementById('radioAudio');var r=document.querySelector('.rd-row[data-slug=\"mix\"]');return JSON.stringify({t:a.currentTime,paused:a.paused,err:a.error&&a.error.code,src:a.getAttribute('src'),state:r.querySelector('.rd-state').textContent,btn:r.querySelector('button').textContent});})()"));
         try {
             java.io.InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(inst.getUiAutomation().executeShellCommand("dumpsys notification --noredact"));
             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
@@ -99,6 +109,9 @@ public class WebViewShots {
         Thread.sleep(2500); shot(c, "wv-15-radio-shade.png");
         inst.getUiAutomation().executeShellCommand("cmd statusbar collapse").close();
         Thread.sleep(800);
+        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\"mix\"] button');if(b)b.click();})()");
+        Thread.sleep(1500);
+        note(c, "wv-radio-state-stopped.txt", jsRet(a, "(function(){var a=document.getElementById('radioAudio');var r=document.querySelector('.rd-row[data-slug=\"mix\"]');return JSON.stringify({t:a.currentTime,paused:a.paused,err:a.error&&a.error.code,src:a.getAttribute('src'),state:r.querySelector('.rd-state').textContent,btn:r.querySelector('button').textContent});})()"));
         a.finish();
     }
 }
