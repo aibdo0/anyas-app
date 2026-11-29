@@ -64,6 +64,13 @@
 - **ملف الترخيص داخل المشروع:** `assets/fonts/Amiri-OFL.txt` ونسخة Android داخل `android/app/src/main/assets/licenses/Amiri-OFL.txt`.
 - **الإجراء:** الإبقاء على إشعار الترخيص عند إعادة التوزيع.
 
+### Scheherazade New
+
+- **الملفات:** `assets/fonts/ScheherazadeNew-400.ttf` (الإصدار 4.5، بدون تعديل، مطابق لنسخة Google Fonts).
+- **الترخيص:** SIL Open Font License.
+- **ملف الترخيص داخل المشروع:** `assets/fonts/ScheherazadeNew-OFL.txt` ونسخة Android داخل `android/app/src/main/assets/licenses/ScheherazadeNew-OFL.txt`.
+- **الاستخدام:** خط قارئ المصحف فقط.
+
 ## 6. التسجيلات الصوتية
 
 يحتوي مجلد `audio/` على الأذان، وتسجيلات الأذكار، وتسجيلات التذكير، وتلاوات متعددة. يجب إنشاء سجل ملفي لكل تسجيل قبل نشر التطبيق.

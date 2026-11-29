@@ -29,7 +29,7 @@ const CORE_ASSETS = [
   "./css/first-run-onboarding.css",
   "./css/welcome.css",
   "./css/quran.css?v=20261125-1",
-  "./css/quran-reference-look.css?v=2",
+  "./css/quran-reference-look.css?v=3",
   "./css/adhkar-reference-look.css?v=1",
   "./css/welcome-pro.css?v=1",
   "./js/quran.js?v=20261125-2",
@@ -110,6 +110,7 @@ const CORE_ASSETS = [
   "./assets/fonts/Tajawal-700.ttf",
   "./assets/fonts/Tajawal-800.ttf",
   "./assets/fonts/Amiri-400.ttf",
+  "./assets/fonts/ScheherazadeNew-400.ttf",
   "./assets/fonts/Amiri-700.ttf",
   "./css/audio-library.css"
 ];
