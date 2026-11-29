@@ -63,6 +63,76 @@ public class WebViewShots {
         File d = new File(c.getExternalFilesDir(null), "render"); d.mkdirs();
         try (FileOutputStream o = new FileOutputStream(new File(d, name))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
     }
+    private static float[] center(MainActivity a, String sel) throws Exception {
+        String r = jsRet(a, "(function(){var e=document.querySelector('" + sel + "');if(!e)return '';e.scrollIntoView({block:'center'});var b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,window.devicePixelRatio].join(',');})()");
+        assertNotNull(r); r = r.replace("\"", "");
+        assertTrue("no element " + sel, r.length() > 0);
+        Thread.sleep(400);
+        r = jsRet(a, "(function(){var e=document.querySelector('" + sel + "');var b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,window.devicePixelRatio].join(',');})()").replace("\"", "");
+        String[] p = r.split(",");
+        final int[] loc = new int[2]; final CountDownLatch l = new CountDownLatch(1);
+        a.runOnUiThread(() -> { a.web.getLocationOnScreen(loc); l.countDown(); });
+        assertTrue(l.await(5, TimeUnit.SECONDS));
+        float d = Float.parseFloat(p[2]);
+        return new float[]{loc[0] + Float.parseFloat(p[0]) * d, loc[1] + Float.parseFloat(p[1]) * d};
+    }
+    private static void touch(float x, float y, long holdMs) throws Exception {
+        android.app.UiAutomation ua = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        long t = android.os.SystemClock.uptimeMillis();
+        android.view.MotionEvent dn = android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0);
+        dn.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        ua.injectInputEvent(dn, true);
+        Thread.sleep(holdMs);
+        long t2 = android.os.SystemClock.uptimeMillis();
+        android.view.MotionEvent up = android.view.MotionEvent.obtain(t, t2, android.view.MotionEvent.ACTION_UP, x, y, 0);
+        up.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        ua.injectInputEvent(up, true);
+        dn.recycle(); up.recycle();
+    }
+    private static void tap(MainActivity a, String sel) throws Exception { float[] c = center(a, sel); touch(c[0], c[1], 60); }
+    private static void hold(MainActivity a, String sel) throws Exception { float[] c = center(a, sel); touch(c[0], c[1], 1100); }
+    @Test public void quranFlow() throws Exception {
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        Context c = inst.getTargetContext();
+        MainActivity a = (MainActivity) inst.startActivitySync(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        Thread.sleep(6000);
+        js(a, "(function(){var b=document.getElementById('welcomeStart')||document.querySelector('[data-welcome-start],.welcome-start');if(b)b.click();})()");
+        Thread.sleep(1500);
+        js(a, "window.confirm=function(){return true;};localStorage.removeItem('anyas_quran_favs');");
+        StringBuilder n = new StringBuilder();
+        tap(a, ".nav-item[data-page=quran]"); Thread.sleep(3500);
+        hold(a, ".quran-ayah[data-s=\"1\"][data-a=\"2\"]"); Thread.sleep(1200);
+        shot(c, "q1-verse-sheet-by-longpress.png");
+        n.append("sheetOpen=").append(jsRet(a, "String(!document.getElementById('quranVerseSheet').hidden)")).append('\n');
+        tap(a, "#quranFav"); Thread.sleep(800);
+        shot(c, "q2-star-tapped.png");
+        n.append("afterStar=").append(jsRet(a, "JSON.stringify({pressed:document.getElementById('quranFav').getAttribute('aria-pressed'),favs:localStorage.getItem('anyas_quran_favs')})")).append('\n');
+        js(a, "document.getElementById('quranBackdrop').click();"); Thread.sleep(600);
+        tap(a, ".quran-ayah[data-s=\"1\"][data-a=\"3\"]"); Thread.sleep(800);
+        shot(c, "q3-reader-toolbar-visible.png");
+        n.append("toolbarOnReader=").append(jsRet(a, "String(!document.getElementById('quranToolbar').hidden)")).append('\n');
+        tap(a, ".nav-item[data-page=more]"); Thread.sleep(1500);
+        shot(c, "q4-more-after-real-nav.png");
+        n.append("toolbarAfterMoreNav=").append(jsRet(a, "String(!document.getElementById('quranToolbar').hidden)")).append('\n');
+        tap(a, "[data-more-go=saved]"); Thread.sleep(1500);
+        tap(a, "#savedTabs [data-sv=ayah]"); Thread.sleep(1200);
+        shot(c, "q5-saved-ayah-real-nav.png");
+        n.append("savedAyah=").append(jsRet(a, "JSON.stringify({cards:document.querySelectorAll('#savedList .sv-card').length,tb:!document.getElementById('quranToolbar').hidden,src:(document.querySelector('#savedList .sv-src')||{}).textContent})")).append('\n');
+        tap(a, "#savedList [data-sa=del]"); Thread.sleep(900);
+        n.append("afterRemove=").append(jsRet(a, "JSON.stringify({cards:document.querySelectorAll('#savedList .sv-card').length,favs:localStorage.getItem('anyas_quran_favs')})")).append('\n');
+        tap(a, ".nav-item[data-page=more]"); Thread.sleep(1200);
+        tap(a, "[data-more-go=radio]"); Thread.sleep(2000);
+        shot(c, "q6-radio-real-nav.png");
+        n.append("toolbarOnRadio=").append(jsRet(a, "String(!document.getElementById('quranToolbar').hidden)")).append('\n');
+        // programmatic path: toolbar open, then goToPage (not a nav tap)
+        tap(a, ".nav-item[data-page=quran]"); Thread.sleep(2500);
+        tap(a, ".quran-ayah[data-s=\"1\"][data-a=\"3\"]"); Thread.sleep(600);
+        n.append("tbBefore=").append(jsRet(a, "String(!document.getElementById('quranToolbar').hidden)")).append('\n');
+        js(a, "window.goToPage('saved');"); Thread.sleep(1200);
+        shot(c, "q7-after-goToPage-saved.png");
+        n.append("tbAfterGoToPage=").append(jsRet(a, "String(!document.getElementById('quranToolbar').hidden)")).append('\n');
+        note(c, "q-flow.txt", n.toString());
+    }
     @Test public void shots() throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         Context c = inst.getTargetContext();
@@ -186,23 +256,6 @@ public class WebViewShots {
         Thread.sleep(1200); shot(c, "wv-28-reminder-level-after-reload.png");
         String lv1 = jsRet(a, "(function(){var m=document.querySelector('[data-rlevel=mid]');return JSON.stringify({vol:localStorage.getItem('anyas_adhanVolume'),slider:(document.getElementById('adhanVolume')||{}).value,lvl:localStorage.getItem('anyas_reminderLevel'),midChecked:m&&m.getAttribute('aria-checked'),eff:typeof window.anyasReminderVolume==='function'?window.anyasReminderVolume():null});})()");
         note(c, "wv-reminder-persist.txt", "beforePick=" + lv0 + "\nafterPickAndReload=" + lv1);
-        // ayah save via the real Quran verse sheet, then the saved list ayah tab
-        js(a, "window.confirm=function(){return true;};localStorage.removeItem('anyas_quran_favs');(function(){var b=document.querySelector('.nav-item[data-page=quran]');if(b)b.click();})()");
-        Thread.sleep(3500);
-        js(a, "(function(){var b=document.getElementById('quranBackdrop');if(b)b.click();var e=document.querySelector('.quran-ayah[data-s=\"1\"][data-a=\"2\"]');if(e)e.click();})()");
-        Thread.sleep(1500); shot(c, "wv-29-quran-verse-sheet.png");
-        js(a, "(function(){var f=document.getElementById('quranFav');if(f)f.click();})()");
-        Thread.sleep(800); shot(c, "wv-30-quran-verse-starred.png");
-        String favState = jsRet(a, "(function(){var f=document.getElementById('quranFav');return JSON.stringify({pressed:f&&f.getAttribute('aria-pressed'),favs:localStorage.getItem('anyas_quran_favs')});})()");
-        js(a, "window.goToPage('saved');window.scrollTo(0,0);");
-        Thread.sleep(2500);
-        js(a, "(function(){var t=document.querySelector('#savedTabs [data-sv=ayah]');if(t)t.click();})()");
-        Thread.sleep(1500); shot(c, "wv-31-saved-ayah-populated.png");
-        String ayList = jsRet(a, "(function(){var c=document.querySelector('#savedList .sv-card');return JSON.stringify({cards:document.querySelectorAll('#savedList .sv-card').length,tabs:document.getElementById('savedTabs').innerText,text:c?c.querySelector('.sv-text').textContent.slice(0,80):null,src:c?c.querySelector('.sv-src').textContent:null});})()");
-        js(a, "(function(){var b=document.querySelector('#savedList [data-sa=del]');if(b)b.click();})()");
-        Thread.sleep(1000);
-        String ayDel = jsRet(a, "(function(){return JSON.stringify({cards:document.querySelectorAll('#savedList .sv-card').length,favs:localStorage.getItem('anyas_quran_favs'),tabs:document.getElementById('savedTabs').innerText});})()");
-        note(c, "wv-ayah-save-flow.txt", "afterStar=" + favState + "\ninSaved=" + ayList + "\nafterRemove=" + ayDel);
         // corrected after-adhan dua sheet
         js(a, "window.goToPage('tasks');window.scrollTo(0,0);");
         Thread.sleep(2000);
