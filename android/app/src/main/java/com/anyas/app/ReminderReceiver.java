@@ -117,16 +117,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAutoCancel(!ongoing)
                 .setContentIntent(pending)
                 .setCategory(ongoing ? Notification.CATEGORY_SERVICE : Notification.CATEGORY_REMINDER);
-        try {
-            android.graphics.drawable.Drawable icon = context.getResources().getDrawable(R.mipmap.ic_launcher, context.getTheme());
-            if (icon != null) {
-                android.graphics.Bitmap large = android.graphics.Bitmap.createBitmap(192, 192, android.graphics.Bitmap.Config.ARGB_8888);
-                android.graphics.Canvas canvas = new android.graphics.Canvas(large);
-                icon.setBounds(0, 0, 192, 192);
-                icon.draw(canvas);
-                builder.setLargeIcon(large);
-            }
-        } catch (Exception ignored) { }
         builder.addAction(0, "تم", donePending);
         if (snoozeAvailable && !id.startsWith("test") && !"anyas-reminder-test".equals(id)) {
             builder.addAction(0, "غفوة ١٠ دقائق", snoozePending);

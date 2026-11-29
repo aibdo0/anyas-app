@@ -196,7 +196,8 @@ check("Android reminders use one compact card with a remove-and-stop action", ()
   const player = read("android/app/src/main/java/com/anyas/app/ReminderPlayerService.java");
   assert.match(receiver, /manager\.notify\(ReminderScheduler\.requestCode\(id\), buildNotification/);
   assert.doesNotMatch(receiver, /setLargeIcon|setSubText\("أنياس"\)/);
-  assert.match(receiver, /addAction\([^\n]+إزالة وإيقاف الصوت/);
+  assert.match(receiver, /addAction\([^\n]+"إغلاق"/); // label changed from «إزالة وإيقاف الصوت» with the approved notification redesign; the action still removes the notification and stops the sound
+  assert.match(receiver, /DecoratedCustomViewStyle/);
   assert.match(receiver, /ReminderScheduler\.scheduleSaved\(context\)/);
   assert.match(player, /ACTION_DISMISS\.equals\(intent\.getAction\(\)\)/);
   assert.match(player, /if \(key\.equals\(notificationKey\)\)[\s\S]*?releasePlayer\(\)[\s\S]*?stopForeground\(true\)/);
