@@ -87,7 +87,7 @@ check("PWA install and offline shell are configured", () => {
   assert.ok(exists("manifest.webmanifest"), "PWA manifest is missing");
   assert.ok(exists("sw.js"), "Service Worker is missing");
   assert.match(index, /rel="manifest"/);
-  assert.match(index, /serviceWorker\.register\("\.\/sw\.js"\)/);
+  assert.match(index, /serviceWorker\.register\("\.\/sw\.js"(, \{ updateViaCache: "none" \})?\)/);
   assert.match(serviceWorker, /caches\.open\(CACHE_NAME\)/);
   assert.match(serviceWorker, /self\.addEventListener\("fetch"/);
   assert.match(serviceWorker, /cache\.match\("\.\/index\.html", \{ ignoreSearch: true \}\)/);
