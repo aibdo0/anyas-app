@@ -80,4 +80,12 @@
     });
   }
   document.addEventListener("click", function (e) { if (e.target.closest('[data-more-go="radio"]')) render(); });
+  // Leaving the radio page while a reconnect is pending cancels it, so nothing restarts later.
+  function hookLeave() {
+    var g = window.goToPage;
+    if (typeof g !== "function" || g.__radioHook) return;
+    var w = function (id) { if (id !== "radio" && retryTimer !== null) stop(); return g.apply(this, arguments); };
+    w.__radioHook = true; window.goToPage = w;
+  }
+  if (document.readyState === "complete") hookLeave(); else window.addEventListener("load", hookLeave);
 })();
