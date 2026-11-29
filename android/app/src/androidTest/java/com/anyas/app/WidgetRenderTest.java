@@ -107,7 +107,7 @@ public class WidgetRenderTest {
         save(context, "prayer-wide", draw(context, PrayerWidgetProvider.update(context, null, 0), 360, 150, false));
         StringBuilder summary = new StringBuilder();
         QuoteWidgetProvider[] providers = {new AyahWidgetProvider(), new HadithWidgetProvider(), new DuaWidgetProvider()};
-        int[][] sizes = {{320, 180}, {250, 150}};
+        int[][] sizes = {{320, 180}, {250, 150}, {250, 110}};
         JSONObject all = new JSONObject(asset(context, "widget-content.json"));
         for (QuoteWidgetProvider provider : providers) {
             String kind = provider.kind();

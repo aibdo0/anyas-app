@@ -1651,6 +1651,8 @@ function anyasWidgetContent() {
   if (typeof getHijriDayOfYear !== "function") return out;
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const verses = window.dailyQuranSelection || [];
+  // Widget only: whole verses from the same daily selection that are short enough for the compact 4x2 widget (text never cut). The home card still uses the full selection.
+  const shortVerses = verses.filter(v => v && v.text && v.text.length <= 110);
   const ids = window.dailyHadithSelection || [];
   // Dua widget: a small reviewed list of whole duas already in the app's Hisn al-Muslim data (topic title, item index). Nothing else is used.
   const duaPicks = [["دعاء الكرب", 1], ["دعاء الكرب", 2], ["دعاء الهم والحزن", 1], ["الدعاء قضاء الدين", 0], ["دعاء من استصعب عليه أمر", 0], ["الدعاء بعد التشهد الأخير وقبل السلام", 6], ["الدعاء بعد التشهد الأخير وقبل السلام", 2], ["الدعاء بعد التشهد الأخير وقبل السلام", 4], ["دعاء الجلسة بين السجدتين", 1], ["دعاء من أصيب بمصيبة", 0], ["الدعاء إذا نزل المطر", 0], ["الدعاء عند إفطار الصائم", 1], ["الدعاء عند إفطار الصائم", 0], ["دعاء الخوف من الشرك", 0]];
@@ -1673,7 +1675,7 @@ function anyasWidgetContent() {
     d.setDate(d.getDate() + i);
     const day = getHijriDayOfYear(d);
     const key = ymd(d);
-    const v = verses[day - 1];
+    const v = shortVerses.length ? shortVerses[(day - 1) % shortVerses.length] : verses[day - 1];
     if (v) out.ayah.push({ d: key, t: v.text, r: `سورة ${v.surahName} · آية ${v.ayah}` });
     if (pool.length) { const h = pool[(day - 1) % pool.length]; out.hadith.push({ d: key, t: h.t, r: h.r }); }
     if (entries.length) { const e = entries[(day - 1) % entries.length]; out.dua.push({ d: key, t: plain(e.item.text), r: e.topic.title }); }
