@@ -54,7 +54,14 @@ final class MediaControl {
         return art;
     }
 
-    static void show(Context context, String title, boolean playing, long positionMs, long durationMs) {
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** MediaSession needs a Looper thread, and the page bridge calls arrive on other threads, so everything runs on the main thread. */
+    static void show(final Context context, final String title, final boolean playing, final long positionMs, final long durationMs) {
+        MAIN.post(() -> showNow(context, title, playing, positionMs, durationMs));
+    }
+
+    private static void showNow(Context context, String title, boolean playing, long positionMs, long durationMs) {
         try {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager == null) return;
@@ -101,10 +108,14 @@ final class MediaControl {
                     "إيقاف", command(context, "stop", 7303)).build());
             b.setStyle(new Notification.MediaStyle().setMediaSession(s.getSessionToken()).setShowActionsInCompactView(0, 1));
             manager.notify(ID, b.build());
-        } catch (Exception ignored) { }
+        } catch (Exception error) { android.util.Log.w("AnyasMedia", "show failed", error); }
     }
 
-    static void hide(Context context) {
+    static void hide(final Context context) {
+        MAIN.post(() -> hideNow(context));
+    }
+
+    private static void hideNow(Context context) {
         try {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null) manager.cancel(ID);

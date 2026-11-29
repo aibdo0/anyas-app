@@ -18,14 +18,23 @@ public class MediaControlTest {
         return null;
     }
 
+    private static StatusBarNotification waitFind(NotificationManager m, boolean present) throws Exception {
+        StatusBarNotification n = null;
+        for (int i = 0; i < 30; i++) {
+            n = find(m);
+            if ((n != null) == present) return n;
+            Thread.sleep(200);
+        }
+        return n;
+    }
+
     @Test public void notificationLifecycle() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.POST_NOTIFICATIONS");
         NotificationManager m = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         MediaControl.hide(context);
         MediaControl.show(context, "سورة الكهف", true, 12000, 180000);
-        Thread.sleep(800);
-        StatusBarNotification n = find(m);
+        StatusBarNotification n = waitFind(m, true);
         assertNotNull("notification posted", n);
         assertEquals("سورة الكهف", n.getNotification().extras.getString(Notification.EXTRA_TITLE));
         assertEquals(2, n.getNotification().actions.length);
@@ -33,8 +42,8 @@ public class MediaControlTest {
         assertTrue("playing is ongoing", (n.getNotification().flags & Notification.FLAG_ONGOING_EVENT) != 0);
         assertEquals(MediaControl.CHANNEL, n.getNotification().getChannelId());
         MediaControl.show(context, "سورة الكهف", false, 12000, 180000);
-        Thread.sleep(800);
-        n = find(m);
+        Thread.sleep(300);
+        n = waitFind(m, true);
         assertNotNull(n);
         assertEquals("تشغيل", String.valueOf(n.getNotification().actions[0].title));
         assertTrue("paused is not ongoing", (n.getNotification().flags & Notification.FLAG_ONGOING_EVENT) == 0);
