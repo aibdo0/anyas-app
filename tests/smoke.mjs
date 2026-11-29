@@ -87,7 +87,7 @@ check("PWA install and offline shell are configured", () => {
   assert.ok(exists("manifest.webmanifest"), "PWA manifest is missing");
   assert.ok(exists("sw.js"), "Service Worker is missing");
   assert.match(index, /rel="manifest"/);
-  assert.match(index, /serviceWorker\.register\("\.\/sw\.js"\)/);
+  assert.match(index, /serviceWorker\.register\("\.\/sw\.js"(, \{ updateViaCache: "none" \})?\)/);
   assert.match(serviceWorker, /caches\.open\(CACHE_NAME\)/);
   assert.match(serviceWorker, /self\.addEventListener\("fetch"/);
   assert.match(serviceWorker, /cache\.match\("\.\/index\.html", \{ ignoreSearch: true \}\)/);
@@ -332,9 +332,8 @@ check("mosque search shows distance, walking time, and directions", () => {
 });
 
 check("worship statistics use local prayer, wird, and devotion data", () => {
-  assert.match(index, /id="worshipStatsHeading"/);
-  assert.match(index, /id="worshipStatsDhikr"/);
-  assert.match(index, /id="worshipStatsTasbeeh"/);
+  assert.doesNotMatch(index, /id="page-prayer-report"/);
+  assert.doesNotMatch(index, /openPrayerReport/);
   assert.match(appjs, /function getWorshipStats\(days = 7\)/);
   assert.match(appjs, /anyas_wird_progress_/);
   assert.match(appjs, /anyas_devotions_hijri_/);

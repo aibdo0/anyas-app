@@ -408,7 +408,7 @@ function renderAzkarTopic(number, itemIndexes = null, titleOverride = null) {
 
     card.innerHTML = `
       <div class="zikr-text">
-        ${zikr.text || ""}
+        ${displayZikrText(zikr.text)}
       </div>
 
       <div class="zikr-meaning-wrap">
@@ -431,6 +431,12 @@ function renderAzkarTopic(number, itemIndexes = null, titleOverride = null) {
           aria-label="مشاركة هذا الذكر"
         >مشاركة</button>
 
+        <button
+          type="button"
+          class="zikr-share-button zikr-copy-button"
+          aria-label="نسخ نص هذا الذكر"
+        >نسخ</button>
+
         <span class="zikr-count">
           ${
             remaining > 0
@@ -443,7 +449,7 @@ function renderAzkarTopic(number, itemIndexes = null, titleOverride = null) {
           type="button"
           class="zikr-button"
         >
-          ${remaining > 0 ? "تسبيح" : "تم"}
+          ${remaining > 0 ? zikrActionLabel(zikr, count) : "تم"}
         </button>
 
       </div>
@@ -470,6 +476,15 @@ function renderAzkarTopic(number, itemIndexes = null, titleOverride = null) {
 
     card.querySelector(".zikr-share-button").addEventListener("click", () => {
       shareAzkarItem(topic, zikr, meaning, titleOverride);
+    });
+
+    const copyBtn = card.querySelector(".zikr-copy-button");
+    copyBtn.addEventListener("click", async () => {
+      const body = String(zikr.text || "").trim();
+      const ok = window.anyasCopyText ? await window.anyasCopyText(body + "\n" + (titleOverride || topic.title)) : false;
+      copyBtn.textContent = ok ? "تم ✓" : "تعذّر";
+      window.clearTimeout(copyBtn._t);
+      copyBtn._t = window.setTimeout(() => { copyBtn.textContent = "نسخ"; }, 1600);
     });
 
     window.azkarFavorites?.bindButton(
@@ -573,6 +588,21 @@ async function copyZikrText(text) {
     }
     azkarToast("تم نسخ الذكر");
   } catch (_) { azkarToast("تعذّر النسخ"); }
+}
+
+// عرض فقط: يمنع بقاء قوس أو علامة ترقيم وحدها في سطر. الكلمات كما هي، والنسخ والمشاركة تستخدم النص الأصلي.
+function displayZikrText(text) {
+  return String(text || "")
+    .replace(/\s+([)\]}.,:;،؛؟!"])/g, "\u00A0$1")
+    .replace(/([(\[{])\s+/g, "$1\u00A0");
+}
+
+// نص الزر حسب نوع الذكر: آية أو دعاء مرة واحدة = «تمت القراءة»، وتسبيح قصير متكرر = «تسبيح»، وغير ذلك المتكرر = «مرة». العدّ لا يتغير.
+function zikrActionLabel(zikr, count) {
+  if (count <= 1) return "تمت القراءة";
+  const plain = String(zikr.text || "").replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا");
+  if (plain.length <= 160 && /(سبحان|الحمد لله|الله اكبر|لا اله الا الله وحده)/.test(plain)) return "تسبيح";
+  return "قرأت مرة";
 }
 
 async function shareAzkarItem(topic, zikr, meaning, titleOverride = null) {
@@ -890,4 +920,19 @@ function paintPager(list) {
   if (!pos) return;
   const toAr = v => String(v).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   pos.textContent = `${toAr((window.__zikrIdx || 0) + 1)} من ${toAr(list.children.length)}`;
+  fitPagerHeight(list);
+}
+
+// ارتفاع القائمة = ارتفاع الذكر الظاهر فقط، حتى لا يمتد لأطول ذكر في القائمة ويترك فراغًا تحت الأقصر.
+function fitPagerHeight(list) {
+  const sync = () => {
+    const card = list.children[window.__zikrIdx || 0];
+    if (card) list.style.height = card.offsetHeight + "px";
+  };
+  sync();
+  if (typeof ResizeObserver === "function") {
+    if (list.__fitRO) list.__fitRO.disconnect();
+    list.__fitRO = new ResizeObserver(sync);
+    [...list.children].forEach(c => list.__fitRO.observe(c));
+  }
 }

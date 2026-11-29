@@ -507,6 +507,7 @@
     $("quranTitle").textContent = "سورة " + Q.names[st[0] - 1];
     $("quranSub").textContent = "صفحة " + ar(pg) + " من ٦٠٤";
     setLast({ p: pg, n: Q.names[st[0] - 1] });
+    try { if (window.AnyasAndroid && typeof window.AnyasAndroid.syncReading === "function") window.AnyasAndroid.syncReading(pg, Q.names[st[0] - 1]); } catch (e) {}
     paintHomeResume();
     applySel();
     syncToolbar();
@@ -521,7 +522,6 @@
         load().then(function () {
           var pg = lastPage();
           openPage(pg || 1);
-          if (!pg) openSheet();
         }).catch(function () {
           $("quranReader").innerHTML = '<p class="quran-empty">تعذّر تحميل المصحف. حاول مرة أخرى.</p>';
         });
@@ -610,6 +610,17 @@
       $("quranFav").setAttribute("aria-pressed", on ? "true" : "false");
       $("quranFav").classList.toggle("is-on", on);
     });
+    function copyVerse(noteEl) {
+      if (!sel || !window.anyasCopyText) return Promise.resolve();
+      var txt = plainVerse(sel.s, sel.a) + "\n" + refLabel(sel.s + ":" + sel.a);
+      return window.anyasCopyText(txt).then(function (ok) { if (noteEl) { noteEl.textContent = ok ? "تم نسخ النص." : "تعذّر النسخ."; } return ok; });
+    }
+    $("quranTbCopy").addEventListener("click", function () {
+      var lb = $("quranTbPage"), old = lb.textContent;
+      if (!sel) { lb.textContent = "المس آية أولًا"; setTimeout(function () { lb.textContent = old; }, 1800); return; }
+      copyVerse(null).then(function (ok) { lb.textContent = ok ? "تم نسخ النص" : "تعذّر النسخ"; setTimeout(function () { lb.textContent = old; }, 1800); });
+    });
+    $("quranCopy").addEventListener("click", function () { copyVerse($("quranVerseNote")); });
     $("quranShare").addEventListener("click", function () {
       if (!sel || !window.anyasShareImage) return;
       window.anyasShareImage.shareCustom(plainVerse(sel.s, sel.a), refLabel(sel.s + ":" + sel.a), function (m) { if (m) $("quranVerseNote").textContent = m; });
@@ -711,9 +722,20 @@
       if (!e.target.closest("#quranListView")) return;
       var r = e.target.closest("[data-surah]");
       if (r) openPage(pageOfSurah(Number(r.dataset.surah)));
+      var kh = e.target.closest("[data-khatma-open]");
+      if (kh) openPage(Number(kh.dataset.khatmaOpen));
       var rs = e.target.closest("#quranResume");
       if (rs) openPage(Number(rs.dataset.page));
     });
   }
+  window.anyasQuranOpenVerse = function (s1, a1) {
+    return load().then(function () {
+      if (typeof window.goToPage === "function") window.goToPage("quran");
+      setTimeout(function () { goVerse(s1, a1); }, 60);
+    });
+  };
+  window.anyasQuranVerseText = function (s1, a1) { return window.ANIAS_QURAN ? plainVerse(s1, a1) : ""; };
+  window.anyasQuranRefLabel = function (key) { return window.ANIAS_QURAN ? refLabel(key) : key; };
+  window.anyasQuranLoad = load;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

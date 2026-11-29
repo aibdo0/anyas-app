@@ -301,3 +301,7 @@
 #page-azkar-detail .zikr-footer .zikr-count { justify-self: end; }
 #page-azkar-detail .zikr-footer .zikr-button { grid-column: 1 / -1; order: 5; min-height: 52px; font-size: 18px; font-weight: 800; border-radius: 16px; }
 #page-azkar-detail { padding-bottom: 130px; }
+html:root[data-theme] body #page-azkar-detail .zikr-footer { grid-template-columns: 40px auto auto minmax(0,1fr) !important; gap: 6px !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-footer :is(.zikr-share-button, .zikr-copy-button) { padding: 0 10px !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-footer .zikr-copy-button { min-width: 52px; }
+html:root[data-theme] body #page-azkar-detail .zikr-footer .zikr-count { padding: 5px 8px !important; font-size: 12px !important; min-width: 0; }

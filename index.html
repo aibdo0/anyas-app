@@ -33,23 +33,24 @@
     document.documentElement.dir = locale === "en" ? "ltr" : "rtl";
     document.documentElement.dataset.autoBackground = String(autoBackground);
     var hour = new Date().getHours();
-    document.documentElement.dataset.timeScene = hour >= 6 && hour < 18 ? "morning" : "night";
+    // المظهر (فاتح/داكن) يحدده المستخدم فقط؛ لا نفرض مشهد «الليل» على الواجهة حسب الساعة.
+    document.documentElement.dataset.timeScene = "morning";
   })();
 </script>
 
 <link rel="stylesheet" href="css/style.css?v=20260927-2">
 <link rel="stylesheet" href="css/home.css?v=20260927-2">
 <link rel="stylesheet" href="css/prayer.css?v=20260927-2">
-<link rel="stylesheet" href="css/azkar.css?v=20261124-11">
+<link rel="stylesheet" href="css/azkar.css?v=20261129-6">
 <link rel="stylesheet" href="css/daily-adhkar.css?v=20261125-1">
 <link rel="stylesheet" href="css/settings.css?v=20261003-3">
-<link rel="stylesheet" href="css/audio-library.css?v=20261007-1">
+<link rel="stylesheet" href="css/audio-library.css?v=20261129-3">
 
 <link rel="stylesheet" href="css/offline-fonts.css">
 
 
 
-<link rel="stylesheet" href="css/theme-white-gold.css?v=20261013-35">
+<link rel="stylesheet" href="css/theme-white-gold.css?v=20261129-1">
 <link rel="stylesheet" href="css/tasks-ux.css?v=20261003-1">
 <link rel="stylesheet" href="css/tasks-structure.css?v=20261125-1">
 <link rel="stylesheet" href="css/home-structure.css?v=20260930-5">
@@ -59,10 +60,11 @@
 <link rel="stylesheet" href="css/app-design-system.css?v=20261013-1">
 <link rel="stylesheet" href="css/first-run-onboarding.css?v=20261007-1">
 <link rel="stylesheet" href="css/welcome.css?v=20261124-2">
-<link rel="stylesheet" href="css/quran.css?v=20261128-3">
+<link rel="stylesheet" href="css/quran.css?v=20261129-3">
+<link rel="stylesheet" href="css/adhkar-amiri.css?v=1">
 <link rel="stylesheet" href="css/privacy.css?v=20261008-1">
 <link rel="stylesheet" href="css/home-header.css?v=20261128-2">
-<link rel="stylesheet" href="css/home-polish.css?v=20261125-6">
+<link rel="stylesheet" href="css/home-polish.css?v=20261129-1">
 <link rel="stylesheet" href="css/daily-cards.css?v=20261128-1">
 <link rel="stylesheet" href="css/qibla-clear.css?v=20261128-1">
 <link rel="stylesheet" href="css/screens-pro.css?v=20261128-1">
@@ -70,17 +72,26 @@
 <link rel="stylesheet" href="css/home-rest.css?v=20261128-1">
 <link rel="stylesheet" href="css/home-hero.css?v=20261128-4">
 <link rel="stylesheet" href="css/adhkar-card.css?v=20261128-1">
-<link rel="stylesheet" href="css/yawm.css?v=20261129-2">
+<link rel="stylesheet" href="css/yawm.css?v=20261129-3">
 <link rel="stylesheet" href="css/nav-pro.css?v=20261128-1">
 <link rel="stylesheet" href="css/azkar-pro.css?v=20261128-1">
-<link rel="stylesheet" href="css/azkar-detail-pro.css?v=20261128-1">
+<link rel="stylesheet" href="css/azkar-detail-pro.css?v=20261129-2">
 <link rel="stylesheet" href="css/schedule-pro.css?v=20261128-1">
-<link rel="stylesheet" href="css/settings-pro.css?v=20261129-1">
+<link rel="stylesheet" href="css/settings-pro.css?v=20261129-2">
 <link rel="stylesheet" href="css/more-compose.css?v=20261128-1">
 <link rel="stylesheet" href="css/tasks-fold.css?v=20261128-1">
 <link rel="stylesheet" href="css/worship-head.css?v=20261128-2">
 <link rel="stylesheet" href="css/week-summary.css?v=20261128-3">
 <link rel="stylesheet" href="css/more-pro.css?v=20261128-3">
+<link rel="stylesheet" href="css/bottom-clear.css?v=20261129-1">
+<link rel="stylesheet" href="css/quran-reference-look.css?v=3">
+<link rel="stylesheet" href="css/saved.css?v=2">
+<link rel="stylesheet" href="css/adhkar-reference-look.css?v=1">
+<link rel="stylesheet" href="css/welcome-pro.css?v=1">
+<link rel="stylesheet" href="css/khatma.css?v=2">
+<link rel="stylesheet" href="css/fajr40.css?v=1">
+<link rel="stylesheet" href="css/names.css?v=1">
+<link rel="stylesheet" href="css/radio.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#page-home">تجاوز إلى المحتوى الرئيسي</a>
@@ -118,6 +129,10 @@
       <div class="first-run-actions welcome-actions">
         <button class="first-run-primary welcome-start" type="button" data-onboarding-action="next">ابدأ</button>
       </div>
+      <figure class="welcome-hadith">
+        <blockquote>إِذَا مَاتَ الْإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلَّا مِنْ ثَلَاثَةٍ: إِلَّا مِنْ صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنْتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ</blockquote>
+        <figcaption>رواه مسلم</figcaption>
+      </figure>
     </section>
     <section class="first-run-step" data-onboarding-step="2" hidden>
       <span class="first-run-kicker">الخطوة ٢ من ٢</span>
@@ -284,13 +299,16 @@
     <div class="card-title">آية اليوم</div>
     <div class="ayah" id="dailyAyahText">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div>
     <div class="reference" id="dailyAyahReference">سورة الرعد — 28</div>
-    <button class="daily-share-button" type="button" data-share-daily="ayah" aria-label="مشاركة آية اليوم كصورة">مشاركة كصورة</button>
+    <span class="daily-btn-row"><button class="daily-share-button" type="button" data-share-daily="ayah" aria-label="مشاركة آية اليوم كصورة">مشاركة كصورة</button>
+    <button class="daily-share-button daily-copy-button" type="button" data-copy-daily="ayah" aria-label="نسخ نص آية اليوم">نسخ النص</button></span>
   </div>
   <div class="content-block" id="dailyHadithBlock">
     <div class="card-title">حديث اليوم</div>
     <div class="hadith-text" id="dailyHadithText">إنما الأعمال بالنيات</div>
     <div class="reference" id="dailyHadithReference">متفق عليه</div>
-    <button class="daily-share-button" type="button" data-share-daily="hadith" aria-label="مشاركة حديث اليوم كصورة">مشاركة كصورة</button>
+    <span class="daily-btn-row"><button class="daily-share-button" type="button" data-share-daily="hadith" aria-label="مشاركة حديث اليوم كصورة">مشاركة كصورة</button>
+    <button class="daily-share-button daily-copy-button" type="button" data-copy-daily="hadith" aria-label="نسخ نص حديث اليوم">نسخ النص</button>
+    <button class="daily-share-button daily-copy-button" type="button" data-save-daily="hadith" aria-pressed="false" aria-label="حفظ حديث اليوم في المحفوظات">حفظ</button></span>
   </div>
 </div>
 <p class="prayer-share-status" id="homeShareStatus" aria-live="polite" hidden></p>
@@ -426,7 +444,6 @@
       <p class="daily-prayer-sub">سجّل صلواتك الخمس وتابع تقدمك خلال اليوم.</p>
       <span class="streak-inline" id="homeStreakBadge"></span>
     </div>
-    <button class="more-button" id="openPrayerReportButton" type="button">التقرير</button>
   </div>
   <div class="prayer-day-summary">
     <span id="todayPrayerProgressText">0 من 5 صلوات مسجّلة اليوم</span>
@@ -743,132 +760,6 @@ id="qiblaMessage"
 
 
 <!-- =====================================================
-     تقرير الصلاة
-===================================================== -->
-
-<main class="page" id="page-prayer-report">
-
-<header class="plain-header">
-
-<button class="back-button" id="prayerReportBackButton" type="button">
-رجوع
-</button>
-
-<div class="brand">
-تقرير الصلاة
-</div>
-
-<div class="date">
-متابعة التزامك بالصلاة
-</div>
-
-</header>
-
-
-<section class="section">
-
-<div class="report-range-tabs" role="tablist">
-
-<button
-class="report-range-tab active"
-type="button"
-data-range="week"
-role="tab"
-aria-selected="true"
->
-آخر ٧ أيام
-</button>
-
-<button
-class="report-range-tab"
-type="button"
-data-range="month"
-role="tab"
-aria-selected="false"
->
-آخر ٣٠ يومًا
-</button>
-
-</div>
-
-
-<div class="weekly-report-card card" id="weeklyReportCard">
-
-<div class="weekly-report-period" id="weeklyReportPeriod">
-آخر ٧ أيام
-</div>
-
-
-<div class="weekly-report-summary">
-
-<div class="report-stat">
-<div class="report-stat-number" id="prayerReportPercentage">0%</div>
-<div class="report-stat-label">نسبة الالتزام</div>
-</div>
-
-<div class="report-stat">
-<div class="report-stat-number" id="prayerReportCompleted">0</div>
-<div class="report-stat-label">أُدّيت</div>
-</div>
-
-<div class="report-stat">
-<div class="report-stat-number" id="prayerReportMissed">0</div>
-<div class="report-stat-label">فاتت</div>
-</div>
-
-</div>
-
-
-<div class="weekly-report-summary">
-
-<div class="report-stat">
-<div class="report-stat-number" id="prayerReportStreak">0</div>
-<div class="report-stat-label">أيام متتالية الآن</div>
-</div>
-
-<div class="report-stat">
-<div class="report-stat-number" id="prayerReportBestStreak">0</div>
-<div class="report-stat-label">أطول تتابع</div>
-</div>
-
-<div class="report-stat">
-<div class="report-stat-number" id="prayerReportTotal">0</div>
-<div class="report-stat-label">إجمالي الصلوات</div>
-</div>
-
-</div>
-
-</div>
-
-
-<div class="card worship-stats-card" aria-labelledby="worshipStatsHeading">
-<div class="card-title" id="worshipStatsHeading">إحصائيات العبادة</div>
-<p class="worship-stats-note" id="worshipStatsPeriod">من بياناتك المحفوظة على هذا الجهاز</p>
-<div class="worship-stats-grid">
-  <div class="worship-stat"><strong id="worshipStatsDhikr">٠</strong><span>أذكار مكتملة</span></div>
-  <div class="worship-stat"><strong id="worshipStatsTasbeeh">٠</strong><span>تسبيحات</span></div>
-  <div class="worship-stat"><strong id="worshipStatsSunnah">٠</strong><span>سنن منجزة</span></div>
-  <div class="worship-stat"><strong id="worshipStatsActiveDays">٠</strong><span>أيام نشطة</span></div>
-</div>
-<div class="worship-stats-highlight" id="worshipStatsHighlight">ابدأ بتسجيل عبادتك اليوم، وستظهر إحصائياتك هنا.</div>
-</div>
-
-<div class="card weekly-report-card">
-
-<div class="card-title">
-التفاصيل اليومية
-</div>
-
-<div id="weeklyPrayerList" class="weekly-prayer-list"></div>
-
-</div>
-
-</section>
-
-</main>
-
-
-<!-- =====================================================
      الإعدادات
 ===================================================== -->
 
@@ -1041,7 +932,7 @@ English
 </div>
 
 <div class="setting-description">
-تسجيل الصلوات وعرض التقرير الأسبوعي
+تسجيل الصلوات الخمس يوميًا
 </div>
 
 </div>
@@ -1069,31 +960,6 @@ English
     <button class="setting-action-button" id="openCityPickerFromSettings" type="button">اختيار المدينة يدويًا</button>
   </div>
 </div>
-
-<button
-class="setting-row setting-row-button"
-id="openPrayerReportFromSettings"
-type="button"
->
-
-<span class="setting-info">
-
-<span class="setting-title">
-التقرير الأسبوعي
-</span>
-
-<span class="setting-description">
-عرض ملخص الصلوات خلال آخر ٧ أيام
-</span>
-
-</span>
-
-<span class="settings-arrow">
-فتح
-</span>
-
-</button>
-
 
 <div class="setting-row">
 
@@ -1686,12 +1552,22 @@ type="button"
 <div class="muezzin-volume-control master-audio-volume-control">
   <div class="muezzin-volume-header audio-volume-header">
     <span class="audio-volume-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></span>
-    <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small>يسري على المعاينات والتنبيهات</small></span>
+    <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small id="masterVolumeNote">يسري على الأذان ومعاينات الصوت. للتذكيرات مستوى منفصل أدناه</small></span>
     <output id="volumeValue">100%</output>
   </div>
   <input id="adhanVolume" type="range" min="0" max="100" step="1" value="100" aria-label="مستوى الصوت لجميع الأصوات">
   <div class="audio-volume-scale" aria-hidden="true"><span>هادئ</span><span>مرتفع</span></div>
   <div class="audio-volume-foot"><p id="audioVolumeStatus" class="audio-volume-status" aria-live="polite">الصوت يعمل</p><button id="audioMuteToggle" class="audio-mute-toggle" type="button" aria-pressed="false">كتم الصوت</button></div>
+</div>
+
+<div class="reminder-level-control" id="reminderLevelControl">
+  <div class="rl-copy"><strong>مستوى صوت التذكيرات</strong><small id="reminderLevelNote">يسري على كل التذكيرات. مستوى صوت الهاتف يظل يؤثر، والصامت وعدم الإزعاج يكتمانه.</small></div>
+  <p class="rl-current" id="reminderLevelCurrent" hidden></p>
+  <div class="reminder-level-seg" role="radiogroup" aria-label="مستوى صوت التذكيرات">
+    <button type="button" role="radio" data-rlevel="low" aria-checked="false">هادئ</button>
+    <button type="button" role="radio" data-rlevel="mid" aria-checked="false">متوسط</button>
+    <button type="button" role="radio" data-rlevel="high" aria-checked="false">عالٍ</button>
+  </div>
 </div>
 
 <div class="audio-test-panel" aria-label="اختبار الصوت والإشعارات">
@@ -1700,9 +1576,10 @@ type="button"
     <span><strong>اختبار سريع</strong><small>تأكد من الصوت قبل الاعتماد عليه</small></span>
   </div>
   <div class="audio-test-actions">
-    <button class="preview-button audio-test-button" id="testAdhanButton" type="button"><span class="audio-test-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span>الأذان</span></button>
-    <button class="preview-button audio-test-button" id="testAdhkarButton" type="button"><span class="audio-test-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h7"/></svg></span><span>الأذكار</span></button>
+    <button class="preview-button audio-test-button" id="testAdhanButton" hidden style="display:none" type="button"><span class="audio-test-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span>الأذان</span></button>
+    <button class="preview-button audio-test-button" id="testAdhkarButton" hidden style="display:none" type="button"><span class="audio-test-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h7"/></svg></span><span>الأذكار</span></button>
     <button class="preview-button audio-test-button" id="testNotificationButton" type="button"><span class="audio-test-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span>الإشعار</span></button>
+    <button class="preview-button audio-test-button" id="previewWelcomeButton" type="button"><span>معاينة شاشة الترحيب</span></button>
     <button class="preview-button audio-test-button" id="testReminderButton" type="button"><span class="audio-test-button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span><span>تذكير كامل</span></button>
   </div>
   <p class="audio-test-help">تُشغَّل عينة قصيرة. إذا لم تسمعها، ارفع صوت الوسائط في الهاتف.</p>
@@ -2010,23 +1887,28 @@ data-audio="fajrAudio"
 
 
 <div class="settings-section-title">
-بياناتك
+النسخ الاحتياطي
 </div>
 
-<div class="settings-card data-management-card">
+<div class="settings-card data-management-card backup-card">
   <div class="setting-info">
-    <div class="setting-title">إدارة بياناتك ونسخك الاحتياطية</div>
-    <div class="setting-description">بياناتك محفوظة على جهازك. صدّر نسخة عادية أو مشفّرة، واستوردها عند تغيير الهاتف — دون إرسالها إلى خادم.</div>
+    <div class="setting-title">نسخة احتياطية من بياناتك</div>
+    <div class="setting-description">يخزّن أنياس بياناتك على جهازك ولا يرفعها تلقائيًا إلى خادم. صدّر نسخة لتحتفظ بها، واستوردها عند تغيير هاتفك. قد يحتفظ نسخ الهاتف الاحتياطي بنسخة منفصلة.</div>
   </div>
-  <div class="data-management-actions">
-    <button class="setting-action-button" id="exportDataButton" type="button">تصدير بياناتي</button>
-    <button class="setting-action-button" id="exportEncryptedDataButton" type="button">تصدير نسخة مشفّرة</button>
+  <div class="backup-rows">
+    <button class="setting-action-button" id="exportDataButton" type="button">تصدير نسخة</button>
     <button class="setting-action-button" id="importDataButton" type="button">استيراد نسخة</button>
-    <label class="backup-password-field" for="backupPasswordInput"><span>كلمة مرور النسخة المشفّرة</span><input id="backupPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="٨ أحرف على الأقل"></label>
-    <input id="importDataInput" type="file" accept="application/json,.json" hidden>
   </div>
-  <button class="setting-action-button danger-action-button" id="deleteDataButton" type="button">حذف بياناتي من هذا الجهاز</button>
+  <div class="backup-encrypted">
+    <label class="backup-password-field" for="backupPasswordInput"><span>كلمة مرور النسخة المشفّرة</span><input id="backupPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="٨ أحرف على الأقل"></label>
+    <button class="setting-action-button" id="exportEncryptedDataButton" type="button">تصدير نسخة مشفّرة</button>
+  </div>
+  <input id="importDataInput" type="file" accept="application/json,.json" hidden>
   <p class="data-management-status" id="dataManagementStatus" role="status" aria-live="polite"></p>
+  <div class="backup-danger">
+    <div class="backup-danger-note">مسح بيانات التطبيق من هذا الجهاز نهائي. صدّر نسخة قبل أن تمسح، وسيطلب منك التطبيق تأكيدًا.</div>
+    <button class="setting-action-button danger-action-button" id="deleteDataButton" type="button">مسح بياناتي من هذا الجهاز</button>
+  </div>
 </div>
 
 </section>
@@ -2088,7 +1970,7 @@ data-audio="fajrAudio"
     <div class="quran-tb-icons">
       <button type="button" id="quranTbGear" aria-label="إعدادات القرآن"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
       <button type="button" id="quranTbSaved" aria-label="المحفوظات"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></button>
-      <button type="button" id="quranTbShare" aria-label="مشاركة الآية كصورة"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+      <button type="button" id="quranTbShare" aria-label="مشاركة الآية كصورة"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button type="button" id="quranTbCopy" aria-label="نسخ نص الآية"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
       <button type="button" id="quranTbTafsir" aria-label="التفسير الميسر"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.4-4.5-2-8-2v14c3.5 0 6 .6 8 2 2-1.4 4.5-2 8-2V4c-3.5 0-6 .6-8 2Z"/><path d="M12 6v14"/></svg></button>
       <button type="button" id="quranTbIndex" aria-label="فهرس السور"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     </div>
@@ -2104,6 +1986,7 @@ data-audio="fajrAudio"
     <div class="quran-grip" id="quranVerseGrip" aria-hidden="true"></div>
     <div class="quran-verse-head"><button type="button" id="quranFav" aria-label="إضافة إلى المفضلة" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z"/></svg></button><h2 id="quranVerseRef"></h2><button type="button" id="quranShare" aria-label="مشاركة الآية كصورة"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
     <p class="quran-verse-text" id="quranVerseText"></p>
+    <button type="button" class="quran-copy-btn" id="quranCopy" aria-label="نسخ نص الآية">نسخ النص</button>
     <h3 class="quran-tafsir-title quran-note-title">ملاحظتي</h3>
     <textarea class="quran-notearea" id="quranNoteArea" rows="3" maxlength="2000" placeholder="اكتب ملاحظتك على هذه الآية. تُحفظ على جهازك فقط."></textarea>
     <h3 class="quran-tafsir-title">التفسير الميسر</h3>
@@ -2207,6 +2090,21 @@ data-audio="fajrAudio"
     <p>المواسم والسنن في مكان واحد</p>
   </div>
   <div class="more-menu">
+    <button type="button" class="more-menu-item" data-more-go="saved">
+      <span class="more-menu-icon more-menu-icon--worship" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></span>
+      <span class="more-menu-copy"><strong>المحفوظات</strong><small>آياتك وأحاديثك المحفوظة</small></span>
+      <span class="more-menu-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg></span>
+    </button>
+    <button type="button" class="more-menu-item" data-more-go="radio">
+      <span class="more-menu-icon more-menu-icon--worship" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-4M8 14h.01M12 14h5"/></svg></span>
+      <span class="more-menu-copy"><strong>الإذاعة</strong><small>تلاوات عبر الإنترنت</small></span>
+      <span class="more-menu-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg></span>
+    </button>
+    <button type="button" class="more-menu-item" data-more-go="names">
+      <span class="more-menu-icon more-menu-icon--worship" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.6 8z"/></svg></span>
+      <span class="more-menu-copy"><strong>أسماء الله الحسنى</strong><small>مختارات من القرآن الكريم</small></span>
+      <span class="more-menu-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg></span>
+    </button>
         <button type="button" class="more-menu-item" data-more-go="worship">
       <span class="more-menu-icon more-menu-icon--worship" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"/><path d="m17.5 3 .8 2 2.2.8-2.2.7-.8 2.1-.7-2.1-2.1-.7 2.1-.8.7-2Z"/></svg></span>
       <span class="more-menu-copy"><strong>العبادات والمواسم</strong><small>التاريخ الهجري والتذكيرات الموسمية</small></span>
@@ -2232,6 +2130,43 @@ data-audio="fajrAudio"
     </button>
   </div>
 </section>
+</main>
+
+<main class="page" id="page-saved">
+  <header class="plain-header">
+    <button class="back-button" type="button" data-back-more>رجوع إلى المزيد</button>
+    <div class="brand">المحفوظات</div>
+    <div class="date">آيات وأحاديث وأدعية</div>
+  </header>
+  <div class="sv-tabs" role="tablist" id="savedTabs">
+    <button type="button" role="tab" data-sv="ayah" class="is-on" aria-selected="true">الآيات</button>
+    <button type="button" role="tab" data-sv="hadith" aria-selected="false">الأحاديث</button>
+    <button type="button" role="tab" data-sv="dua" aria-selected="false">الأدعية</button>
+  </div>
+  <div class="sv-list" id="savedList" aria-live="polite"></div>
+  <p class="sv-note">تُحفظ على هذا الجهاز فقط. أزرار الحفظ في «زاد يومك» وفي قارئ المصحف.</p>
+</main>
+
+<main class="page" id="page-names">
+  <header class="plain-header">
+    <button class="back-button" type="button" data-back-more>رجوع إلى المزيد</button>
+    <div class="brand">أسماء الله الحسنى</div>
+    <div class="date">مختارات من القرآن</div>
+  </header>
+  <p class="nm-intro">مختارات من أسماء الله الحسنى الواردة في القرآن الكريم. القائمة غير حصرية، وأسماء الله لا تنحصر فيما يظهر هنا.</p>
+  <div class="nm-list" id="namesList"></div>
+  <p class="nm-source">الأسماء من قائمة «أسماء الله تعالى الحسنى من كتاب الله تعالى» في كتاب «شروح الشيخ العلامة محمد بن صالح العثيمين لأسماء الله تعالى الحسنى»، جمع وترتيب منى الشمري (إسلام هاوس). نص الآيات من مصحف تنزيل دون تعديل.</p>
+</main>
+
+<main class="page" id="page-radio">
+  <header class="plain-header">
+    <button class="back-button" type="button" data-back-more>رجوع إلى المزيد</button>
+    <div class="brand">الإذاعة</div>
+    <div class="date">بث مباشر عبر الإنترنت</div>
+  </header>
+  <div class="rd-list" id="radioList"></div>
+  <audio id="radioAudio" preload="none"></audio>
+  <p class="rd-source">المصدر: MP3Quran (mp3quran.net). أنياس لا يراجع ما يُبث، ويُنقل الصوت كما يصل من المصدر.</p>
 </main>
 
 <main class="page" id="page-about">
@@ -2309,7 +2244,7 @@ data-audio="fajrAudio"
       <details><summary>هل يعمل أنياس بدون إنترنت؟</summary><p>نعم. مواقيت الصلاة تُحسب محليًا، والمدن الشائعة والمحتوى المحفوظ يظلان متاحين. تحتاج خدمات البحث والحديث وبعض التحديثات إلى اتصال.</p></details>
       <details><summary>لماذا تأخر التذكير؟</summary><p>تأكد من إذن الإشعارات، ثم افتح إعدادات البطارية واسمح لأنياس بالعمل دون تقييد. يمكنك استخدام زر اختبار الإشعار من إعدادات التطبيق.</p></details>
       <details><summary>هل يرسل التطبيق بياناتي؟</summary><p>لا يحتاج أنياس إلى حساب. إعداداتك وتقدمك محفوظة محليًا. تُرسل الإحداثيات أو اسم المدينة فقط عند طلب خدمات مثل المواقيت أو البحث، وبإمكانك اختيار المدينة يدويًا.</p></details>
-      <details><summary>كيف أحذف بياناتي؟</summary><p>من الإعدادات افتح قسم «بياناتك»، ثم اختر حذف بياناتي من هذا الجهاز. يمكنك أيضًا تصدير نسخة احتياطية قبل الحذف.</p></details>
+      <details><summary>كيف أحذف بياناتي؟</summary><p>بياناتك محفوظة على جهازك. من الإعدادات ثم «النسخ الاحتياطي» يمكنك تصدير نسخة، ثم مسح بيانات أنياس من هذا الجهاز بعد تأكيد. وبطريقة أخرى، في تطبيق أندرويد امسحها من إعدادات الهاتف ثم التطبيقات ثم أنياس ثم التخزين، وعلى الويب امسح بيانات الموقع من إعدادات المتصفح. حذف التطبيق وحده قد لا يكفي إذا كان النسخ الاحتياطي في هاتفك مفعّلًا، لأن نظام أندرويد قد يحتفظ بنسخة ويستعيدها عند إعادة التثبيت.</p></details>
     </div>
   </section>
   <section class="about-card about-policy-card" aria-labelledby="aboutPrivacyHeading">
@@ -2330,7 +2265,7 @@ data-audio="fajrAudio"
     <section class="privacy-section"><h2>المعلومات التي يستخدمها التطبيق</h2><p><strong>الموقع الجغرافي:</strong> يُستخدم فقط عند موافقتك لحساب مواقيت الصلاة والقبلة والبحث عن المساجد القريبة. يمكنك إيقاف الإذن من إعدادات الجهاز أو استخدام مدينة يدوية.</p><p><strong>إعداداتك المحلية:</strong> مثل المدينة، طريقة الحساب، اللغة، المظهر، المفضلة، تقدم الأذكار، إعدادات الصوت والتذكيرات. تُحفظ هذه البيانات على الجهاز باستخدام التخزين المحلي.</p><p><strong>الإشعارات:</strong> يسجل التطبيق الإشعارات التي أرسلها داخل صندوق إشعارات محلي ليسهل عليك مراجعتها. لا يتم إرسال هذا السجل إلى خادم أنياس.</p></section>
     <section class="privacy-section"><h2>الخدمات الخارجية</h2><p>عند الحاجة للاتصال بالإنترنت، قد يرسل التطبيق الإحداثيات أو اسم المدينة إلى خدمات خارجية لتقديم الوظيفة المطلوبة:</p><ul><li><strong>Aladhan:</strong> مواقيت الصلاة والتقويم الهجري.</li><li><strong>OpenStreetMap / Nominatim / Overpass:</strong> البحث عن المدن والمساجد. البحث عن مدينة يُرسل ما كتبته فقط عند الضغط على «بحث على الإنترنت»، وقد يُرسل أيضًا إلى Open-Meteo Geocoding (انظر أدناه).</li><li><strong>Open-Meteo:</strong> التحقق من حالة المطر عند تفعيل تذكير سنة المطر، والبحث عن اسم مدينة عند الضغط على «بحث على الإنترنت».</li><li><strong>HadeethEnc:</strong> جلب نص الحديث اليومي.</li><li><strong>Google Maps:</strong> عند اختيار فتح الاتجاهات أو نتائج المساجد.</li></ul><p>البحث أثناء الكتابة في شاشة اختيار المدينة يعمل من قائمة أماكن محفوظة داخل التطبيق (بيانات GeoNames، ترخيص CC BY 4.0)، ولا يُرسل ما تكتبه إلى أي خدمة.</p><p>تخضع هذه الخدمات لسياساتها وشروطها الخاصة. تُستخدم آخر نتيجة محفوظة عندما يكون ذلك متاحًا، وقد لا تعمل بعض الوظائف دون اتصال.</p></section>
     <section class="privacy-section"><h2>الصوت والملفات</h2><p>ملفات الصوت المرفقة بالتطبيق تعمل محليًا. إذا اخترت ملفًا صوتيًا مخصصًا، يبقى داخل مساحة التطبيق على جهازك ولا يُرفع تلقائيًا.</p></section>
-    <section class="privacy-section"><h2>الاحتفاظ والحذف</h2><p>تبقى البيانات المحلية حتى تحذفها من إعدادات التطبيق أو تمسح بيانات التطبيق أو تحذفه من جهازك. يمكنك إيقاف الأذونات والتذكيرات في أي وقت من إعدادات التطبيق أو الهاتف.</p></section>
+    <section class="privacy-section"><h2>الاحتفاظ والحذف</h2><p>تبقى البيانات المحلية على جهازك حتى تمسحها من الإعدادات ثم «النسخ الاحتياطي» (بعد تأكيد)، أو تمسح بيانات التطبيق من إعدادات الهاتف أو بيانات الموقع من إعدادات المتصفح. قد يحتفظ نظام أندرويد بنسخة احتياطية من بيانات التطبيق إن كان النسخ الاحتياطي في هاتفك مفعّلًا، فتُستعاد عند إعادة التثبيت، وتُدار هذه النسخة من إعدادات حساب جوجل في الهاتف. يمكنك إيقاف الأذونات والتذكيرات في أي وقت من إعدادات التطبيق أو الهاتف.</p></section>
     <section class="privacy-section"><h2>الأطفال والدعم</h2><p>أنياس تطبيق عام ولا يطلب بيانات شخصية حساسة. لا توجد قناة دعم تلقائية داخل التطبيق؛ مشاركة الملاحظات تتم يدويًا من خلال قائمة مشاركة جهازك.</p></section>
     <section class="privacy-section"><h2>التغييرات والتواصل</h2><p>قد نحدّث هذه السياسة عند إضافة وظيفة جديدة أو تغيير خدمة خارجية. سيظهر تاريخ آخر تحديث أعلى الصفحة. للاستفسارات، استخدم خيار الملاحظات في صفحة «عن التطبيق».</p></section>
   </section>
@@ -2449,7 +2384,7 @@ type="button"
 <!-- =====================================================
      ملفات JavaScript
 ===================================================== -->
-<script src="data/app-version.js?v=20261014-3"></script>
+<script src="data/app-version.js?v=20261129-3"></script>
 <script src="js/i18n.js?v=20261014-1"></script>
 <script src="data/azkar-topics.js?v=20260926-3"></script>
 <script src="data/azkar-groups.js?v=20261124-1"></script>
@@ -2466,25 +2401,31 @@ type="button"
 <script src="js/quiet-hours.js?v=20261014-1"></script>
 <script src="js/friday.js?v=20261014-1"></script>
 <script src="js/favorites.js?v=20261124-1"></script>
-<script src="js/azkar.js?v=20261128-12"></script>
+<script src="js/azkar.js?v=20261129-5"></script>
 <script src="js/wird.js?v=20261128-3"></script>
 <script src="js/tasks-fold.js?v=20261128-1"></script>
 <script src="js/week-summary.js?v=20261128-3"></script>
 <script src="js/optional-audio.js?v=20261014-2"></script>
-<script src="js/settings.js?v=20261125-1"></script>
+<script src="js/settings.js?v=20261129-2"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
 <script src="js/app-enhancements.js?v=20261129-2"></script>
-<script src="js/daily-devotions.js?v=20261125-4"></script>
-<script src="js/yawm.js?v=20261129-2"></script>
+<script src="js/khatma.js?v=2"></script>
+<script src="js/fajr40.js?v=1"></script>
+<script src="js/names.js?v=1"></script>
+<script src="js/saved.js?v=2"></script>
+<script src="js/radio.js?v=1"></script>
+<script src="js/welcome-preview.js?v=1"></script>
+<script src="js/daily-devotions.js?v=20260926-3"></script>
+<script src="js/yawm.js?v=20261129-4"></script>
 <script src="js/home-extras.js?v=20261124-1"></script>
-<script src="js/share-image.js?v=20261128-1"></script>
-<script src="js/quran.js?v=20261125-2"></script>
-<script src="js/app.js?v=20261125-3"></script>
+<script src="js/share-image.js?v=20261129-4"></script>
+<script src="js/quran.js?v=20261129-2"></script>
+<script src="js/app.js?v=20261129-2"></script>
 <script src="js/about.js?v=20261002-2"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.info("Service Worker غير متاح:", error.message)));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(error => console.info("Service Worker غير متاح:", error.message)));
   }
   (() => {
     const banner = document.getElementById("pwaStatusBanner");

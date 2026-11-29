@@ -346,3 +346,7 @@ html[lang="en"] #page-settings .settings-section-toggle { text-align: left; }
 @media (prefers-reduced-motion: reduce) {
   #page-notifications .notification-filter-button { transition: none; }
 }
+.backup-card .backup-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.backup-card .backup-encrypted { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(160,130,90,.2); }
+.backup-card .backup-danger { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(155,76,76,.28); }
+.backup-card .backup-danger-note { color: var(--muted); font-size: 11px; line-height: 1.7; }

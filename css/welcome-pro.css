@@ -1,0 +1,13 @@
+/* LOCAL preview: simpler welcome in the Anyas brown-gold palette. Hadith text is Sahih Muslim 1631, unchanged wording. */
+html:root[data-theme] body .first-run-overlay:has(.welcome-step:not([hidden])) { background: radial-gradient(90% 55% at 50% 22%, #2a2014 0%, #17120c 55%, #0f0d0a 100%) !important; }
+html:root[data-theme] body .first-run-overlay:has(.welcome-step:not([hidden])) .first-run-card { min-height: 100dvh; width: 100%; max-width: 420px; padding: max(56px, env(safe-area-inset-top)) 28px max(26px, env(safe-area-inset-bottom)) !important; display: flex; flex-direction: column; justify-content: center; }
+html:root[data-theme] body .welcome-step { flex: 1; justify-content: center; }
+html:root[data-theme] body .welcome-mark { width: min(46vw, 180px); margin-bottom: 22px; }
+html:root[data-theme] body .welcome-title { color: #f4ead8 !important; font-size: clamp(26px, 7vw, 32px); margin: 0; }
+html:root[data-theme] body .welcome-tagline { color: #d4b36f !important; font-size: 19px; margin-top: 8px; }
+html:root[data-theme] body .welcome-line { color: rgba(244,234,216,.68) !important; font-size: 15px; line-height: 1.8; margin: 14px auto 30px; }
+html:root[data-theme] body .welcome-start { color: #1c140a !important; background: linear-gradient(135deg, #d4b36f, #c49a55) !important; min-height: 52px; border-radius: 14px; box-shadow: 0 8px 22px rgba(0,0,0,.4) !important; }
+html:root[data-theme] body .welcome-hadith { margin: auto 0 0; padding: 22px 6px 0; text-align: center; border-top: 1px solid rgba(212,179,111,.22); width: 100%; }
+html:root[data-theme] body .welcome-hadith blockquote { margin: 0; font-family: Amiri, "Tajawal", serif; font-size: 18px; line-height: 1.9; color: #e9dcc3; }
+html:root[data-theme] body .welcome-hadith figcaption { margin-top: 6px; font-size: 13px; color: #c49a55; }
+@media (max-height: 700px) { html:root[data-theme] body .welcome-mark { width: min(34vw, 120px); margin-bottom: 12px; } html:root[data-theme] body .welcome-line { margin: 10px auto 20px; } html:root[data-theme] body .welcome-hadith { padding-top: 14px; } }

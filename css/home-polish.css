@@ -10,15 +10,17 @@
 }
 #page-home #nearbyMosqueButton .mosque-icon { color: var(--gold-dark); }
 #page-home #nearbyMosqueButton .mosque-title { color: var(--ink) !important; }
-:root[data-theme="dark"] #page-home #nearbyMosqueButton.home-qibla-card,
-:root[data-time-scene="night"] #page-home #nearbyMosqueButton.home-qibla-card {
+:root[data-theme="dark"] #page-home #nearbyMosqueButton.home-qibla-card {
   border-color: rgba(222,192,126,.2) !important;
-  background: rgba(255,255,255,.04) !important;
+  background: #131314 !important;
 }
-:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-icon,
-:root[data-time-scene="night"] #page-home #nearbyMosqueButton .mosque-icon { color: #e3c98f; }
-:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-title,
-:root[data-time-scene="night"] #page-home #nearbyMosqueButton .mosque-title { color: #fff !important; }
+/* بطاقة القبلة بنفس الأسود الفحمي في المظهر الداكن (بدل الرمادي المزرق) */
+:root[data-theme="dark"] #page-home #openQiblaButton.home-qibla-card {
+  border: 1px solid rgba(222,192,126,.2) !important;
+  background: #131314 !important;
+}
+:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-icon { color: #e3c98f; }
+:root[data-theme="dark"] #page-home #nearbyMosqueButton .mosque-title { color: #fff !important; }
 #page-home .home-qibla-card .mosque-icon {
   display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center;
   border: 1px solid rgba(196,154,85,.28); border-radius: 14px; font-size: 20px;
@@ -306,3 +308,6 @@ html[lang="en"] #page-home .next-prayer .countdown::before { content: "Remaining
 #page-tasks .prayer-track-item.locked { opacity: .55; filter: grayscale(.4); }
 #page-tasks .prayer-track-item.unlogged { border-color: #c9694f !important; background: rgba(201,105,79,.12) !important; }
 #page-tasks .prayer-track-item.unlogged .track-status { color: #e8957f; }
+
+/* خلفية الصفحة الرئيسية: فحمية محايدة في الداكن (بدل الكحلي)، وتتبع الفاتح في المظهر الفاتح حتى في الليل. صورة بطاقة الصلاة لم تتغير. */
+:root[data-theme="dark"] body:has(#page-home.active) { background: radial-gradient(circle at 50% -8%, rgba(255, 255, 255, .06), transparent 32rem), #111214 !important; }
