@@ -122,7 +122,8 @@ final class MediaControl {
             big.setTextViewText(R.id.mcTotal, known ? clock(durationMs) : "");
             if (Build.VERSION.SDK_INT >= 24) {
                 b.setCustomContentView(small).setCustomBigContentView(big);
-                b.setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(s.getSessionToken()));
+                // Not MediaStyle on purpose: Android 11+ shows MediaStyle notifications in its own media player and ignores this card.
+                b.setStyle(new Notification.DecoratedCustomViewStyle());
             } else {
                 b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, playing ? R.drawable.ic_media_pause : R.drawable.ic_media_play),
                         playing ? "إيقاف مؤقت" : "تشغيل", command(context, playing ? "pause" : "play", 7302)).build());
