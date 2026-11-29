@@ -26,10 +26,16 @@ jobs:
         run: |
           node tests/smoke.mjs
           node tests/batch1.mjs
+          node tests/tasbeeh-widget.mjs
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+      - name: Tasbeeh widget queue test (plain JVM)
+        run: |
+          mkdir -p /tmp/tq
+          javac -d /tmp/tq android/app/src/main/java/com/anyas/app/TasbeehQueue.java tests/TasbeehQueueTest.java
+          java -cp /tmp/tq com.anyas.app.TasbeehQueueTest
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'

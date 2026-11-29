@@ -343,8 +343,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void syncTasbeeh(String json) {
             TasbeehWidgetProvider.sync(MainActivity.this, json);
         }
-        @JavascriptInterface public String consumeTasbeehTaps() {
-            return TasbeehWidgetProvider.consume(MainActivity.this);
+        @JavascriptInterface public String pendingTasbeehTaps() {
+            return TasbeehWidgetProvider.pending(MainActivity.this);
         }
         @JavascriptInterface public void syncSettings(String json) {
             runOnUiThread(() -> {

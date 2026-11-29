@@ -104,32 +104,63 @@
     if (progress) progress.textContent = `${number(done)} / ${number(catalog.sunnah.length)}`;
   }
 
-  function localDateKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const WIDGET_APPLIED_KEY = "anyas_tasbeeh_widget_applied";
+  function localDateKey(date = new Date()) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
   function nativeBridge() {
     const b = window.AnyasAndroid;
-    return b && typeof b.syncTasbeeh === "function" && typeof b.consumeTasbeehTaps === "function" ? b : null;
+    return b && typeof b.syncTasbeeh === "function" && typeof b.pendingTasbeehTaps === "function" ? b : null;
   }
-  // Android home-screen tasbeeh widget: send today's real count, and take in taps made on the widget while the app was closed.
+  function widgetApplied() {
+    try { return Number(localStorage.getItem(WIDGET_APPLIED_KEY)) || 0; } catch (error) { return 0; }
+  }
+  function dayStorageKey(hijriKey) { return `anyas_devotions_hijri_${hijriKey}`; }
+  function readDay(key) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved && typeof saved === "object") return { counts: saved.counts || {}, sunnah: saved.sunnah || {} };
+    } catch (error) { /* ignore */ }
+    return { counts: {}, sunnah: {} };
+  }
+  // Today's real count for a dhikr, even if this page was opened before midnight and still holds yesterday's state.
+  function countToday(id) {
+    const key = dayStorageKey(currentHijriKey());
+    const day = key === storageKey ? state : readDay(key);
+    return Math.max(0, Number(day.counts[id]) || 0);
+  }
+  // Android home-screen tasbeeh widget: send today's real count and which widget taps are already counted.
   function syncTasbeehWidget() {
     const b = nativeBridge();
     const sel = getSelectedDhikr();
     if (!b || !sel) return;
-    try { b.syncTasbeeh(JSON.stringify({ d: localDateKey(), id: sel.id, label: sel.label, goal: sel.goal, count: Math.max(0, Number(state.counts[sel.id]) || 0) })); } catch (error) { /* widget is optional */ }
+    try { b.syncTasbeeh(JSON.stringify({ d: localDateKey(), id: sel.id, label: sel.label, goal: sel.goal, count: countToday(sel.id), applied: widgetApplied() })); } catch (error) { /* widget is optional */ }
   }
+  // Add widget taps (made while the app was closed) to the day and dhikr they belong to, once each.
   function pullTasbeehWidget() {
     const b = nativeBridge();
-    if (!b) return;
-    // The page may have stayed open past midnight with yesterday's state: leave the taps for the next load.
-    if (storageKey !== `anyas_devotions_hijri_${currentHijriKey()}`) return;
+    if (!b || !window.anyasTasbeehQueue) return;
     try {
-      const res = JSON.parse(b.consumeTasbeehTaps() || "{}");
-      const known = catalog.adhkar.some(item => item.id === res.id);
-      if (res.taps > 0 && res.d === localDateKey() && known) {
-        state.counts[res.id] = Math.max(0, Number(state.counts[res.id]) || 0) + Number(res.taps);
-        persist();
+      const res = JSON.parse(b.pendingTasbeehTaps() || "{}");
+      const out = window.anyasTasbeehQueue.applyQueue(res.items, widgetApplied(), {
+        hijriKeyOf: d => { const p = d.split("-").map(Number); return currentHijriKey(new Date(p[0], p[1] - 1, p[2], 12)); },
+        knownId: id => catalog.adhkar.some(item => item.id === id),
+        add: (day, id, n) => {
+          const key = dayStorageKey(day);
+          if (key === storageKey) {
+            state.counts[id] = Math.max(0, Number(state.counts[id]) || 0) + n;
+            persist();
+          } else {
+            const other = readDay(key);
+            other.counts[id] = Math.max(0, Number(other.counts[id]) || 0) + n;
+            try { localStorage.setItem(key, JSON.stringify(other)); } catch (error) { /* storage optional */ }
+          }
+        }
+      });
+      if (out.applied > widgetApplied()) {
+        try { localStorage.setItem(WIDGET_APPLIED_KEY, String(out.applied)); } catch (error) { /* storage optional */ }
+      }
+      if (out.counted > 0) {
         renderGoalList();
         renderTasksTasbeeh();
         updateDailyOverview();
