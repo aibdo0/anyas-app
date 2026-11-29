@@ -28,6 +28,12 @@ function anyasReminderVolume() {
 }
 window.anyasReminderVolume = anyasReminderVolume;
 function anyasPaintReminderLevel() {
+  if (!window.AnyasAndroid) {
+    const rn = document.getElementById("reminderLevelNote");
+    if (rn) rn.textContent = "في الموقع يسري على معاينة الصوت فقط. تذكيرات الخلفية تعمل في تطبيق أندرويد.";
+    const mn = document.getElementById("masterVolumeNote");
+    if (mn) mn.textContent = "يسري على معاينات الصوت في الموقع. للتذكيرات مستوى منفصل أدناه";
+  }
   const k = anyasReminderLevelKey();
   document.querySelectorAll("[data-rlevel]").forEach(b => b.setAttribute("aria-checked", b.dataset.rlevel === k ? "true" : "false"));
   const cur = document.getElementById("reminderLevelCurrent");

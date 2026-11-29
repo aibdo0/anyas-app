@@ -1552,7 +1552,7 @@ English
 <div class="muezzin-volume-control master-audio-volume-control">
   <div class="muezzin-volume-header audio-volume-header">
     <span class="audio-volume-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></span>
-    <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small>يسري على الأذان ومعاينات الصوت. للتذكيرات مستوى منفصل أدناه</small></span>
+    <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small id="masterVolumeNote">يسري على الأذان ومعاينات الصوت. للتذكيرات مستوى منفصل أدناه</small></span>
     <output id="volumeValue">100%</output>
   </div>
   <input id="adhanVolume" type="range" min="0" max="100" step="1" value="100" aria-label="مستوى الصوت لجميع الأصوات">
@@ -1561,7 +1561,7 @@ English
 </div>
 
 <div class="reminder-level-control" id="reminderLevelControl">
-  <div class="rl-copy"><strong>مستوى صوت التذكيرات</strong><small>يسري على كل التذكيرات. مستوى صوت الهاتف يظل يؤثر، والصامت وعدم الإزعاج يكتمانه.</small></div>
+  <div class="rl-copy"><strong>مستوى صوت التذكيرات</strong><small id="reminderLevelNote">يسري على كل التذكيرات. مستوى صوت الهاتف يظل يؤثر، والصامت وعدم الإزعاج يكتمانه.</small></div>
   <p class="rl-current" id="reminderLevelCurrent" hidden></p>
   <div class="reminder-level-seg" role="radiogroup" aria-label="مستوى صوت التذكيرات">
     <button type="button" role="radio" data-rlevel="low" aria-checked="false">هادئ</button>
@@ -2393,7 +2393,7 @@ type="button"
 <script src="js/tasks-fold.js?v=20261128-1"></script>
 <script src="js/week-summary.js?v=20261128-3"></script>
 <script src="js/optional-audio.js?v=20261014-2"></script>
-<script src="js/settings.js?v=20261129-1"></script>
+<script src="js/settings.js?v=20261129-2"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
 <script src="js/app-enhancements.js?v=20261129-2"></script>
 <script src="js/tasbeeh-queue.js?v=20261129-1"></script>
