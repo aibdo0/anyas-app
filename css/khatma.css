@@ -11,3 +11,8 @@
 :root[data-theme="dark"] .khatma-card { color: #d9c9a8; }
 :root[data-theme="dark"] .khatma-title, :root[data-theme="dark"] .khatma-card button { color: #d4b36f; }
 :root[data-theme="dark"] .khatma-card button[data-khatma-open], :root[data-theme="dark"] .khatma-card button[aria-pressed="true"] { color: #1b120a; }
+/* شريط أوضح: مسار محايد فاتح وتعبئة ذهبية داكنة */
+.khatma-bar, .quran-sheet .quran-rs-bar { height: 7px; background: #e6dfd2; border-radius: 4px; }
+.khatma-bar i, .quran-sheet .quran-rs-bar i { background: #a97c3a; border-radius: 4px; min-width: 4px; }
+:root[data-theme="dark"] .khatma-bar, :root[data-theme="dark"] .quran-sheet .quran-rs-bar { background: rgba(255,255,255,.14); }
+:root[data-theme="dark"] .khatma-bar i, :root[data-theme="dark"] .quran-sheet .quran-rs-bar i { background: #d4b36f; }

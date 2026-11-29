@@ -88,6 +88,8 @@ const CORE_ASSETS = [
   "./js/tasbeeh-queue.js",
   "./js/audio-session.js",
   "./js/khatma.js",
+  "./js/fajr40.js",
+  "./css/fajr40.css",
   "./css/khatma.css",
   "./js/welcome-preview.js",
   "./js/daily-devotions.js",
