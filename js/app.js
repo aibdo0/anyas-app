@@ -699,6 +699,7 @@ async function setupDailyHadith() {
   const id = ids[day - 1];
   if (!id) return;
   const cacheKey = `anyas_hadith_${id}`;
+  textElement.dataset.hid = String(id);
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
     if (cached?.hadeeth) {

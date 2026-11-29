@@ -416,3 +416,11 @@
 
 .optional-audio-storage { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 11px; }
 .optional-audio-storage button { border: 0; color: #9b4d3d; background: transparent; cursor: pointer; font: inherit; font-size: 11px; }
+
+.reminder-level-control { margin: 12px 0; display: grid; gap: 10px; }
+.reminder-level-control small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.reminder-level-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: rgba(196,154,85,.12); }
+.reminder-level-seg button { min-height: 42px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; }
+.reminder-level-seg button[aria-checked="true"] { background: linear-gradient(160deg, #d4b36f, #c49a55); color: #2a1e0a; }
+.reminder-level-control .rl-copy strong { display: block !important; font-size: 15px; font-weight: 800; color: var(--ink); }
+.reminder-level-control .rl-copy small { display: block !important; }

@@ -24,6 +24,7 @@
       else if (id.indexOf("h-") === 0) { var h = Y.HADITH[Number(id.slice(2))]; if (h) out.hadith.push({ id: id, text: h[0], src: h[1] }); }
       else if (id.indexOf("d-") === 0) { var d = Y.DUAS[Number(id.slice(2))]; if (d) out.dua.push({ id: id, text: d[0], src: d[1] }); }
     });
+    jget("anyas_saved_hadeeth", []).forEach(function (o) { if (o && o.text) out.hadith.push({ id: "he-" + o.id, text: o.text, src: o.src || "" }); });
     return out;
   }
 
@@ -64,6 +65,7 @@
       var f = jget("anyas_quran_favs", []), i = f.map(String).indexOf(it.key); if (i >= 0) { f.splice(i, 1); jset("anyas_quran_favs", f); }
       var y = jget("anyas_yawm_saved", []), j = y.map(String).indexOf("a-" + it.key); if (j >= 0) { y.splice(j, 1); jset("anyas_yawm_saved", y); }
     } else {
+      if (String(it.id).indexOf("he-") === 0) { var hs = jget("anyas_saved_hadeeth", []).filter(function (o) { return "he-" + o.id !== it.id; }); jset("anyas_saved_hadeeth", hs); paintHomeSave(); return; }
       var y2 = jget("anyas_yawm_saved", []), k = y2.map(String).indexOf(it.id); if (k >= 0) { y2.splice(k, 1); jset("anyas_yawm_saved", y2); }
     }
   }
@@ -73,7 +75,21 @@
     return new Promise(function (ok, no) { var f = document.createElement("textarea"); f.value = t; f.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(f); f.select(); try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } f.remove(); });
   }
 
+  function homeId() { var el = $("dailyHadithText"); return el && el.dataset.hid ? el.dataset.hid : ""; }
+  function paintHomeSave() {
+    var b = document.querySelector("[data-save-daily=hadith]"); if (!b) return;
+    var on = jget("anyas_saved_hadeeth", []).some(function (o) { return String(o.id) === homeId(); });
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "محفوظ ✓" : "حفظ";
+  }
   function onClick(e) {
+    var sb = e.target.closest("[data-save-daily=hadith]");
+    if (sb) {
+      var hid = homeId(), txt = $("dailyHadithText"), ref = $("dailyHadithReference");
+      if (!hid || !txt || !txt.textContent || /سيُحمّل حديث اليوم/.test(txt.textContent)) return;
+      var l = jget("anyas_saved_hadeeth", []), ix = l.findIndex(function (o) { return String(o.id) === hid; });
+      if (ix >= 0) l.splice(ix, 1); else l.push({ id: hid, text: txt.textContent, src: ref ? ref.textContent : "" });
+      jset("anyas_saved_hadeeth", l); paintHomeSave(); return;
+    }
     var t = e.target.closest("#savedTabs button");
     if (t) { tab = t.dataset.sv; render(); return; }
     var b = e.target.closest("#savedList [data-sa]"); if (!b) return;
@@ -98,6 +114,7 @@
   function init() {
     var page = $("page-saved"); if (!page) return;
     document.addEventListener("click", onClick);
+    paintHomeSave(); setTimeout(paintHomeSave, 1500); setTimeout(paintHomeSave, 5000);
     new MutationObserver(function () { if (page.classList.contains("active")) show(); }).observe(page, { attributes: true, attributeFilter: ["class"] });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

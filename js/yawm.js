@@ -72,6 +72,7 @@
       '<div class="yw-bar" aria-hidden="true"><i id="ywBar"></i></div><div class="yw-links"><button type="button" class="yw-link" id="ywSchedule">مواقيت الصلاة كاملة ‹</button><button type="button" class="yw-link" id="ywShare">مشاركة المواقيت</button><button type="button" class="yw-link" id="ywAdjust">ضبط المواقيت</button></div><p class="yw-note" id="ywShareNote" hidden></p></section>' +
       '<section class="yw-card"><div class="yw-title"><h2>وِردك اليوم</h2><span class="yw-badge" id="ywWirdBadge"></span></div><div id="ywWird"></div></section>' +
       '<section class="yw-sec"><h2 class="yw-h">زاد يومك</h2><div id="ywZad"></div></section>' +
+      '<section class="yw-card yw-adhan"><div class="yw-title"><h2>دعاء بعد الأذان</h2></div><p class="yw-tr-note">يُقال عند سماع النداء. يفتح يدويًا من هنا، ولا يظهر تلقائيًا.</p><button type="button" class="yw-btn" data-adhan-dua="1">اقرأ الدعاء</button></section>' +
       '<section class="yw-card yw-travel"><div class="yw-title"><h2>زاد المسافر</h2></div><p class="yw-tr-note">أذكار السفر من «حصن المسلم»، كما وردت في الأذكار داخل التطبيق.</p><div id="ywTravel"></div></section>' +
       '<section class="yw-card"><h2 class="yw-h2">محطات يومك</h2><ol class="yw-tl" id="ywTl"></ol></section>' +
       '<section class="yw-card"><div class="yw-title"><h2>أعمال اليوم</h2><span class="yw-badge" id="ywTaskBadge"></span></div><div id="ywTasks"></div></section>' +
@@ -189,7 +190,7 @@
     var w = document.createElement("div"); w.id = "ywSheet"; w.className = "yw-sheet"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", kind);
     w.innerHTML = '<div class="yw-sheet-card"><div class="yw-sheet-head"><button type="button" class="yw-sheet-x" data-sh="close" aria-label="إغلاق">×</button><h2>' + kind + '</h2><small>' + ar(new Date().getDate()) + " · " + x.src + '</small></div>' +
       '<div class="yw-sheet-body"><span class="yw-sheet-chip">' + x.src + '</span><p class="yw-sheet-text">' + x.text + '</p>' +
-      '<div class="yw-sheet-acts"><button type="button" class="yw-sheet-amin" data-sh="close">آمين</button><button type="button" class="yw-sheet-ic" data-sh="share" aria-label="مشاركة">⤴</button><button type="button" class="yw-sheet-ic" data-sh="save" aria-pressed="' + on + '" aria-label="حفظ">' + (on ? "★" : "☆") + '</button></div></div></div>';
+      '<div class="yw-sheet-acts"><button type="button" class="yw-sheet-amin" data-sh="close">آمين</button><button type="button" class="yw-sheet-ic" data-sh="share" aria-label="مشاركة">⤴</button>' + (x.id === "d-adhan" ? "" : '<button type="button" class="yw-sheet-ic" data-sh="save" aria-pressed="' + on + '" aria-label="حفظ">' + (on ? "★" : "☆") + '</button>') + '</div></div></div>';
     document.body.appendChild(w);
     w.addEventListener("click", function (e) {
       var b = e.target.closest("[data-sh]");
@@ -216,6 +217,7 @@
       var i = GOALS.indexOf(quranGoal());
       localStorage.setItem("anyas_yawm_quran_goal", String(GOALS[(i + 1) % GOALS.length])); paintWird(); paintSum(); return;
     }
+    if ((b = e.target.closest("[data-adhan-dua]"))) { openSheet({ id: "d-adhan", k: "دعاء بعد الأذان", src: "رواه البخاري (٦١٤)", text: "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلاَةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ" }); return; }
     if ((b = e.target.closest("[data-tn]"))) { if (typeof window.openAzkarTopic === "function") window.openAzkarTopic(Number(b.dataset.tn)); return; }
     if ((b = e.target.closest("[data-open]"))) { openWird(b.dataset.open); return; }
     if ((b = e.target.closest("[data-task]"))) {

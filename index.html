@@ -44,7 +44,7 @@
 <link rel="stylesheet" href="css/azkar.css?v=20261129-6">
 <link rel="stylesheet" href="css/daily-adhkar.css?v=20261125-1">
 <link rel="stylesheet" href="css/settings.css?v=20261003-3">
-<link rel="stylesheet" href="css/audio-library.css?v=20261007-1">
+<link rel="stylesheet" href="css/audio-library.css?v=20261129-2">
 
 <link rel="stylesheet" href="css/offline-fonts.css">
 
@@ -307,7 +307,8 @@
     <div class="hadith-text" id="dailyHadithText">إنما الأعمال بالنيات</div>
     <div class="reference" id="dailyHadithReference">متفق عليه</div>
     <span class="daily-btn-row"><button class="daily-share-button" type="button" data-share-daily="hadith" aria-label="مشاركة حديث اليوم كصورة">مشاركة كصورة</button>
-    <button class="daily-share-button daily-copy-button" type="button" data-copy-daily="hadith" aria-label="نسخ نص حديث اليوم">نسخ النص</button></span>
+    <button class="daily-share-button daily-copy-button" type="button" data-copy-daily="hadith" aria-label="نسخ نص حديث اليوم">نسخ النص</button>
+    <button class="daily-share-button daily-copy-button" type="button" data-save-daily="hadith" aria-pressed="false" aria-label="حفظ حديث اليوم في المحفوظات">حفظ</button></span>
   </div>
 </div>
 <p class="prayer-share-status" id="homeShareStatus" aria-live="polite" hidden></p>
@@ -1551,12 +1552,21 @@ English
 <div class="muezzin-volume-control master-audio-volume-control">
   <div class="muezzin-volume-header audio-volume-header">
     <span class="audio-volume-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></span>
-    <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small>يسري على المعاينات والتنبيهات</small></span>
+    <span class="audio-volume-copy"><strong>مستوى الصوت الرئيسي</strong><small>يسري على الأذان ومعاينات الصوت. للتذكيرات مستوى منفصل أدناه</small></span>
     <output id="volumeValue">100%</output>
   </div>
   <input id="adhanVolume" type="range" min="0" max="100" step="1" value="100" aria-label="مستوى الصوت لجميع الأصوات">
   <div class="audio-volume-scale" aria-hidden="true"><span>هادئ</span><span>مرتفع</span></div>
   <div class="audio-volume-foot"><p id="audioVolumeStatus" class="audio-volume-status" aria-live="polite">الصوت يعمل</p><button id="audioMuteToggle" class="audio-mute-toggle" type="button" aria-pressed="false">كتم الصوت</button></div>
+</div>
+
+<div class="reminder-level-control" id="reminderLevelControl">
+  <div class="rl-copy"><strong>مستوى صوت التذكيرات</strong><small>يسري على كل التذكيرات. مستوى صوت الهاتف يظل يؤثر، والصامت وعدم الإزعاج يكتمانه.</small></div>
+  <div class="reminder-level-seg" role="radiogroup" aria-label="مستوى صوت التذكيرات">
+    <button type="button" role="radio" data-rlevel="low" aria-checked="false">هادئ</button>
+    <button type="button" role="radio" data-rlevel="mid" aria-checked="false">متوسط</button>
+    <button type="button" role="radio" data-rlevel="high" aria-checked="false">عالٍ</button>
+  </div>
 </div>
 
 <div class="audio-test-panel" aria-label="اختبار الصوت والإشعارات">
@@ -2391,11 +2401,11 @@ type="button"
 <script src="js/khatma.js?v=2"></script>
 <script src="js/fajr40.js?v=1"></script>
 <script src="js/names.js?v=1"></script>
-<script src="js/saved.js?v=1"></script>
+<script src="js/saved.js?v=2"></script>
 <script src="js/radio.js?v=1"></script>
 <script src="js/welcome-preview.js?v=1"></script>
 <script src="js/daily-devotions.js?v=20261129-1"></script>
-<script src="js/yawm.js?v=20261129-3"></script>
+<script src="js/yawm.js?v=20261129-4"></script>
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/quran.js?v=20261129-2"></script>
