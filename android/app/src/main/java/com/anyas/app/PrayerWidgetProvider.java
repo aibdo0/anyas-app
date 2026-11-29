@@ -42,7 +42,8 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         for (int id : ids) update(context, manager, id);
     }
 
-    private static void update(Context context, AppWidgetManager manager, int id) {
+    /** manager == null builds the views only (used by the render test). */
+    static RemoteViews update(Context context, AppWidgetManager manager, int id) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer);
         SharedPreferences prefs = context.getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE);
         String raw = prefs.getString("settings", "{}");
@@ -108,8 +109,10 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("anyas_page", "home");
         PendingIntent pending = PendingIntent.getActivity(context, 7000, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widgetRoot, pending);
+        if (manager == null) return views;
         manager.updateAppWidget(id, views);
         if (haveTimes && nextAt > now) scheduleRefresh(context, nextAt + 1500L);
+        return views;
     }
 
     private static void scheduleRefresh(Context context, long at) {

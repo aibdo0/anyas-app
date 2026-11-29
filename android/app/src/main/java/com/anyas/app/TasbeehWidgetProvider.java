@@ -81,6 +81,10 @@ public class TasbeehWidgetProvider extends AppWidgetProvider {
     }
 
     static void update(Context context, AppWidgetManager manager, int id) {
+        manager.updateAppWidget(id, build(context));
+    }
+
+    static RemoteViews build(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String t = today();
         String dhikrId = p.getString("id", "subhanallah");
@@ -96,6 +100,6 @@ public class TasbeehWidgetProvider extends AppWidgetProvider {
         views.setProgressBar(R.id.tasbeehBar, goal, Math.min(goal, count), false);
         Intent tap = new Intent(context, TasbeehWidgetProvider.class).setAction(ACTION_TAP);
         views.setOnClickPendingIntent(R.id.tasbeehRoot, PendingIntent.getBroadcast(context, 7302, tap, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        manager.updateAppWidget(id, views);
+        return views;
     }
 }

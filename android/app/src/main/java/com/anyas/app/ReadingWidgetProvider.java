@@ -35,6 +35,10 @@ public class ReadingWidgetProvider extends AppWidgetProvider {
     }
 
     static void update(Context context, AppWidgetManager manager, int id) {
+        manager.updateAppWidget(id, build(context));
+    }
+
+    static RemoteViews build(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int page = p.getInt("page", 0);
         String surah = p.getString("surah", "");
@@ -51,6 +55,6 @@ public class ReadingWidgetProvider extends AppWidgetProvider {
         }
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("anyas_page", "quran");
         views.setOnClickPendingIntent(R.id.readingRoot, PendingIntent.getActivity(context, 7301, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        manager.updateAppWidget(id, views);
+        return views;
     }
 }

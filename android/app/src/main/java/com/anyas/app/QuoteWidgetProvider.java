@@ -54,6 +54,13 @@ public abstract class QuoteWidgetProvider extends AppWidgetProvider {
         Bundle options = manager.getAppWidgetOptions(id);
         int wDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
         int hDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 120);
+        RemoteViews views = build(context, wDp, hDp);
+        manager.updateAppWidget(id, views);
+        scheduleMidnight(context, getClass(), 7200 + (kind().hashCode() & 0xff));
+    }
+
+    /** Builds the views for a widget of the given size (also used by the render test). */
+    RemoteViews build(Context context, int wDp, int hDp) {
         String text = null;
         String reference = "";
         try {
@@ -86,8 +93,7 @@ public abstract class QuoteWidgetProvider extends AppWidgetProvider {
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("anyas_page", "home");
         int code = 7200 + (kind().hashCode() & 0xff);
         views.setOnClickPendingIntent(R.id.quoteRoot, PendingIntent.getActivity(context, code, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        manager.updateAppWidget(id, views);
-        scheduleMidnight(context, getClass(), code);
+        return views;
     }
 
     static String todayKey() {

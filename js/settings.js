@@ -1652,7 +1652,10 @@ function anyasWidgetContent() {
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const verses = window.dailyQuranSelection || [];
   const ids = window.dailyHadithSelection || [];
-  const entries = (window.azkarTopics || []).flatMap(topic => (topic.items || []).map(item => ({ topic, item }))).filter(e => e.item && e.item.text && e.item.text.length <= 140);
+  const entries = (window.azkarTopics || []).flatMap(topic => (topic.items || []).map(item => ({ topic, item }))).filter(e => e.item && e.item.text && e.item.text.length <= 140
+    // Only the dua or dhikr wording itself. Skip narration («قال صلى الله عليه وسلم ...», «طاف النبي ...», instructions such as «ضع يدك ...»). Text is never edited.
+    && /^(دعاء|الدعاء|الذكر|أذكار)/.test(e.topic.title || "")
+    && !/(صلى الله عليه وسلم|رسول الله|النبي|\sقل\s|^\W*(ضع|إذا|من|كان|عن|و?قال|طاف|يقول|يدعو))/.test(e.item.text.trim()));
   const pool = [];
   ids.forEach(id => {
     try {
