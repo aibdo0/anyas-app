@@ -78,6 +78,27 @@ public class WebViewShots {
         Thread.sleep(3500); shot(c, "wv-11-names.png");
         js(a, "window.scrollBy(0,1300);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=1300;})");
         Thread.sleep(1200); shot(c, "wv-12-names-scrolled.png");
+        js(a, "window.goToPage('more');");
+        Thread.sleep(1000);
+        js(a, "(function(){var b=document.querySelector('[data-more-go=\\"radio\\"]');if(b)b.click();})()");
+        Thread.sleep(2000); shot(c, "wv-13-radio.png");
+        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\\"alanbiya\\"] button');if(b)b.click();})()");
+        Thread.sleep(9000);
+        js(a, "window.scrollBy(0,600);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=600;})");
+        Thread.sleep(800); shot(c, "wv-14-radio-playing.png");
+        try {
+            java.io.InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(inst.getUiAutomation().executeShellCommand("dumpsys notification --noredact"));
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            String all = bo.toString("UTF-8"); StringBuilder sb = new StringBuilder();
+            for (String ln : all.split("\n")) if (ln.contains("com.anyas.app.widgettest") || ln.contains("android.title") || ln.contains("android.text")) sb.append(ln.trim()).append("\n");
+            File d = new File(c.getExternalFilesDir(null), "render"); d.mkdirs();
+            try (FileOutputStream o = new FileOutputStream(new File(d, "wv-notif.txt"))) { o.write(sb.toString().getBytes("UTF-8")); }
+        } catch (Exception e) { /* diagnostic only */ }
+        inst.getUiAutomation().executeShellCommand("cmd statusbar expand-notifications").close();
+        Thread.sleep(2500); shot(c, "wv-15-radio-shade.png");
+        inst.getUiAutomation().executeShellCommand("cmd statusbar collapse").close();
+        Thread.sleep(800);
         a.finish();
     }
 }

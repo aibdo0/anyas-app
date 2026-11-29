@@ -1,0 +1,16 @@
+#page-radio .rd-intro, #page-radio .rd-source { margin: 4px 16px 10px; color: #7a6a4f; font-size: 13px; line-height: 1.8; }
+#page-radio .rd-source { margin-bottom: 100px; font-size: 12px; color: #8a7b60; }
+#page-radio .rd-list { padding: 0 16px; display: grid; gap: 8px; }
+#page-radio .rd-head { margin: 10px 2px 2px; font-size: 14px; color: #7a5a22; }
+#page-radio .rd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fffaf0; border: 1px solid #e6dfd2; border-radius: 14px; padding: 10px 14px; }
+#page-radio .rd-row.is-playing { border-color: #c49a55; background: #f8efd9; }
+#page-radio .rd-copy { display: grid; gap: 2px; min-width: 0; }
+#page-radio .rd-copy strong { font-size: 15px; color: #2b2418; }
+#page-radio .rd-state { color: #8a7b60; font-size: 12px; min-height: 0; }
+#page-radio .rd-row button { flex: none; border: 0; border-radius: 999px; padding: 7px 18px; background: #c49a55; color: #fff; font-weight: 700; font-size: 14px; font-family: inherit; }
+html:root[data-theme="dark"] #page-radio .rd-row { background: #1b1c1f; border-color: #2d2f34; }
+html:root[data-theme="dark"] #page-radio .rd-row.is-playing { background: #2a2418; border-color: #c49a55; }
+html:root[data-theme="dark"] #page-radio .rd-copy strong { color: #efe7d6; }
+html:root[data-theme="dark"] #page-radio .rd-head { color: #d4b36f; }
+html:root[data-theme="dark"] #page-radio .rd-intro, html:root[data-theme="dark"] #page-radio .rd-source, html:root[data-theme="dark"] #page-radio .rd-state { color: #a89a7f; }
+html:root[data-theme="dark"] #page-radio .rd-row button { background: #d4b36f; color: #111214; }
