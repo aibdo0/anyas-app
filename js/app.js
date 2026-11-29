@@ -302,6 +302,12 @@ function setupNavigation() {
 
 function goToPage(pageId) {
 
+  if (pageId !== "quran") {
+    const qtb = document.getElementById("quranToolbar");
+    if (qtb) qtb.hidden = true;
+    document.querySelectorAll(".quran-sheet, .quran-backdrop").forEach(el => { el.hidden = true; });
+  }
+
   document
     .querySelectorAll(".page")
     .forEach(page => {
