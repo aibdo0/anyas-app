@@ -151,9 +151,10 @@ public class MainActivity extends Activity {
         if (web == null || pendingShortcutPage == null) return;
         final String page = pendingShortcutPage;
         pendingShortcutPage = null;
-        web.postDelayed(() -> web.evaluateJavascript("quran".equals(page)
-                ? "var b=document.querySelector('.nav-item[data-page=\\"quran\\"]'); if (b) b.click();"
-                : "if (window.goToPage) window.goToPage('" + page + "');", null), 120);
+        final String js = "quran".equals(page)
+                ? "var b=document.querySelector('.nav-item[data-page=quran]'); if (b) b.click();"
+                : "if (window.goToPage) window.goToPage('" + page + "');";
+        web.postDelayed(() -> web.evaluateJavascript(js, null), 120);
     }
 
     @Override protected void onNewIntent(Intent intent) {
