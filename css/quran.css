@@ -340,3 +340,8 @@ html:root[data-theme] #page-quran[data-mushaf="paper"] .quran-page.quran-open .q
 html:root[data-theme] #page-quran[data-mushaf="white"] .quran-page.quran-open .quran-surah-banner,
 html:root[data-theme] #page-quran[data-mushaf="green"] .quran-page.quran-open .quran-surah-banner,
 html:root[data-theme] #page-quran[data-mushaf="night"] .quran-page.quran-open .quran-surah-banner { color: var(--mq-fg) !important; }
+
+.quran-sheet .quran-copy-btn { display: block; margin: 0 auto 10px; padding: 7px 16px; border-radius: 12px; border: 1px solid rgba(196,154,85,.55); background: transparent; color: #9a7436; font: 700 13px Tajawal, sans-serif; }
+:root[data-theme="dark"] .quran-sheet .quran-copy-btn { color: #e3c98f; }
+#page-home .daily-btn-row { grid-column: 2; display: flex; gap: 6px; justify-content: flex-start; flex-wrap: wrap; }
+html:root[data-theme] body .daily-btn-row .daily-share-button, html:root[data-theme] body .daily-more-button { min-height: 36px; }

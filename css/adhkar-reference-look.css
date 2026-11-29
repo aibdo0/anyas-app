@@ -1,0 +1,9 @@
+/* LOCAL preview: compact adhkar card, same cream borderless look as the Quran page. Text unchanged. */
+html:root[data-theme] body #page-azkar-detail #azkarList.azkar-pager-list > .zikr-card { min-height: 0 !important; padding: 14px 14px 12px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #faf3e3 !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-card::before, html:root[data-theme] body #page-azkar-detail .zikr-card::after { display: none !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-text { font-size: clamp(19px, 5.1vw, 21px) !important; line-height: 1.75 !important; text-align: center !important; color: #16130c !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-meaning-wrap { margin-top: 8px !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-footer { margin-top: 8px !important; gap: 6px !important; }
+html:root[data-theme] body #page-azkar-detail .zikr-button { min-height: 44px !important; margin-top: 8px !important; }
+html:root[data-theme="dark"] body #page-azkar-detail #azkarList.azkar-pager-list > .zikr-card { background: #17110a !important; }
+html:root[data-theme="dark"] body #page-azkar-detail .zikr-text { color: #f4ead8 !important; }
