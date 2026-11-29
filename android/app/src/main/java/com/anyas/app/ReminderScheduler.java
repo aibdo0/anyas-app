@@ -412,6 +412,11 @@ final class ReminderScheduler {
         NotificationChannel fallback = new NotificationChannel("reminders_fallback", "تذكيرات أنياس (صوت النظام)", NotificationManager.IMPORTANCE_DEFAULT);
         fallback.setDescription("تُستخدم فقط إذا منع النظام تشغيل صوت التذكير من أنياس.");
         manager.createNotificationChannel(fallback);
+        // قناة عالية الأهمية للأذان تُستخدم فقط عند تفعيل «إظهار شاشة الأذان». الصوت يأتي من خدمة التشغيل، لذلك القناة صامتة.
+        NotificationChannel adhanScreen = new NotificationChannel("adhan_screen", "شاشة الأذان", NotificationManager.IMPORTANCE_HIGH);
+        adhanScreen.setDescription("تُستخدم فقط إذا فعّلت إظهار شاشة الأذان.");
+        adhanScreen.setSound(null, null);
+        manager.createNotificationChannel(adhanScreen);
     }
 
     static class Reminder {

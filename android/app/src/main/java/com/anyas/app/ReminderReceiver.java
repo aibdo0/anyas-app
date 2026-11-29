@@ -121,8 +121,9 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAction(ReminderPlayerService.ACTION_DONE)
                 .putExtra("notificationKey", id);
         PendingIntent donePending = PendingIntent.getService(context, ReminderScheduler.requestCode(id) ^ 0x6d21, done, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        boolean adhanScreen = !ongoing && id != null && id.startsWith("adhan_") && ReminderScheduler.adhanScreenEnabled(context);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(context, ongoing ? "reminder_playback" : "reminders")
+                ? new Notification.Builder(context, ongoing ? "reminder_playback" : (adhanScreen ? "adhan_screen" : "reminders"))
                 : new Notification.Builder(context).setDefaults(ongoing ? 0 : Notification.DEFAULT_VIBRATE);
         builder.setSmallIcon(R.drawable.ic_notification)
                 .setColor(Color.rgb(196, 154, 85))
@@ -135,7 +136,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAutoCancel(!ongoing)
                 .setContentIntent(pending)
                 .setCategory(ongoing ? Notification.CATEGORY_SERVICE : Notification.CATEGORY_REMINDER);
-        if (id != null && id.startsWith("adhan_") && ReminderScheduler.adhanScreenEnabled(context)) {
+        if (adhanScreen) {
             Intent screen = new Intent(context, AdhanScreenActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     .putExtra("id", id).putExtra("title", title).putExtra("body", body);
