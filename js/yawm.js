@@ -29,6 +29,7 @@
     ["رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعْيُنٍ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا","سورة الفرقان · آية ٧٤"],
     ["بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا","رواه البخاري (٦٣٢٤)"]
   ];
+  window.anyasYawmData = { HADITH: HADITH, DUAS: DUAS };
   var PRAYERS = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
   var WIRD = [["morning", "أذكار الصباح"], ["quran", "ورد القرآن"], ["evening", "أذكار المساء"], ["sleep", "أذكار النوم"]];
   var TASKS = [["parents", "بر الوالدين"], ["sadaqa", "صدقة"], ["kin", "صلة رحم"], ["istighfar", "استغفار"]];
@@ -71,6 +72,7 @@
       '<div class="yw-bar" aria-hidden="true"><i id="ywBar"></i></div><div class="yw-links"><button type="button" class="yw-link" id="ywSchedule">مواقيت الصلاة كاملة ‹</button><button type="button" class="yw-link" id="ywShare">مشاركة المواقيت</button><button type="button" class="yw-link" id="ywAdjust">ضبط المواقيت</button></div><p class="yw-note" id="ywShareNote" hidden></p></section>' +
       '<section class="yw-card"><div class="yw-title"><h2>وِردك اليوم</h2><span class="yw-badge" id="ywWirdBadge"></span></div><div id="ywWird"></div></section>' +
       '<section class="yw-sec"><h2 class="yw-h">زاد يومك</h2><div id="ywZad"></div></section>' +
+      '<section class="yw-card yw-travel"><div class="yw-title"><h2>زاد المسافر</h2></div><p class="yw-tr-note">أذكار السفر من «حصن المسلم»، كما وردت في الأذكار داخل التطبيق.</p><div id="ywTravel"></div></section>' +
       '<section class="yw-card"><h2 class="yw-h2">محطات يومك</h2><ol class="yw-tl" id="ywTl"></ol></section>' +
       '<section class="yw-card"><div class="yw-title"><h2>أعمال اليوم</h2><span class="yw-badge" id="ywTaskBadge"></span></div><div id="ywTasks"></div></section>' +
       '<section class="yw-card yw-sleep"><h2 class="yw-h2">قبل أن تنام</h2><p id="ywSum"></p><button type="button" class="yw-btn" id="ywSleepGo">أذكار النوم</button></section>';
@@ -89,7 +91,7 @@
     })();
     $("ywSleepGo").addEventListener("click", function () { openWird("sleep"); });
     r.addEventListener("click", onClick);
-    paintStatic(); paintWird(); paintTasks(); paintZad(); paintSum();
+    paintStatic(); paintWird(); paintTasks(); paintZad(); paintTravel(); paintSum();
     tick();
     setInterval(function () { tick(); if (!$("ywHijri").textContent) paintHijri(); }, 1000);
     window.addEventListener("focus", refresh);
@@ -164,6 +166,44 @@
         '<div class="yw-acts"><button type="button" data-act="read">قراءة</button><button type="button" data-act="copy">نسخ</button><button type="button" data-act="save" aria-pressed="' + on + '">' + (on ? "محفوظ ✓" : "حفظ") + "</button></div></article>";
     }).join("");
   }
+  /* زاد المسافر: يفتح أبواب السفر الموجودة في الأذكار (حصن المسلم) دون نسخ نصوص جديدة */
+  var TRAVEL_FROM = 95, TRAVEL_TO = 104;
+  function travelTopics() {
+    var T = window.azkarTopics || [];
+    return T.slice(TRAVEL_FROM, TRAVEL_TO + 1).filter(function (t) { return t && /سفر|مسافر|السوق|القرية|المركوب|منزل|أسحر|الرجوع/.test(t.title || ""); });
+  }
+  function paintTravel() {
+    var box = $("ywTravel"); if (!box) return;
+    var list = travelTopics();
+    box.innerHTML = list.map(function (t) {
+      return '<button type="button" class="yw-tr-row" data-tn="' + t.number + '"><span>' + t.title + '</span><i aria-hidden="true">‹</i></button>';
+    }).join("");
+    var card = box.closest(".yw-travel"); if (card) card.hidden = !list.length;
+  }
+
+  /* نافذة القراءة: دعاء اليوم / حديث اليوم / آية اليوم */
+  function openSheet(x) {
+    var old = $("ywSheet"); if (old) old.remove();
+    var kind = { "آية": "آية اليوم", "حديث": "حديث اليوم", "دعاء": "دعاء اليوم" }[x.k] || x.k;
+    var sv = jget("anyas_yawm_saved", []), on = sv.indexOf(x.id) >= 0;
+    var w = document.createElement("div"); w.id = "ywSheet"; w.className = "yw-sheet"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", kind);
+    w.innerHTML = '<div class="yw-sheet-card"><div class="yw-sheet-head"><button type="button" class="yw-sheet-x" data-sh="close" aria-label="إغلاق">×</button><h2>' + kind + '</h2><small>' + ar(new Date().getDate()) + " · " + x.src + '</small></div>' +
+      '<div class="yw-sheet-body"><span class="yw-sheet-chip">' + x.src + '</span><p class="yw-sheet-text">' + x.text + '</p>' +
+      '<div class="yw-sheet-acts"><button type="button" class="yw-sheet-amin" data-sh="close">آمين</button><button type="button" class="yw-sheet-ic" data-sh="share" aria-label="مشاركة">⤴</button><button type="button" class="yw-sheet-ic" data-sh="save" aria-pressed="' + on + '" aria-label="حفظ">' + (on ? "★" : "☆") + '</button></div></div></div>';
+    document.body.appendChild(w);
+    w.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sh]");
+      if (e.target === w || (b && b.dataset.sh === "close")) { w.remove(); return; }
+      if (!b) return;
+      if (b.dataset.sh === "save") {
+        var s2 = jget("anyas_yawm_saved", []), j = s2.indexOf(x.id); if (j >= 0) s2.splice(j, 1); else s2.push(x.id); jset("anyas_yawm_saved", s2);
+        b.setAttribute("aria-pressed", j < 0); b.textContent = j < 0 ? "★" : "☆"; paintZad();
+      } else if (b.dataset.sh === "share") {
+        if (window.anyasShareImage && x.text.length <= 650) window.anyasShareImage.shareCustom(x.text, x.src, function () {}, "dhikr");
+        else copyText(x.text + " (" + x.src + ")");
+      }
+    });
+  }
   function copyText(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise(function (ok, no) { var f = document.createElement("textarea"); f.value = t; f.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(f); f.select(); try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } f.remove(); });
@@ -176,13 +216,14 @@
       var i = GOALS.indexOf(quranGoal());
       localStorage.setItem("anyas_yawm_quran_goal", String(GOALS[(i + 1) % GOALS.length])); paintWird(); paintSum(); return;
     }
+    if ((b = e.target.closest("[data-tn]"))) { if (typeof window.openAzkarTopic === "function") window.openAzkarTopic(Number(b.dataset.tn)); return; }
     if ((b = e.target.closest("[data-open]"))) { openWird(b.dataset.open); return; }
     if ((b = e.target.closest("[data-task]"))) {
       var s = tasksState(); if (s[b.dataset.task]) delete s[b.dataset.task]; else s[b.dataset.task] = 1; jset(tasksKey(), s); paintTasks(); paintSum(); return;
     }
     if ((b = e.target.closest("[data-act]"))) {
       var card = b.closest("[data-z]"), x = shown[card.dataset.z], act = b.dataset.act;
-      if (act === "read") { var p = card.querySelector(".yw-ztext"); var c = p.classList.toggle("is-clamped"); b.textContent = c ? "قراءة" : "طيّ"; }
+      if (act === "read") { openSheet(x); }
       else if (act === "copy") { copyText(x.text + " (" + x.src + ")").then(function () { b.textContent = "تم النسخ"; }, function () { b.textContent = "تعذّر النسخ"; }); setTimeout(function () { b.textContent = "نسخ"; }, 1600); }
       else { var sv = jget("anyas_yawm_saved", []), j = sv.indexOf(x.id); if (j >= 0) sv.splice(j, 1); else sv.push(x.id); jset("anyas_yawm_saved", sv); b.setAttribute("aria-pressed", j < 0); b.textContent = j < 0 ? "محفوظ ✓" : "حفظ"; }
     }

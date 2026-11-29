@@ -85,6 +85,7 @@
 <link rel="stylesheet" href="css/more-pro.css?v=20261128-3">
 <link rel="stylesheet" href="css/bottom-clear.css?v=20261129-1">
 <link rel="stylesheet" href="css/quran-reference-look.css?v=3">
+<link rel="stylesheet" href="css/saved.css?v=1">
 <link rel="stylesheet" href="css/adhkar-reference-look.css?v=1">
 <link rel="stylesheet" href="css/welcome-pro.css?v=1">
 <link rel="stylesheet" href="css/khatma.css?v=2">
@@ -2065,6 +2066,11 @@ data-audio="fajrAudio"
     <p>المواسم والسنن في مكان واحد</p>
   </div>
   <div class="more-menu">
+    <button type="button" class="more-menu-item" data-more-go="saved">
+      <span class="more-menu-icon more-menu-icon--worship" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></span>
+      <span class="more-menu-copy"><strong>المحفوظات</strong><small>آياتك وأحاديثك المحفوظة</small></span>
+      <span class="more-menu-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></svg></span>
+    </button>
     <button type="button" class="more-menu-item" data-more-go="radio">
       <span class="more-menu-icon more-menu-icon--worship" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-4M8 14h.01M12 14h5"/></svg></span>
       <span class="more-menu-copy"><strong>الإذاعة</strong><small>تلاوات عبر الإنترنت</small></span>
@@ -2100,6 +2106,21 @@ data-audio="fajrAudio"
     </button>
   </div>
 </section>
+</main>
+
+<main class="page" id="page-saved">
+  <header class="plain-header">
+    <button class="back-button" type="button" data-back-more>رجوع إلى المزيد</button>
+    <div class="brand">المحفوظات</div>
+    <div class="date">آيات وأحاديث وأدعية</div>
+  </header>
+  <div class="sv-tabs" role="tablist" id="savedTabs">
+    <button type="button" role="tab" data-sv="ayah" class="is-on" aria-selected="true">الآيات</button>
+    <button type="button" role="tab" data-sv="hadith" aria-selected="false">الأحاديث</button>
+    <button type="button" role="tab" data-sv="dua" aria-selected="false">الأدعية</button>
+  </div>
+  <div class="sv-list" id="savedList" aria-live="polite"></div>
+  <p class="sv-note">تُحفظ على هذا الجهاز فقط. أزرار الحفظ في «زاد يومك» وفي قارئ المصحف.</p>
 </main>
 
 <main class="page" id="page-names">
@@ -2370,10 +2391,11 @@ type="button"
 <script src="js/khatma.js?v=2"></script>
 <script src="js/fajr40.js?v=1"></script>
 <script src="js/names.js?v=1"></script>
+<script src="js/saved.js?v=1"></script>
 <script src="js/radio.js?v=1"></script>
 <script src="js/welcome-preview.js?v=1"></script>
 <script src="js/daily-devotions.js?v=20261129-1"></script>
-<script src="js/yawm.js?v=20261129-2"></script>
+<script src="js/yawm.js?v=20261129-3"></script>
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/quran.js?v=20261129-2"></script>
