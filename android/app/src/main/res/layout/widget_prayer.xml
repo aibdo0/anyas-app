@@ -15,7 +15,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
         <TextView android:id="@+id/widgetPrayerName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
         <TextView android:id="@+id/widgetPrayerTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="--:--" android:textColor="#E6C77A" android:textSize="22sp" android:textStyle="bold" />
-        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:text="" />
         <LinearLayout android:id="@+id/widgetCountdownBox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="بعد " android:textColor="#B9A67F" android:textSize="12sp" />
             <Chronometer android:id="@+id/widgetCountdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1E6D3" android:textSize="15sp" android:textStyle="bold" />

@@ -1652,10 +1652,15 @@ function anyasWidgetContent() {
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const verses = window.dailyQuranSelection || [];
   const ids = window.dailyHadithSelection || [];
-  const entries = (window.azkarTopics || []).flatMap(topic => (topic.items || []).map(item => ({ topic, item }))).filter(e => e.item && e.item.text && e.item.text.length <= 140
-    // Only the dua or dhikr wording itself. Skip narration («قال صلى الله عليه وسلم ...», «طاف النبي ...», instructions such as «ضع يدك ...»). Text is never edited.
-    && /^(دعاء|الدعاء|الذكر|أذكار)/.test(e.topic.title || "")
-    && !/(صلى الله عليه وسلم|رسول الله|النبي|\sقل\s|^\W*(ضع|إذا|من|كان|عن|و?قال|طاف|يقول|يدعو))/.test(e.item.text.trim()));
+  // Dua widget: a small reviewed list of whole duas already in the app's Hisn al-Muslim data (topic title, item index). Nothing else is used.
+  const duaPicks = [["دعاء الكرب", 1], ["دعاء الكرب", 2], ["دعاء الهم والحزن", 1], ["الدعاء قضاء الدين", 0], ["دعاء من استصعب عليه أمر", 0], ["الدعاء بعد التشهد الأخير وقبل السلام", 6], ["الدعاء بعد التشهد الأخير وقبل السلام", 2], ["الدعاء بعد التشهد الأخير وقبل السلام", 4], ["دعاء الجلسة بين السجدتين", 1], ["دعاء من أصيب بمصيبة", 0], ["الدعاء إذا نزل المطر", 0], ["الدعاء عند إفطار الصائم", 1], ["الدعاء عند الفراغ من الطعام", 0], ["دعاء الخوف من الشرك", 0]];
+  // Display only: drop the quote marks and the final full stop that surround some items in the data. The words are not changed.
+  const plain = t => String(t).trim().replace(/^[\s"“”]+/, "").replace(/[\s"“”.]+$/, "").trim();
+  const entries = duaPicks.map(([title, index]) => {
+    const topic = (window.azkarTopics || []).find(t => t.title === title);
+    const item = topic && topic.items && topic.items[index];
+    return item && item.text ? { topic, item } : null;
+  }).filter(Boolean);
   const pool = [];
   ids.forEach(id => {
     try {
@@ -1671,7 +1676,7 @@ function anyasWidgetContent() {
     const v = verses[day - 1];
     if (v) out.ayah.push({ d: key, t: v.text, r: `سورة ${v.surahName} · آية ${v.ayah}` });
     if (pool.length) { const h = pool[(day - 1) % pool.length]; out.hadith.push({ d: key, t: h.t, r: h.r }); }
-    if (entries.length) { const e = entries[(day - 1) % entries.length]; out.dua.push({ d: key, t: e.item.text, r: e.topic.title || e.topic.description || "حصن المسلم" }); }
+    if (entries.length) { const e = entries[(day - 1) % entries.length]; out.dua.push({ d: key, t: plain(e.item.text), r: e.topic.title }); }
   }
   return out;
 }
