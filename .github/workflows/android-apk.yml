@@ -122,6 +122,10 @@ jobs:
             adb logcat -c || true
             adb shell am instrument -w -e class com.anyas.app.WebViewShots com.anyas.app.widgettest.test/androidx.test.runner.AndroidJUnitRunner | tee instrument-wv.txt || true
             adb logcat -d -b crash > render-out/wv-crash.txt || true
+            adb logcat -d -v time > /tmp/full.txt || true
+            grep -E 'AndroidRuntime|FATAL|Process .* died|ANR|am_crash|am_proc_died|chromium.*(FATAL|CRASH)|Instrumentation' /tmp/full.txt | tail -40 > render-out/wv-log.txt || true
+            cat render-out/wv-log.txt
+            cat instrument-wv.txt > render-out/wv-instrument.txt || true
             grep -E 'FATAL|Exception' render-out/wv-crash.txt | head -8 || true
             adb pull /sdcard/Android/data/com.anyas.app.widgettest/files/render/. render-out/ || true
             adb shell am instrument -w -e class com.anyas.app.MediaShadeShot com.anyas.app.widgettest.test/androidx.test.runner.AndroidJUnitRunner | tee instrument-shade.txt
