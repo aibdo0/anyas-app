@@ -35,18 +35,22 @@
     if (audio) { try { audio.pause(); } catch (e) {} audio.removeAttribute("src"); try { audio.load(); } catch (e) {} }
     var old = active; active = null; if (old) setState(old, "idle");
   }
-  function play(slug, title) {
+  function play(slug, title, retried) {
     if (!navigator.onLine) { stop(); setState(slug, "error", "لا يوجد اتصال بالإنترنت"); return; }
-    stop();
+    if (!retried) stop();
     audio = audio || document.getElementById("radioAudio");
     audio.dataset.mediaTitle = title;
-    active = slug; setState(slug, "loading", "جارٍ الاتصال بالبث…");
+    active = slug; setState(slug, "loading", retried ? "جارٍ إعادة المحاولة…" : "جارٍ الاتصال بالبث…");
+    function fail() {
+      if (active !== slug) return;
+      if (!retried) { setTimeout(function () { if (active === slug) play(slug, title, true); }, 1500); setState(slug, "loading", "جارٍ إعادة المحاولة…"); return; }
+      active = null; setState(slug, "error", "تعذّر تشغيل هذا البث الآن. جرّب لاحقًا.");
+    }
     audio.onplaying = function () { if (active === slug) setState(slug, "playing", "يعمل الآن"); };
-    audio.onerror = function () { if (active === slug) { active = null; setState(slug, "error", "تعذّر تشغيل هذا البث الآن. جرّب لاحقًا."); } };
-    audio.onstalled = function () { if (active === slug && audio.paused) setState(slug, "loading", "جارٍ الاتصال بالبث…"); };
+    audio.onerror = fail;
     audio.src = BASE + slug;
     var pr = audio.play();
-    if (pr && pr.catch) pr.catch(function () { if (active === slug) { active = null; setState(slug, "error", "تعذّر تشغيل هذا البث الآن. جرّب لاحقًا."); } });
+    if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
   }
   function render() {
     var host = document.getElementById("radioList");

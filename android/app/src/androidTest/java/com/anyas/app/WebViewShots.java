@@ -92,7 +92,7 @@ public class WebViewShots {
         js(a, "(function(){var b=document.querySelector('[data-more-go=\"radio\"]');if(b)b.click();})()");
         Thread.sleep(2000); shot(c, "wv-13-radio.png");
         js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\"mix\"] button');if(b)b.click();})()");
-        Thread.sleep(9000);
+        for (int i = 0; i < 20; i++) { Thread.sleep(2000); String r = jsRet(a, "(function(){var x=document.getElementById('radioAudio');return String(!x.paused&&x.currentTime>1);})()"); if (r != null && r.contains("true")) break; }
         js(a, "window.scrollBy(0,600);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=600;})");
         Thread.sleep(800); shot(c, "wv-14-radio-playing.png");
         note(c, "wv-radio-state-playing.txt", jsRet(a, "(function(){var a=document.getElementById('radioAudio');var r=document.querySelector('.rd-row[data-slug=\"mix\"]');return JSON.stringify({t:a.currentTime,paused:a.paused,err:a.error&&a.error.code,src:a.getAttribute('src'),state:r.querySelector('.rd-state').textContent,btn:r.querySelector('button').textContent});})()"));
