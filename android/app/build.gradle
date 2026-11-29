@@ -25,6 +25,7 @@ android {
         targetSdk 34
         versionCode centralizedVersionCode
         versionName centralizedVersionName
+        manifestPlaceholders = [appLabel: 'أنياس']
     }
     signingConfigs {
         if (hasReleaseSigning) {
@@ -37,6 +38,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Separate test app: different id and name, so it does not replace the installed app or touch its data.
+            applicationIdSuffix '.widgettest'
+            manifestPlaceholders = [appLabel: 'أنياس (ودجت)']
+        }
         release {
             if (hasReleaseSigning) signingConfig signingConfigs.release
             minifyEnabled false
