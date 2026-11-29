@@ -4,6 +4,6 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layoutDirection="rtl">
-    <TextView android:id="@+id/notifTitle" style="@android:style/TextAppearance.Material.Notification.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:textStyle="bold" />
-    <TextView android:id="@+id/notifSub" style="@android:style/TextAppearance.Material.Notification" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" />
+    <TextView android:id="@+id/notifTitle" style="@android:style/TextAppearance.Material.Notification.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:ellipsize="end" android:textStyle="bold" />
+    <TextView android:id="@+id/notifSub" style="@android:style/TextAppearance.Material.Notification" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:ellipsize="end" />
 </LinearLayout>

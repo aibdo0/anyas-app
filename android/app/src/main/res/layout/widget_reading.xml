@@ -9,7 +9,7 @@
     android:layoutDirection="rtl"
     android:background="@drawable/widget_bg">
     <TextView android:id="@+id/readingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="كمّل قراءتك" android:textColor="#D4B36F" android:textSize="12sp" android:textStyle="bold" android:gravity="start" />
-    <TextView android:id="@+id/readingSurah" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="افتح المصحف" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" />
+    <TextView android:id="@+id/readingSurah" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="افتح المصحف" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
     <TextView android:id="@+id/readingPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textColor="#B9A67F" android:textSize="12sp" android:gravity="start" />
     <ProgressBar android:id="@+id/readingBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:minHeight="6dp" android:maxHeight="6dp" android:layout_marginTop="8dp" android:max="604" android:progress="0" android:progressDrawable="@drawable/widget_progress" android:indeterminate="false" />
 </LinearLayout>

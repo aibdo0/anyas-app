@@ -8,7 +8,7 @@
     android:padding="12dp"
     android:layoutDirection="rtl"
     android:background="@drawable/widget_bg">
-    <TextView android:id="@+id/tasbeehLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="سبحان الله" android:textColor="#D4B36F" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" />
+    <TextView android:id="@+id/tasbeehLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="سبحان الله" android:textColor="#D4B36F" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
     <TextView android:id="@+id/tasbeehCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="٠" android:textColor="#FFFFFF" android:textSize="40sp" android:textStyle="bold" android:includeFontPadding="false" />
     <TextView android:id="@+id/tasbeehGoal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="من ١٠٠" android:textColor="#B9A67F" android:textSize="12sp" />
     <ProgressBar android:id="@+id/tasbeehBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="8dp" android:max="100" android:progress="0" android:progressDrawable="@drawable/widget_progress" android:indeterminate="false" />
