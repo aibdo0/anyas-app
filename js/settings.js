@@ -1653,7 +1653,7 @@ function anyasWidgetContent() {
   const verses = window.dailyQuranSelection || [];
   const ids = window.dailyHadithSelection || [];
   // Dua widget: a small reviewed list of whole duas already in the app's Hisn al-Muslim data (topic title, item index). Nothing else is used.
-  const duaPicks = [["دعاء الكرب", 1], ["دعاء الكرب", 2], ["دعاء الهم والحزن", 1], ["الدعاء قضاء الدين", 0], ["دعاء من استصعب عليه أمر", 0], ["الدعاء بعد التشهد الأخير وقبل السلام", 6], ["الدعاء بعد التشهد الأخير وقبل السلام", 2], ["الدعاء بعد التشهد الأخير وقبل السلام", 4], ["دعاء الجلسة بين السجدتين", 1], ["دعاء من أصيب بمصيبة", 0], ["الدعاء إذا نزل المطر", 0], ["الدعاء عند إفطار الصائم", 1], ["الدعاء عند الفراغ من الطعام", 0], ["دعاء الخوف من الشرك", 0]];
+  const duaPicks = [["دعاء الكرب", 1], ["دعاء الكرب", 2], ["دعاء الهم والحزن", 1], ["الدعاء قضاء الدين", 0], ["دعاء من استصعب عليه أمر", 0], ["الدعاء بعد التشهد الأخير وقبل السلام", 6], ["الدعاء بعد التشهد الأخير وقبل السلام", 2], ["الدعاء بعد التشهد الأخير وقبل السلام", 4], ["دعاء الجلسة بين السجدتين", 1], ["دعاء من أصيب بمصيبة", 0], ["الدعاء إذا نزل المطر", 0], ["الدعاء عند إفطار الصائم", 1], ["الدعاء عند إفطار الصائم", 0], ["دعاء الخوف من الشرك", 0]];
   // Display only: drop the quote marks and the final full stop that surround some items in the data. The words are not changed.
   const plain = t => String(t).trim().replace(/^[\s"“”]+/, "").replace(/[\s"“”.]+$/, "").trim();
   const entries = duaPicks.map(([title, index]) => {
