@@ -143,7 +143,7 @@ public class WidgetRenderTest {
         File dir = new File(context.getExternalFilesDir(null), "render");
         dir.mkdirs();
         try (FileOutputStream out = new FileOutputStream(new File(dir, "summary.txt"))) { out.write(summary.toString().getBytes("UTF-8")); }
-        save(context, "reading", draw(context, ReadingWidgetProvider.build(context), 320, 80, false));
+        save(context, "reading", draw(context, ReadingWidgetProvider.build(context), 320, 110, false));
         save(context, "tasbeeh", draw(context, TasbeehWidgetProvider.build(context), 140, 140, false));
         // three widget taps on the real receiver path, then re-render
         TasbeehWidgetProvider receiver = new TasbeehWidgetProvider();
