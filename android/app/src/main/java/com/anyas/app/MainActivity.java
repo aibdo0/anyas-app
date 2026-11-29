@@ -41,9 +41,11 @@ public class MainActivity extends Activity {
     GeolocationPermissions.Callback geoCallback;
     String geoOrigin;
     String pendingShortcutPage;
+    static MainActivity current;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        current = this;
         pendingShortcutPage = shortcutPage(getIntent());
         View splash = getLayoutInflater().inflate(R.layout.activity_splash, null);
         View splashTint = splash.findViewById(R.id.splashTint);
@@ -177,6 +179,10 @@ public class MainActivity extends Activity {
             reportAboutPermission("notifications", granted);
         }
         if (requestCode == 44) reportAboutPermission("location", aboutPermissionGranted("location"));
+    }
+    @Override protected void onDestroy() {
+        if (current == this) { current = null; MediaControl.hide(this); }
+        super.onDestroy();
     }
     @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
     @Override protected void onResume() {
@@ -336,6 +342,12 @@ public class MainActivity extends Activity {
             } catch (Exception error) {
                 return "notification_only";
             }
+        }
+        @JavascriptInterface public void mediaState(String title, boolean playing) {
+            MediaControl.show(MainActivity.this, title, playing);
+        }
+        @JavascriptInterface public void mediaStop() {
+            MediaControl.hide(MainActivity.this);
         }
         @JavascriptInterface public void syncReading(int page, String surah) {
             ReadingWidgetProvider.save(MainActivity.this, page, surah);
