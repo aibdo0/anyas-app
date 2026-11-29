@@ -611,6 +611,17 @@
       $("quranFav").setAttribute("aria-pressed", on ? "true" : "false");
       $("quranFav").classList.toggle("is-on", on);
     });
+    function copyVerse(noteEl) {
+      if (!sel || !window.anyasCopyText) return Promise.resolve();
+      var txt = plainVerse(sel.s, sel.a) + "\n" + refLabel(sel.s + ":" + sel.a);
+      return window.anyasCopyText(txt).then(function (ok) { if (noteEl) { noteEl.textContent = ok ? "تم نسخ النص." : "تعذّر النسخ."; } return ok; });
+    }
+    $("quranTbCopy").addEventListener("click", function () {
+      var lb = $("quranTbPage"), old = lb.textContent;
+      if (!sel) { lb.textContent = "المس آية أولًا"; setTimeout(function () { lb.textContent = old; }, 1800); return; }
+      copyVerse(null).then(function (ok) { lb.textContent = ok ? "تم نسخ النص" : "تعذّر النسخ"; setTimeout(function () { lb.textContent = old; }, 1800); });
+    });
+    $("quranCopy").addEventListener("click", function () { copyVerse($("quranVerseNote")); });
     $("quranShare").addEventListener("click", function () {
       if (!sel || !window.anyasShareImage) return;
       window.anyasShareImage.shareCustom(plainVerse(sel.s, sel.a), refLabel(sel.s + ":" + sel.a), function (m) { if (m) $("quranVerseNote").textContent = m; });

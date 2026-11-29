@@ -323,11 +323,37 @@
     openPicker(function (st) { return renderMonthCard(data, st); }, "مواقيت الشهر", tell, "anyas-prayer-month.png", styleKey || "night");
   }
 
+  // نسخ نص (ليس صورة). يرجع true عند النجاح.
+  async function copyText(text) {
+    text = String(text || "");
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* نجرّب الطريقة القديمة */ }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy"); ta.remove(); return !!ok;
+    } catch (e2) { return false; }
+  }
+  async function copyDaily(kind) {
+    var id = kind === "ayah" ? ["dailyAyahText", "dailyAyahReference"] : ["dailyHadithText", "dailyHadithReference"];
+    var text = ((document.getElementById(id[0]) || {}).textContent || "").trim();
+    var ref = ((document.getElementById(id[1]) || {}).textContent || "").replace(/\s*اليوم\s*[\d٠-٩]+\s*هجريًا?/g, "").trim();
+    if (!text) return;
+    say((await copyText(ref ? text + "\n" + ref : text)) ? "تم نسخ النص." : "تعذّر النسخ.");
+  }
+
+  window.anyasCopyText = copyText;
   window.anyasShareImage = { shareMonthCard: shareMonthCard, renderMonthCard: renderMonthCard, sharePrayerCard: sharePrayerCard, render: render, share: share, shareCustom: shareCustom };
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-share-daily]").forEach(function (btn) {
       btn.addEventListener("click", function (e) { e.stopPropagation(); share(btn.dataset.shareDaily); });
+    });
+    document.querySelectorAll("[data-copy-daily]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) { e.stopPropagation(); copyDaily(btn.dataset.copyDaily); });
     });
   });
 })();

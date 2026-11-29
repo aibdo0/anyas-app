@@ -1,0 +1,25 @@
+/* LOCAL preview: Mushaf-like page look (cream, borderless, wide lines). Amiri + Tanzil text unchanged. */
+html:root[data-theme] body #page-quran .quran-reader { gap: 8px; }
+html:root[data-theme] body #page-quran .quran-page { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 6px 2px 4px !important; margin: 0 -8px; background: #faf3e3 !important; }
+html:root[data-theme] body #page-quran .quran-text { font-size: 27px !important; line-height: 2.02 !important; letter-spacing: 0 !important; word-spacing: 0 !important; text-align: justify !important; text-align-last: justify !important; color: #16130c !important; }
+html:root[data-theme] body #page-quran .quran-text .quran-ayah:last-child { }
+html:root[data-theme] body #page-quran .quran-end { min-width: 1.55em !important; height: 1.55em !important; line-height: 1.6em !important; margin: 0 3px !important; font-size: .62em !important; color: #0f4d47 !important; background: #8fcfc6 !important; border-radius: 50% !important; font-weight: 700; }
+html:root[data-theme] body #page-quran .quran-pills { margin: 0 6px 6px !important; }
+html:root[data-theme] body #page-quran .quran-pill { background: transparent !important; border: 0 !important; color: #7a6a45 !important; font-size: 15px !important; padding: 2px 6px !important; }
+html:root[data-theme] body #page-quran .quran-pageno span { background: #efe5cb !important; border: 0 !important; color: #5a4c2c !important; }
+html:root[data-theme="dark"] body #page-quran .quran-page { background: #17110a !important; }
+html:root[data-theme="dark"] body #page-quran .quran-text { color: #f4ead8 !important; }
+html:root[data-theme="dark"] body #page-quran .quran-end { background: #2d6b64 !important; color: #e6fbf7 !important; }
+html:root[data-theme="dark"] body #page-quran .quran-pill { color: #cfae74 !important; }
+html:root[data-theme="dark"] body #page-quran .quran-pageno span { background: #2c2015 !important; color: #e3bf84 !important; }
+html:root[data-theme] body #page-quran:not(.quran-plain) .quran-page::before, html:root[data-theme] body #page-quran:not(.quran-plain) .quran-page::after { display: none !important; }
+html:root[data-theme] body #page-quran:not(.quran-plain) .quran-page { padding: 6px 12px 4px !important; }
+html:root[data-theme] body #page-quran:not(.quran-plain) .quran-pills { margin-top: 4px !important; }
+html:root[data-theme] body #page-quran .quran-text { font-size: 26px !important; }
+html:root[data-theme] body #page-quran .quran-text { font-size: 21.5px !important; line-height: 1.8 !important; }
+html:root[data-theme] body #page-quran .quran-pills { flex-direction: row-reverse !important; margin: 0 6px 2px !important; }
+html:root[data-theme] body #page-quran .quran-pill { font-size: 13px !important; }
+html:root[data-theme] body #page-quran .quran-pageno { margin-top: 4px !important; }
+html:root[data-theme] body #page-quran .quran-end { font-size: .66em !important; }
+html:root[data-theme] body #page-quran .quran-text { text-align-last: center !important; }
+html:root[data-theme] body #page-quran .quran-read-confirm { display: none !important; }
