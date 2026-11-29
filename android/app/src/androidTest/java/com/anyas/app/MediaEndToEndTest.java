@@ -100,9 +100,18 @@ public class MediaEndToEndTest {
         Thread.sleep(1200);
         n = find(m);
         assertNotNull(n);
+        // two more independent elements start (one detached like the previews), so current moves away from the first
+        eval(a, "(function(){var u=window.__e2e.src;var c=document.createElement('audio');c.id='eveningWardAudio';c.src=u;document.body.appendChild(c);window.__e2c=c;c.play();"
+                + "var d=new Audio(u);window.__e2d=d;d.play();return 1;})()");
+        waitFor(a, "String(!window.__e2c.paused && window.__e2c.currentTime > 0)", "\"true\"", "second element playing");
+        waitFor(a, "String(!window.__e2d.paused && window.__e2d.currentTime > 0)", "\"true\"", "detached element playing");
+        Thread.sleep(1200);
+        n = find(m);
+        assertNotNull(n);
         // stop (X) button
         tap(context, n, R.id.mcClose);
         waitFor(a, "String(window.__e2e.paused)", "\"true\"", "X button stops the real element");
+        waitFor(a, "String(window.__e2c.paused && window.__e2d.paused && window.__e2.paused)".replace("__e2.paused", "__e2e.paused"), "\"true\"", "X also stops the other started elements");
         Thread.sleep(1500);
         assertTrue("X dismisses the notification", find(m) == null);
         double pos = Double.parseDouble(eval(a, "String(window.__e2e.currentTime)").replace("\"", ""));
