@@ -19,6 +19,7 @@
   if (typeof module !== "undefined") module.exports = api;
   if (typeof document === "undefined") return;
 
+  function daysWord(n) { return n === 0 ? 'صفر أيام' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : ar(n) + (n <= 10 ? ' أيام' : ' يومًا'); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function surahName(pg) {
     var Q = window.ANIAS_QURAN, P = window.ANIAS_QURAN_PAGES;
@@ -45,7 +46,7 @@
       html += '<span class="khatma-sub">اليوم ' + ar(day) + ' من ' + ar(p.days) + ': صفحة ' + ar(r.from) + ' إلى ' + ar(r.to) + ' (' + (r.count === 1 ? 'صفحة واحدة' : r.count === 2 ? 'صفحتان' : ar(r.count) + (r.count <= 10 ? ' صفحات' : ' صفحة')) + ') · ' + surahName(r.from) + '</span>' +
         '<span class="khatma-actions"><button type="button" data-khatma-open="' + r.from + '">افتح ورد اليوم</button><button type="button" data-khatma-done="' + day + '" aria-pressed="' + isDone + '">' + (isDone ? "سجّلتُ ورد اليوم ✓" : "سجّلتُ ورد اليوم") + '</button></span>';
     }
-    html += '<span class="khatma-bar"><i style="width:' + pct + '%"></i></span><span class="khatma-foot">مسجَّل: ' + ar(done.length) + ' يومًا · ' + ar(pct) + '٪<button type="button" data-khatma-stop="1">إنهاء الخطة</button></span>';
+    html += '<span class="khatma-bar"><i style="width:' + pct + '%"></i></span><span class="khatma-foot">مسجَّل: ' + daysWord(done.length) + ' · ' + ar(pct) + '٪<button type="button" data-khatma-stop="1">إنهاء الخطة</button></span>';
     host.innerHTML = html;
   }
   function init() {

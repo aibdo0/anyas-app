@@ -14,6 +14,7 @@
   if (typeof module !== "undefined") module.exports = api;
   if (typeof document === "undefined") return;
 
+  function daysWord(n) { return n === 0 ? 'صفر أيام' : n === 1 ? 'يومًا واحدًا' : n === 2 ? 'يومين' : ar(n) + (n <= 10 ? ' أيام' : ' يومًا'); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function render() {
     var host = document.getElementById("fajr40Card");
@@ -31,7 +32,7 @@
       dots += '<button type="button" class="f40-dot' + (on ? " is-on" : "") + (i === day ? " is-today" : "") + '" data-f40-day="' + i + '"' + (future ? " disabled" : "") + ' aria-pressed="' + on + '" aria-label="اليوم ' + ar(i) + '">' + ar(i) + "</button>";
     }
     var head = day > DAYS ? "انتهت مدة الأربعين يومًا" : "اليوم " + ar(Math.max(day, 1)) + " من " + ar(DAYS);
-    host.innerHTML = '<strong class="f40-title">أربعون يومًا مع الفجر</strong><span class="f40-sub">' + head + " · سجّلتَ " + ar(done.length) + " من " + ar(DAYS) + " يومًا</span>" +
+    host.innerHTML = '<strong class="f40-title">أربعون يومًا مع الفجر</strong><span class="f40-sub">' + head + " · سجّلتَ " + daysWord(done.length) + " من " + ar(DAYS) + "</span>" +
       (day >= 1 && day <= DAYS ? '<span class="f40-actions"><button type="button" data-f40-day="' + day + '" class="f40-today">' + (done.indexOf(day) >= 0 ? "سجّلتُ فجر اليوم ✓" : "سجّلتُ فجر اليوم") + "</button></span>" : "") +
       '<span class="f40-grid">' + dots + '</span><span class="f40-foot"><button type="button" data-f40-stop="1">إنهاء التحدي</button></span>';
   }
