@@ -135,6 +135,21 @@ public class WebViewShots {
             Thread.sleep(1200); shot(c, "wv-17-settings-" + gi + ".png");
         }
         jsRet(a, "(function(){return String(!!document.getElementById('page-prayer-report'))+'|'+document.querySelectorAll('#page-settings .settings-section-toggle').length;})()");
+        // new pages: reminder level, saved list, travel card, after-adhan dua card sheet
+        js(a, "(function(){document.querySelectorAll('#page-settings .settings-section-toggle').forEach(function(t){if(t.getAttribute('aria-expanded')!=='true')t.click();});var r=document.getElementById('reminderLevelControl');if(r)r.scrollIntoView({block:'center'});})()");
+        Thread.sleep(1500); shot(c, "wv-19-reminder-level.png");
+        note(c, "wv-reminder-level.txt", jsRet(a, "(function(){var r=document.getElementById('reminderLevelControl');var c=document.getElementById('reminderLevelCurrent');return JSON.stringify({ctl:!!r,vis:r&&r.offsetHeight>0,btns:r?r.querySelectorAll('button').length:0,cur:c?c.textContent:null,key:localStorage.getItem('anyas_reminderLevel')});})()"));
+        js(a, "(function(){localStorage.setItem('anyas_saved_hadeeth',JSON.stringify([{id:'h1',text:'مثال لحديث محفوظ للتجربة',src:'تجربة'}]));window.goToPage('saved');window.scrollTo(0,0);})()");
+        Thread.sleep(2000); shot(c, "wv-20-saved-list.png");
+        note(c, "wv-saved-state.txt", jsRet(a, "(function(){return JSON.stringify({tabs:document.querySelectorAll('#savedTabs button').length,items:document.querySelectorAll('#savedList > *').length,txt:document.getElementById('savedTabs').innerText});})()"));
+        js(a, "window.goToPage('tasks');window.scrollTo(0,0);");
+        Thread.sleep(2000);
+        js(a, "(function(){var t=document.getElementById('ywTravel');if(t)t.scrollIntoView({block:'center'});})()");
+        Thread.sleep(1200); shot(c, "wv-21-travel-card.png");
+        js(a, "(function(){var b=document.querySelector('[data-adhan-dua]');if(b){b.scrollIntoView({block:'center'});b.click();}})()");
+        Thread.sleep(1500); shot(c, "wv-22-after-adhan-dua.png");
+        note(c, "wv-dua-sheet.txt", jsRet(a, "(function(){var w=document.getElementById('ywSheet');return JSON.stringify({sheet:!!w,txt:w?w.innerText.slice(0,200):null});})()"));
+        js(a, "(function(){var w=document.getElementById('ywSheet');if(w)w.remove();})()");
         js(a, "window.goToPage('more');");
         Thread.sleep(1000);
         js(a, "(function(){var b=document.querySelector('[data-more-go=\"radio\"]');if(b)b.click();})()");
