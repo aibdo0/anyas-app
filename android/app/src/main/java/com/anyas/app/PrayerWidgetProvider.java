@@ -19,9 +19,10 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
     static final String ACTION_UPDATE = "com.anyas.app.UPDATE_WIDGET";
     private static final String[] KEYS = {"Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"};
     private static final String[] NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
-    private static final int[] CELL = {R.id.widgetCellFajr, R.id.widgetCellSunrise, R.id.widgetCellDhuhr, R.id.widgetCellAsr, R.id.widgetCellMaghrib, R.id.widgetCellIsha};
-    private static final int[] CELL_NAME = {R.id.widgetCellNameFajr, R.id.widgetCellNameSunrise, R.id.widgetCellNameDhuhr, R.id.widgetCellNameAsr, R.id.widgetCellNameMaghrib, R.id.widgetCellNameIsha};
-    private static final int[] CELL_TIME = {R.id.widgetCellTimeFajr, R.id.widgetCellTimeSunrise, R.id.widgetCellTimeDhuhr, R.id.widgetCellTimeAsr, R.id.widgetCellTimeMaghrib, R.id.widgetCellTimeIsha};
+
+    private static final int[] CELL = {R.id.widgetCellFajr, R.id.widgetCellDhuhr, R.id.widgetCellAsr, R.id.widgetCellMaghrib, R.id.widgetCellIsha};
+    private static final int[] CELL_NAME = {R.id.widgetCellNameFajr, R.id.widgetCellNameDhuhr, R.id.widgetCellNameAsr, R.id.widgetCellNameMaghrib, R.id.widgetCellNameIsha};
+    private static final int[] CELL_TIME = {R.id.widgetCellTimeFajr, R.id.widgetCellTimeDhuhr, R.id.widgetCellTimeAsr, R.id.widgetCellTimeMaghrib, R.id.widgetCellTimeIsha};
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) update(context, manager, id);
@@ -98,10 +99,12 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             views.setChronometerCountDown(R.id.widgetCountdown, true);
             views.setChronometer(R.id.widgetCountdown, SystemClock.elapsedRealtime() + (nextAt - now), null, true);
         }
-        for (int i = 0; i < KEYS.length; i++) {
-            views.setTextViewText(CELL_NAME[i], NAMES[i]);
-            views.setTextViewText(CELL_TIME[i], formatDigits(text[i] == null ? "--:--" : text[i]));
-            boolean isNext = i == next;
+        for (int i = 0; i < 5; i++) {
+            int k = i < 1 ? 0 : i + 1; // Fajr, Dhuhr, Asr, Maghrib, Isha (Sunrise is not a cell)
+            views.setTextViewText(CELL_NAME[i], NAMES[k]);
+            views.setTextViewText(CELL_TIME[i], formatDigits(text[k] == null ? "--:--" : text[k]));
+            boolean isNext = k == next || (next < 0 && k == 0 && haveTimes);
+            if (next == 1) isNext = false;
             views.setInt(CELL[i], "setBackgroundResource", isNext ? R.drawable.widget_chip_next : R.drawable.widget_chip);
             views.setTextColor(CELL_NAME[i], isNext ? 0xFF2A1D0C : 0xFFB9A67F);
             views.setTextColor(CELL_TIME[i], isNext ? 0xFF1B140D : 0xFFF1E6D3);
@@ -111,7 +114,7 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widgetRoot, pending);
         if (manager == null) return views;
         manager.updateAppWidget(id, views);
-        if (haveTimes && nextAt > now) scheduleRefresh(context, nextAt + 1500L);
+        if (haveTimes && nextAt > now) scheduleRefresh(context, Math.min(nextAt + 1500L, now + 15L * 60L * 1000L));
         return views;
     }
 
