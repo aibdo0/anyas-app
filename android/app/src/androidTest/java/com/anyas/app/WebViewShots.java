@@ -133,6 +133,39 @@ public class WebViewShots {
         n.append("tbAfterGoToPage=").append(jsRet(a, "String(!document.getElementById('quranToolbar').hidden)")).append('\n');
         note(c, "q-flow.txt", n.toString());
     }
+    @Test public void notifHistory() throws Exception {
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        Context c = inst.getTargetContext();
+        for (String perm : new String[]{"android.permission.POST_NOTIFICATIONS"}) {
+            try { inst.getUiAutomation().grantRuntimePermission(c.getPackageName(), perm); } catch (Exception e) { /* ignore */ }
+        }
+        MainActivity a = (MainActivity) inst.startActivitySync(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        Thread.sleep(6000);
+        js(a, "(function(){var b=document.getElementById('welcomeStart')||document.querySelector('[data-welcome-start],.welcome-start');if(b)b.click();})()");
+        Thread.sleep(1500);
+        js(a, "window.confirm=function(){return true;};window.AnyasAndroid.clearNotificationHistory();");
+        StringBuilder n = new StringBuilder();
+        n.append("emptyBefore=").append(jsRet(a, "window.AnyasAndroid.getNotificationHistory()")).append('\n');
+        tap(a, ".nav-item[data-page=more]"); Thread.sleep(1200);
+        tap(a, "[data-more-go=notif-log]"); Thread.sleep(1500);
+        shot(c, "n1-empty.png");
+        // real receiver path: the same broadcast the alarm manager sends for a scheduled reminder, no sound
+        String[][] alerts = {{"notifyWardMorning", "أذكار الصباح", "حان وقت أذكار الصباح. افتح أنياس للتفاصيل."}, {"notifyHadith", "حديث اليوم", "إنما الأعمال بالنيات"}, {"notifyDailyAyah", "آية اليوم", "افتح أنياس لقراءة آية اليوم."}};
+        for (String[] al : alerts) {
+            c.sendBroadcast(new Intent(c, ReminderReceiver.class).putExtra("id", al[0]).putExtra("title", al[1]).putExtra("body", al[2]).putExtra("sound", false));
+            Thread.sleep(1200);
+        }
+        n.append("afterBroadcasts=").append(jsRet(a, "window.AnyasAndroid.getNotificationHistory()")).append('\n');
+        js(a, "window.goToPage('more');"); Thread.sleep(800);
+        tap(a, "[data-more-go=notif-log]"); Thread.sleep(1500);
+        shot(c, "n2-populated.png");
+        n.append("cards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append(" newDots=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item.is-new').length)")).append('\n');
+        n.append("readAfterOpen=").append(jsRet(a, "String(JSON.parse(window.AnyasAndroid.getNotificationHistory()).every(function(x){return x.read}))")).append('\n');
+        tap(a, "#nhList [data-nh-del]"); Thread.sleep(800);
+        n.append("afterDeleteCards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
+        shot(c, "n3-after-delete.png");
+        note(c, "n-flow.txt", n.toString());
+    }
     @Test public void shots() throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         Context c = inst.getTargetContext();
