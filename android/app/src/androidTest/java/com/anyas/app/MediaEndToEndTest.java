@@ -26,6 +26,23 @@ public class MediaEndToEndTest {
         return out[0];
     }
 
+
+    /** Inflates the notification's big card exactly as the system does and taps a button in it, so the real PendingIntent wiring is exercised. */
+    private static void tap(final Context context, final StatusBarNotification n, final int viewId) throws Exception {
+        final android.widget.RemoteViews rv = n.getNotification().bigContentView;
+        assertNotNull("big card present", rv);
+        final Exception[] err = new Exception[1];
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            try {
+                android.view.View root = rv.apply(context, new android.widget.FrameLayout(context));
+                android.view.View target = root.findViewById(viewId);
+                if (target == null) throw new IllegalStateException("button not found");
+                target.performClick();
+            } catch (Exception e) { err[0] = e; }
+        });
+        if (err[0] != null) throw err[0];
+    }
+
     private static StatusBarNotification find(NotificationManager m) {
         for (StatusBarNotification n : m.getActiveNotifications()) if (n.getId() == MediaControl.ID) return n;
         return null;
@@ -72,21 +89,19 @@ public class MediaEndToEndTest {
         Thread.sleep(2500);
         assertEquals("still playing in background", "\"true\"", eval(a, "String(!window.__e2e.paused)"));
         // pause button
-        PendingIntent pause = n.getNotification().actions[0].actionIntent;
-        pause.send();
+        tap(context, n, R.id.mcPlay);
         waitFor(a, "String(window.__e2e.paused)", "\"true\"", "pause button pauses the real element");
         Thread.sleep(1200);
         n = find(m);
         assertNotNull(n);
-        assertEquals("تشغيل", String.valueOf(n.getNotification().actions[0].title));
-        // resume button
-        n.getNotification().actions[0].actionIntent.send();
+        // resume button (play)
+        tap(context, n, R.id.mcPlay);
         waitFor(a, "String(!window.__e2e.paused)", "\"true\"", "play button resumes the real element");
         Thread.sleep(1200);
         n = find(m);
         assertNotNull(n);
         // stop (X) button
-        n.getNotification().actions[1].actionIntent.send();
+        tap(context, n, R.id.mcClose);
         waitFor(a, "String(window.__e2e.paused)", "\"true\"", "X button stops the real element");
         Thread.sleep(1500);
         assertTrue("X dismisses the notification", find(m) == null);

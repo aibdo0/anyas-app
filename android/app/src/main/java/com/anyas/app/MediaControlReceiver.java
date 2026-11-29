@@ -8,7 +8,7 @@ import android.content.Intent;
 public class MediaControlReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         String cmd = intent == null ? null : intent.getStringExtra("cmd");
-        if (cmd == null || !(cmd.equals("play") || cmd.equals("pause") || cmd.equals("stop"))) return;
+        if (cmd == null || !(cmd.equals("play") || cmd.equals("pause") || cmd.equals("stop") || cmd.equals("back") || cmd.equals("fwd"))) return;
         MediaControl.dispatch(context, cmd);
     }
 }

@@ -14,6 +14,7 @@ import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.SystemClock;
+import android.widget.RemoteViews;
 
 /** Media notification (MediaSession + MediaStyle) for audio the user starts inside the app. Separate channel and ids from reminder and adhan playback. */
 final class MediaControl {
@@ -57,11 +58,11 @@ final class MediaControl {
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
 
     /** MediaSession needs a Looper thread, and the page bridge calls arrive on other threads, so everything runs on the main thread. */
-    static void show(final Context context, final String title, final boolean playing, final long positionMs, final long durationMs) {
-        MAIN.post(() -> showNow(context, title, playing, positionMs, durationMs));
+    static void show(final Context context, final String title, final String subtitle, final boolean playing, final long positionMs, final long durationMs) {
+        MAIN.post(() -> showNow(context, title, subtitle, playing, positionMs, durationMs));
     }
 
-    private static void showNow(Context context, String title, boolean playing, long positionMs, long durationMs) {
+    private static void showNow(Context context, String title, String subtitle, boolean playing, long positionMs, long durationMs) {
         try {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager == null) return;
@@ -75,7 +76,7 @@ final class MediaControl {
             MediaSession s = session(context);
             MediaMetadata.Builder meta = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, name)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, "أنياس");
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, subtitle == null || subtitle.trim().isEmpty() ? "أنياس" : subtitle.trim());
             if (durationMs > 0) meta.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
             Bitmap icon = art(context);
             if (icon != null) meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, icon);
@@ -102,11 +103,32 @@ final class MediaControl {
                     .setShowWhen(false)
                     .setCategory(Notification.CATEGORY_TRANSPORT)
                     .setVisibility(Notification.VISIBILITY_PUBLIC);
-            b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, playing ? R.drawable.ic_media_pause : R.drawable.ic_media_play),
-                    playing ? "إيقاف مؤقت" : "تشغيل", command(context, playing ? "pause" : "play", 7302)).build());
-            b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_media_stop),
-                    "إيقاف", command(context, "stop", 7303)).build());
-            b.setStyle(new Notification.MediaStyle().setMediaSession(s.getSessionToken()).setShowActionsInCompactView(0, 1));
+            String sub = subtitle == null || subtitle.trim().isEmpty() ? "أنياس" : subtitle.trim();
+            RemoteViews big = new RemoteViews(context.getPackageName(), R.layout.notif_media_big);
+            RemoteViews small = new RemoteViews(context.getPackageName(), R.layout.notif_media_small);
+            for (RemoteViews v : new RemoteViews[]{big, small}) {
+                v.setTextViewText(R.id.mcTitle, name);
+                v.setTextViewText(R.id.mcSub, sub);
+                v.setImageViewResource(R.id.mcPlay, playing ? R.drawable.mc_pause : R.drawable.mc_play);
+                v.setOnClickPendingIntent(R.id.mcPlay, command(context, playing ? "pause" : "play", 7302));
+                v.setOnClickPendingIntent(R.id.mcClose, command(context, "stop", 7303));
+            }
+            big.setTextViewText(R.id.mcChip, chip(name));
+            big.setOnClickPendingIntent(R.id.mcBack, command(context, "back", 7305));
+            big.setOnClickPendingIntent(R.id.mcFwd, command(context, "fwd", 7306));
+            boolean known = durationMs > 0;
+            big.setProgressBar(R.id.mcBar, 1000, known ? (int) Math.min(1000, positionMs * 1000 / durationMs) : 0, false);
+            big.setTextViewText(R.id.mcElapsed, clock(positionMs));
+            big.setTextViewText(R.id.mcTotal, known ? clock(durationMs) : "");
+            if (Build.VERSION.SDK_INT >= 24) {
+                b.setCustomContentView(small).setCustomBigContentView(big);
+                b.setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(s.getSessionToken()));
+            } else {
+                b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, playing ? R.drawable.ic_media_pause : R.drawable.ic_media_play),
+                        playing ? "إيقاف مؤقت" : "تشغيل", command(context, playing ? "pause" : "play", 7302)).build());
+                b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_media_stop), "إيقاف", command(context, "stop", 7303)).build());
+                b.setStyle(new Notification.MediaStyle().setMediaSession(s.getSessionToken()).setShowActionsInCompactView(0, 1));
+            }
             manager.notify(ID, b.build());
         } catch (Exception error) { android.util.Log.w("AnyasMedia", "show failed", error); }
     }
@@ -123,6 +145,20 @@ final class MediaControl {
                 if (session != null) { session.setActive(false); session.release(); session = null; }
             }
         } catch (Exception ignored) { }
+    }
+
+    private static String chip(String title) {
+        if (title.contains("أذكار")) return "أذكار";
+        if (title.contains("الأذان") || title.contains("أذان")) return "الأذان";
+        if (title.contains("آية")) return "آية الكرسي";
+        if (title.contains("تذكير")) return "تذكير";
+        return "أنياس";
+    }
+
+    private static String clock(long ms) {
+        long total = Math.max(0, ms / 1000);
+        String text = String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60);
+        return text.replace('0', '٠').replace('1', '١').replace('2', '٢').replace('3', '٣').replace('4', '٤').replace('5', '٥').replace('6', '٦').replace('7', '٧').replace('8', '٨').replace('9', '٩');
     }
 
     private static PendingIntent command(Context context, String cmd, int code) {

@@ -25,6 +25,19 @@
     [/rain/i, "سنة المطر"],
     [/hadith/i, "تذكير بحديث"]
   ];
+  var RECITERS = [
+    [/mishary|alafasy/i, "بصوت الشيخ مشاري العفاسي"],
+    [/ahmed-al-nafis|al-nafis|nafis/i, "بصوت الشيخ أحمد النفيس"],
+    [/abdul-?basit|abdus-?samad/i, "بصوت الشيخ عبدالباسط عبدالصمد"],
+    [/hussary|husary/i, "بصوت الشيخ محمود خليل الحصري"],
+    [/minshawi/i, "بصوت الشيخ محمد صديق المنشاوي"]
+  ];
+  function keyOf(audio) { return [audio.id || "", audio.dataset && audio.dataset.audioSource || "", audio.currentSrc || "", audio.src || ""].join(" "); }
+  function subtitleOf(audio) {
+    var key = keyOf(audio);
+    for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i][0].test(key)) return RECITERS[i][1];
+    return "أنياس";
+  }
   function titleOf(audio) {
     var explicit = audio.dataset && audio.dataset.mediaTitle;
     if (explicit) return String(explicit).slice(0, 80);
@@ -36,13 +49,20 @@
   function report(audio, playing) {
     var b = bridge();
     if (!b) return;
-    try { b.mediaState(titleOf(audio), !!playing, ms(audio.currentTime), ms(audio.duration)); } catch (e) { /* optional */ }
+    try { b.mediaState(titleOf(audio), subtitleOf(audio), !!playing, ms(audio.currentTime), ms(audio.duration)); } catch (e) { /* optional */ }
   }
-  function onPlaying(e) { current = e.target; report(current, true); }
-  function onPause(e) { if (e.target !== current || e.target.ended) return; report(current, false); }
+  var tick = null;
+  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+  function startTick() {
+    stopTick();
+    tick = setInterval(function () { if (current && !current.paused && !current.ended) report(current, true); else stopTick(); }, 5000);
+  }
+  function onPlaying(e) { current = e.target; report(current, true); startTick(); }
+  function onPause(e) { if (e.target !== current || e.target.ended) return; stopTick(); report(current, false); }
   function onSeeked(e) { if (e.target === current) report(current, !current.paused); }
   function onEnded(e) {
     if (e.target !== current) return;
+    stopTick();
     var b = bridge(); if (b && b.mediaStop) { try { b.mediaStop(); } catch (x) { /* optional */ } }
     current = null;
   }
@@ -70,9 +90,11 @@
     if (!current) { var b = bridge(); if (b && b.mediaStop) b.mediaStop(); return; }
     if (cmd === "pause") current.pause();
     else if (cmd === "play") { var p = current.play(); if (p && p.catch) p.catch(function () {}); }
+    else if (cmd === "back") { current.currentTime = Math.max(0, current.currentTime - 10); }
+    else if (cmd === "fwd") { var d = isFinite(current.duration) ? current.duration : current.currentTime + 10; current.currentTime = Math.min(d, current.currentTime + 10); }
     else if (cmd.indexOf("seek:") === 0) { var t = parseFloat(cmd.slice(5)); if (isFinite(t)) current.currentTime = t / 1000; }
     else if (cmd === "stop") {
-      current.pause(); try { current.currentTime = 0; } catch (x) { /* ignore */ }
+      stopTick(); current.pause(); try { current.currentTime = 0; } catch (x) { /* ignore */ }
       var s = bridge(); if (s && s.mediaStop) s.mediaStop();
       current = null;
     }
