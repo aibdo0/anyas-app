@@ -29,6 +29,16 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     signingConfigs {
+        // Test-only key for the .widgettest debug app. Never used for release builds.
+        def testStore = System.getenv('ANYAS_TEST_KEYSTORE_FILE')
+        if (testStore && System.getenv('ANYAS_TEST_KEYSTORE_PASSWORD')) {
+            anyasTest {
+                storeFile file(testStore)
+                storePassword System.getenv('ANYAS_TEST_KEYSTORE_PASSWORD')
+                keyAlias 'anyastest'
+                keyPassword System.getenv('ANYAS_TEST_KEYSTORE_PASSWORD')
+            }
+        }
         if (hasReleaseSigning) {
             release {
                 storeFile file(releaseStoreFile)
@@ -43,6 +53,7 @@ android {
             // Separate test app: different id and name, so it does not replace the installed app or touch its data.
             applicationIdSuffix '.widgettest'
             manifestPlaceholders = [appLabel: 'أنياس (ودجت)']
+            if (signingConfigs.findByName('anyasTest')) signingConfig signingConfigs.anyasTest
         }
         release {
             if (hasReleaseSigning) signingConfig signingConfigs.release

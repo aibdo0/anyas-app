@@ -15,6 +15,8 @@ jobs:
       ANYAS_RELEASE_STORE_PASSWORD: ${{ secrets.ANYAS_RELEASE_STORE_PASSWORD }}
       ANYAS_RELEASE_KEY_ALIAS: ${{ secrets.ANYAS_RELEASE_KEY_ALIAS }}
       ANYAS_RELEASE_KEY_PASSWORD: ${{ secrets.ANYAS_RELEASE_KEY_PASSWORD }}
+      ANYAS_TEST_KEYSTORE_BASE64: ${{ secrets.ANYAS_TEST_KEYSTORE_BASE64 }}
+      ANYAS_TEST_KEYSTORE_PASSWORD: ${{ secrets.ANYAS_TEST_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
       - name: Check JavaScript syntax
@@ -39,6 +41,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Prepare test-only signing key (widgettest debug app only)
+        if: ${{ env.ANYAS_TEST_KEYSTORE_BASE64 != '' && env.ANYAS_TEST_KEYSTORE_PASSWORD != '' }}
+        run: |
+          echo "$ANYAS_TEST_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/anyas-test.jks"
+          echo "ANYAS_TEST_KEYSTORE_FILE=$RUNNER_TEMP/anyas-test.jks" >> "$GITHUB_ENV"
       - name: Install Android SDK platform
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -48,6 +55,8 @@ jobs:
           "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build debug APK
         run: gradle --no-daemon -p android assembleDebug
+      - name: Print debug APK signing certificate fingerprint (public value)
+        run: keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -E 'Owner|SHA256'
       - uses: actions/upload-artifact@v5
         with:
           name: anyas-android-apk
