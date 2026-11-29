@@ -85,8 +85,6 @@ const CORE_ASSETS = [
   "./js/settings.js?v=20261125-1",
   "./js/qibla.js",
   "./js/app-enhancements.js",
-  "./js/tasbeeh-queue.js",
-  "./js/audio-session.js",
   "./js/khatma.js",
   "./js/fajr40.js",
   "./js/names.js",
