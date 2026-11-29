@@ -21,7 +21,8 @@
   if (typeof document === "undefined") return;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var audio = null, active = null;
+  var audio = null, active = null, retryTimer = null;
+  function clearRetry() { if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
   function setState(slug, state, msg) {
     document.querySelectorAll("#radioList .rd-row").forEach(function (r) {
       var on = r.dataset.slug === slug;
@@ -32,6 +33,7 @@
     });
   }
   function stop() {
+    clearRetry();
     if (audio) { try { audio.pause(); } catch (e) {} audio.removeAttribute("src"); try { audio.load(); } catch (e) {} }
     var old = active; active = null; if (old) setState(old, "idle");
   }
@@ -43,11 +45,21 @@
     active = slug; setState(slug, "loading", retried ? "جارٍ إعادة المحاولة…" : "جارٍ الاتصال بالبث…");
     function fail() {
       if (active !== slug) return;
-      if (!retried) { setTimeout(function () { if (active === slug) play(slug, title, true); }, 1500); setState(slug, "loading", "جارٍ إعادة المحاولة…"); return; }
+      if (!retried) {
+        clearRetry();
+        retryTimer = setTimeout(function () {
+          retryTimer = null;
+          var pg = document.getElementById("page-radio");
+          if (active === slug && pg && pg.classList.contains("active")) play(slug, title, true);
+          else if (active === slug) { active = null; setState(slug, "idle"); }
+        }, 1500);
+        setState(slug, "loading", "جارٍ إعادة المحاولة…"); return;
+      }
       active = null; setState(slug, "error", "تعذّر تشغيل هذا البث الآن. جرّب لاحقًا.");
     }
     audio.onplaying = function () { if (active === slug) setState(slug, "playing", "يعمل الآن"); };
     audio.onerror = fail;
+    audio.onpause = function () { if (active === slug && retryTimer === null && audio.getAttribute("src")) { active = null; setState(slug, "idle"); } };
     audio.src = BASE + slug;
     var pr = audio.play();
     if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
