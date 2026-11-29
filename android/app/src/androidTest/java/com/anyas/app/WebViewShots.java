@@ -28,6 +28,9 @@ public class WebViewShots {
     @Test public void shots() throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         Context c = inst.getTargetContext();
+        for (String perm : new String[]{"android.permission.ACCESS_FINE_LOCATION","android.permission.ACCESS_COARSE_LOCATION","android.permission.POST_NOTIFICATIONS"}) {
+            try { inst.getUiAutomation().grantRuntimePermission(c.getPackageName(), perm); } catch (Exception e) { /* ignore */ }
+        }
         MainActivity a = (MainActivity) inst.startActivitySync(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         Thread.sleep(6000);
         shot(c, "wv-0-first.png");
