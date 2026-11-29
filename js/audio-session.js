@@ -46,10 +46,12 @@
     return "أنياس";
   }
   function ms(v) { return isFinite(v) && v > 0 ? Math.round(v * 1000) : 0; }
+  // بث مباشر لا ينتهي ولا يُقدَّم: المدة غير محدودة، فنرسل -1 ليُخفي الإشعار أزرار التقديم والتأخير وشريط التقدم.
+  function dur(a) { return a.duration === Infinity ? -1 : ms(a.duration); }
   function report(audio, playing) {
     var b = bridge();
     if (!b) return;
-    try { b.mediaState(titleOf(audio), subtitleOf(audio), !!playing, ms(audio.currentTime), ms(audio.duration)); } catch (e) { /* optional */ }
+    try { b.mediaState(titleOf(audio), subtitleOf(audio), !!playing, ms(audio.currentTime), dur(audio)); } catch (e) { /* optional */ }
   }
   var tick = null;
   function stopTick() { if (tick) { clearInterval(tick); tick = null; } }

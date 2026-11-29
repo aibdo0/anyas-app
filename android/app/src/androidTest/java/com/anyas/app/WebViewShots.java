@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.Test;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.*;
 
 /** Real WebView screenshots of the built app: first screen, welcome preview, Quran, adhkar. */
@@ -28,6 +29,34 @@ public class WebViewShots {
     private static void note(Context c, String name, String text) throws Exception {
         File d = new File(c.getExternalFilesDir(null), "render"); d.mkdirs();
         try (FileOutputStream o = new FileOutputStream(new File(d, name))) { o.write(text.getBytes("UTF-8")); }
+    }
+    private static android.service.notification.StatusBarNotification findCard(Context c) {
+        android.app.NotificationManager m = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        for (android.service.notification.StatusBarNotification n : m.getActiveNotifications()) if (n.getId() == MediaControl.ID) return n;
+        return null;
+    }
+    private static void tapCard(final Context c, final int viewId) throws Exception {
+        final android.service.notification.StatusBarNotification n = findCard(c);
+        assertNotNull("card present", n);
+        final android.widget.RemoteViews rv = n.getNotification().bigContentView;
+        final Exception[] err = new Exception[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            try {
+                android.view.View root = rv.apply(c, new android.widget.FrameLayout(c));
+                android.view.View target = root.findViewById(viewId);
+                if (target == null) throw new IllegalStateException("button not found " + viewId);
+                target.performClick();
+            } catch (Exception e) { err[0] = e; }
+        });
+        if (err[0] != null) throw err[0];
+    }
+    private static int rid(Context c, String n) { return c.getResources().getIdentifier(n, "id", c.getPackageName()); }
+    private static String radioState(MainActivity a) throws Exception {
+        return jsRet(a, "(function(){var x=document.getElementById('radioAudio');var r=document.querySelector('.rd-row[data-slug=\"mix\"]');return JSON.stringify({t:+x.currentTime.toFixed(1),paused:x.paused,src:!!x.getAttribute('src'),txt:r.querySelector('.rd-state').textContent});})()");
+    }
+    private static void playMix(MainActivity a) throws Exception {
+        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\"mix\"] button');if(b&&b.textContent.indexOf('تشغيل')>=0)b.click();})()");
+        for (int i = 0; i < 20; i++) { Thread.sleep(2000); String r = jsRet(a, "(function(){var x=document.getElementById('radioAudio');return String(!x.paused&&x.currentTime>1);})()"); if (r != null && r.contains("true")) return; }
     }
     private static void shot(Context c, String name) throws Exception {
         Bitmap b = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
@@ -112,6 +141,25 @@ public class WebViewShots {
         js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\"mix\"] button');if(b)b.click();})()");
         Thread.sleep(1500);
         note(c, "wv-radio-state-stopped.txt", jsRet(a, "(function(){var a=document.getElementById('radioAudio');var r=document.querySelector('.rd-row[data-slug=\"mix\"]');return JSON.stringify({t:a.currentTime,paused:a.paused,err:a.error&&a.error.code,src:a.getAttribute('src'),state:r.querySelector('.rd-state').textContent,btn:r.querySelector('button').textContent});})()"));
+        // card-level checks: real notification PendingIntents (same method as MediaEndToEndTest), no screen taps
+        StringBuilder log = new StringBuilder();
+        try {
+            js(a, "window.goToPage('more');"); Thread.sleep(500);
+            js(a, "(function(){var b=document.querySelector('[data-more-go=\"radio\"]');if(b)b.click();})()"); Thread.sleep(800);
+            playMix(a); log.append("A play: ").append(radioState(a)).append("\n");
+            tapCard(c, rid(c, "mcPlay")); Thread.sleep(2500); log.append("B card pause: ").append(radioState(a)).append("\n");
+            tapCard(c, rid(c, "mcPlay")); Thread.sleep(6000); log.append("C card play again: ").append(radioState(a)).append("\n");
+            tapCard(c, rid(c, "mcClose")); Thread.sleep(2500); log.append("D card X: ").append(radioState(a)).append(" cardStillThere=").append(findCard(c) != null).append("\n");
+            Thread.sleep(4000); log.append("E 4s after X: ").append(radioState(a)).append("\n");
+            playMix(a);
+            js(a, "document.getElementById('radioAudio').dispatchEvent(new Event('error'))"); Thread.sleep(300);
+            log.append("F retry pending: ").append(radioState(a)).append("\n");
+            tapCard(c, rid(c, "mcClose")); Thread.sleep(5000); log.append("G card X in retry window, 5s later: ").append(radioState(a)).append("\n");
+            playMix(a);
+            js(a, "document.getElementById('radioAudio').dispatchEvent(new Event('error'))"); Thread.sleep(300);
+            js(a, "window.goToPage('home');"); Thread.sleep(5000); log.append("H left page during retry, 5s later: ").append(radioState(a)).append("\n");
+        } catch (Throwable e) { log.append("EXC ").append(e).append("\n"); }
+        note(c, "wv-radio-card.txt", log.toString());
         a.finish();
     }
 }

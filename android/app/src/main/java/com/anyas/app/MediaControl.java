@@ -116,10 +116,17 @@ final class MediaControl {
             big.setTextViewText(R.id.mcChip, chip(name));
             big.setOnClickPendingIntent(R.id.mcBack, command(context, "back", 7305));
             big.setOnClickPendingIntent(R.id.mcFwd, command(context, "fwd", 7306));
+            boolean live = durationMs < 0;
             boolean known = durationMs > 0;
+            if (live) {
+                big.setViewVisibility(R.id.mcBack, android.view.View.GONE);
+                big.setViewVisibility(R.id.mcFwd, android.view.View.GONE);
+                big.setViewVisibility(R.id.mcBar, android.view.View.GONE);
+                big.setViewVisibility(R.id.mcElapsed, android.view.View.GONE);
+            }
             big.setProgressBar(R.id.mcBar, 1000, known ? (int) Math.min(1000, positionMs * 1000 / durationMs) : 0, false);
             big.setTextViewText(R.id.mcElapsed, clock(positionMs));
-            big.setTextViewText(R.id.mcTotal, known ? clock(durationMs) : "");
+            big.setTextViewText(R.id.mcTotal, live ? "بث مباشر" : known ? clock(durationMs) : "");
             if (Build.VERSION.SDK_INT >= 24) {
                 b.setCustomContentView(small).setCustomBigContentView(big);
                 // Not MediaStyle on purpose: Android 11+ shows MediaStyle notifications in its own media player and ignores this card.
