@@ -723,6 +723,8 @@
       if (!e.target.closest("#quranListView")) return;
       var r = e.target.closest("[data-surah]");
       if (r) openPage(pageOfSurah(Number(r.dataset.surah)));
+      var kh = e.target.closest("[data-khatma-open]");
+      if (kh) openPage(Number(kh.dataset.khatmaOpen));
       var rs = e.target.closest("#quranResume");
       if (rs) openPage(Number(rs.dataset.page));
     });

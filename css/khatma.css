@@ -1,0 +1,13 @@
+.khatma-card { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(176,138,79,.55); text-align: right; color: #5a4a30; }
+.khatma-title { font-size: 15px; font-weight: 800; color: #6b4f24; }
+.khatma-sub { font-size: 13px; line-height: 1.6; }
+.khatma-plans, .khatma-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.khatma-card button { font: inherit; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(176,138,79,.7); background: transparent; color: #6b4f24; cursor: pointer; }
+.khatma-card button[data-khatma-open], .khatma-card button[aria-pressed="true"] { background: linear-gradient(135deg,#8a6a3f,#c49a55); color: #1b120a; border-color: transparent; }
+.khatma-bar { display: block; height: 5px; border-radius: 3px; background: rgba(176,138,79,.22); overflow: hidden; }
+.khatma-bar i { display: block; height: 100%; background: #c49a55; }
+.khatma-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.khatma-foot button { font-size: 12px; padding: 4px 8px; border-color: transparent; text-decoration: underline; }
+:root[data-theme="dark"] .khatma-card { color: #d9c9a8; }
+:root[data-theme="dark"] .khatma-title, :root[data-theme="dark"] .khatma-card button { color: #d4b36f; }
+:root[data-theme="dark"] .khatma-card button[data-khatma-open], :root[data-theme="dark"] .khatma-card button[aria-pressed="true"] { color: #1b120a; }
