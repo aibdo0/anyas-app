@@ -7,4 +7,5 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_tasbeeh"
     android:resizeMode="horizontal|vertical"
+    android:previewImage="@drawable/widget_preview_tasbeeh"
     android:widgetCategory="home_screen" />

@@ -7,4 +7,5 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_quote"
     android:resizeMode="horizontal|vertical"
+    android:previewImage="@drawable/widget_preview_hadith"
     android:widgetCategory="home_screen" />
