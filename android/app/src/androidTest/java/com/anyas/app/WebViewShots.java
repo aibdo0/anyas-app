@@ -72,6 +72,12 @@ public class WebViewShots {
         Thread.sleep(6000);
         js(a, "(function(){var h=document.getElementById('welcomeStart')||document.querySelector('[data-welcome-start],.welcome-start');if(h)h.click();window.goToPage('worship');})()");
         Thread.sleep(2000); shot(c, "wv-9-fajr40-after-day40.png");
+        js(a, "window.goToPage('more');");
+        Thread.sleep(1500); shot(c, "wv-10-more-names-row.png");
+        js(a, "(function(){var b=document.querySelector('[data-more-go=\"names\"]');if(b)b.click();})()");
+        Thread.sleep(3500); shot(c, "wv-11-names.png");
+        js(a, "window.scrollBy(0,1300);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=1300;})");
+        Thread.sleep(1200); shot(c, "wv-12-names-scrolled.png");
         a.finish();
     }
 }
