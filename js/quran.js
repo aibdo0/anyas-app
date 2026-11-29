@@ -522,7 +522,6 @@
         load().then(function () {
           var pg = lastPage();
           openPage(pg || 1);
-          if (!pg) openSheet();
         }).catch(function () {
           $("quranReader").innerHTML = '<p class="quran-empty">تعذّر تحميل المصحف. حاول مرة أخرى.</p>';
         });

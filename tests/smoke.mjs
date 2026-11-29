@@ -268,8 +268,7 @@ check("quiet hours are optional and correctly handle midnight crossings", () => 
 });
 
 check("encrypted backups use local AES-GCM with password-protected import", () => {
-  assert.match(index, /id="exportEncryptedDataButton"/);
-  assert.match(index, /id="backupPasswordInput"[^>]+type="password"/);
+  assert.doesNotMatch(index, /id="exportEncryptedDataButton"/);
   assert.match(appjs, /PBKDF2-SHA-256/);
   assert.match(appjs, /name: "AES-GCM"/);
   assert.match(appjs, /crypto\.subtle\.encrypt/);

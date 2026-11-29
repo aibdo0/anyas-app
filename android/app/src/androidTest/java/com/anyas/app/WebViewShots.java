@@ -84,6 +84,14 @@ public class WebViewShots {
         Thread.sleep(3000); shot(c, "wv-3-quran.png");
         js(a, "(function(){var b=document.getElementById('quranBackdrop');if(b)b.click();})()");
         Thread.sleep(1500); shot(c, "wv-3b-quran-page.png");
+        for (int qi = 0; qi < 2; qi++) {
+            js(a, "window.goToPage('home');");
+            Thread.sleep(800);
+            js(a, "(function(){var b=document.querySelector('.nav-item[data-page=quran]');if(b)b.click();})()");
+            Thread.sleep(2500);
+            note(c, "wv-quran-state-" + qi + ".txt", jsRet(a, "(function(){return JSON.stringify({list:!document.getElementById('quranListView').hidden,last:localStorage.getItem('anyas_quran_last')});})()"));
+            shot(c, "wv-18-quran-reentry-" + qi + ".png");
+        }
         js(a, "(function(){var b=document.querySelector('.nav-item[data-page=\"azkar\"]');if(b)b.click();})()");
         Thread.sleep(2500); shot(c, "wv-4-azkar.png");
         js(a, "(function(){var h=document.querySelector('.azkar-group-head');if(h)h.click();})()");
