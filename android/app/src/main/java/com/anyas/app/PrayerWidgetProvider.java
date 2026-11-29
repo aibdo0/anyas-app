@@ -28,6 +28,8 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         for (int id : ids) update(context, manager, id);
     }
 
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, android.os.Bundle options) { update(context, manager, id); }
+
     @Override public void onEnabled(Context context) { updateAll(context); }
 
     @Override public void onReceive(Context context, Intent intent) {
@@ -45,7 +47,15 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
 
     /** manager == null builds the views only (used by the render test). */
     static RemoteViews update(Context context, AppWidgetManager manager, int id) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer);
+        int height = -1;
+        try { if (manager != null) height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, -1); } catch (Exception ignored) { }
+        return update(context, manager, id, height);
+    }
+
+    /** heightDp below 170 (or unknown below it) uses the compact layout; -1 means the full layout. */
+    static RemoteViews update(Context context, AppWidgetManager manager, int id, int heightDp) {
+        boolean compact = heightDp > 0 && heightDp < 170;
+        RemoteViews views = new RemoteViews(context.getPackageName(), compact ? R.layout.widget_prayer_compact : R.layout.widget_prayer);
         SharedPreferences prefs = context.getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE);
         String raw = prefs.getString("settings", "{}");
         String city = "مدينتك";
