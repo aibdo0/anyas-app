@@ -60,7 +60,7 @@
 <link rel="stylesheet" href="css/app-design-system.css?v=20261013-1">
 <link rel="stylesheet" href="css/first-run-onboarding.css?v=20261007-1">
 <link rel="stylesheet" href="css/welcome.css?v=20261124-2">
-<link rel="stylesheet" href="css/quran.css?v=20261128-3">
+<link rel="stylesheet" href="css/quran.css?v=20261129-2">
 <link rel="stylesheet" href="css/privacy.css?v=20261008-1">
 <link rel="stylesheet" href="css/home-header.css?v=20261128-2">
 <link rel="stylesheet" href="css/home-polish.css?v=20261129-1">
@@ -286,7 +286,8 @@
     <div class="card-title">آية اليوم</div>
     <div class="ayah" id="dailyAyahText">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div>
     <div class="reference" id="dailyAyahReference">سورة الرعد — 28</div>
-    <button class="daily-share-button" type="button" data-share-daily="ayah" aria-label="مشاركة آية اليوم كصورة">مشاركة كصورة</button>
+    <span class="daily-btn-row"><button class="daily-share-button" type="button" data-share-daily="ayah" aria-label="مشاركة آية اليوم كصورة">مشاركة كصورة</button>
+    <button class="daily-share-button daily-copy-button" type="button" data-copy-daily="ayah" aria-label="نسخ نص آية اليوم">نسخ النص</button></span>
   </div>
   <div class="content-block" id="dailyHadithBlock">
     <div class="card-title">حديث اليوم</div>
@@ -2077,7 +2078,7 @@ data-audio="fajrAudio"
     <div class="quran-tb-icons">
       <button type="button" id="quranTbGear" aria-label="إعدادات القرآن"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
       <button type="button" id="quranTbSaved" aria-label="المحفوظات"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></button>
-      <button type="button" id="quranTbShare" aria-label="مشاركة الآية كصورة"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+      <button type="button" id="quranTbShare" aria-label="مشاركة الآية كصورة"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button type="button" id="quranTbCopy" aria-label="نسخ نص الآية"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
       <button type="button" id="quranTbTafsir" aria-label="التفسير الميسر"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.4-4.5-2-8-2v14c3.5 0 6 .6 8 2 2-1.4 4.5-2 8-2V4c-3.5 0-6 .6-8 2Z"/><path d="M12 6v14"/></svg></button>
       <button type="button" id="quranTbIndex" aria-label="فهرس السور"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     </div>
@@ -2093,6 +2094,7 @@ data-audio="fajrAudio"
     <div class="quran-grip" id="quranVerseGrip" aria-hidden="true"></div>
     <div class="quran-verse-head"><button type="button" id="quranFav" aria-label="إضافة إلى المفضلة" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z"/></svg></button><h2 id="quranVerseRef"></h2><button type="button" id="quranShare" aria-label="مشاركة الآية كصورة"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
     <p class="quran-verse-text" id="quranVerseText"></p>
+    <button type="button" class="quran-copy-btn" id="quranCopy" aria-label="نسخ نص الآية">نسخ النص</button>
     <h3 class="quran-tafsir-title quran-note-title">ملاحظتي</h3>
     <textarea class="quran-notearea" id="quranNoteArea" rows="3" maxlength="2000" placeholder="اكتب ملاحظتك على هذه الآية. تُحفظ على جهازك فقط."></textarea>
     <h3 class="quran-tafsir-title">التفسير الميسر</h3>
@@ -2455,7 +2457,7 @@ type="button"
 <script src="js/quiet-hours.js?v=20261014-1"></script>
 <script src="js/friday.js?v=20261014-1"></script>
 <script src="js/favorites.js?v=20261124-1"></script>
-<script src="js/azkar.js?v=20261129-1"></script>
+<script src="js/azkar.js?v=20261129-3"></script>
 <script src="js/wird.js?v=20261128-3"></script>
 <script src="js/tasks-fold.js?v=20261128-1"></script>
 <script src="js/week-summary.js?v=20261128-3"></script>
@@ -2466,8 +2468,8 @@ type="button"
 <script src="js/daily-devotions.js?v=20261125-4"></script>
 <script src="js/yawm.js?v=20261129-2"></script>
 <script src="js/home-extras.js?v=20261124-1"></script>
-<script src="js/share-image.js?v=20261129-3"></script>
-<script src="js/quran.js?v=20261125-2"></script>
+<script src="js/share-image.js?v=20261129-4"></script>
+<script src="js/quran.js?v=20261129-2"></script>
 <script src="js/app.js?v=20261129-2"></script>
 <script src="js/about.js?v=20261002-2"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
