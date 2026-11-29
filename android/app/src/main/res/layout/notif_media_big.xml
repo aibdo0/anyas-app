@@ -15,13 +15,16 @@
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:layoutDirection="ltr" android:gravity="center_vertical">
-        <TextView android:id="@+id/mcTotal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#6B5B43" android:textSize="11sp" android:maxLines="1" />
-        <ProgressBar android:id="@+id/mcBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="5dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:max="1000" android:progress="0" android:progressDrawable="@drawable/mc_progress" android:indeterminate="false" />
-        <TextView android:id="@+id/mcElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#6B5B43" android:textSize="11sp" android:maxLines="1" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal" android:layoutDirection="ltr" android:gravity="center">
-        <ImageView android:id="@+id/mcFwd" android:layout_width="40dp" android:layout_height="40dp" android:padding="6dp" android:src="@drawable/mc_fwd10" android:background="@drawable/mc_btn_bg" android:contentDescription="تقديم عشر ثوان" />
-        <ImageView android:id="@+id/mcPlay" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:padding="12dp" android:src="@drawable/mc_pause" android:background="@drawable/mc_play_bg" android:contentDescription="تشغيل أو إيقاف مؤقت" />
-        <ImageView android:id="@+id/mcBack" android:layout_width="40dp" android:layout_height="40dp" android:padding="6dp" android:src="@drawable/mc_back10" android:background="@drawable/mc_btn_bg" android:contentDescription="رجوع عشر ثوان" />
+        <ImageView android:id="@+id/mcBack" android:layout_width="38dp" android:layout_height="38dp" android:padding="5dp" android:src="@drawable/mc_back10" android:background="@drawable/mc_btn_bg" android:contentDescription="رجوع عشر ثوان" />
+        <ImageView android:id="@+id/mcPlay" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:padding="12dp" android:src="@drawable/mc_pause" android:background="@drawable/mc_play_bg" android:contentDescription="تشغيل أو إيقاف مؤقت" />
+        <ImageView android:id="@+id/mcFwd" android:layout_width="38dp" android:layout_height="38dp" android:padding="5dp" android:src="@drawable/mc_fwd10" android:background="@drawable/mc_btn_bg" android:contentDescription="تقديم عشر ثوان" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+            <ProgressBar android:id="@+id/mcBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="1000" android:progress="0" android:progressDrawable="@drawable/mc_progress" android:indeterminate="false" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:orientation="horizontal" android:layoutDirection="ltr">
+                <TextView android:id="@+id/mcElapsed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#6B5B43" android:textSize="11sp" android:maxLines="1" />
+                <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:text="" />
+                <TextView android:id="@+id/mcTotal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#6B5B43" android:textSize="11sp" android:maxLines="1" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
