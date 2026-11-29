@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
+import android.widget.RemoteViews;
 
 public class ReminderReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
@@ -99,6 +100,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setContentTitle("أنياس")
                 .setContentText("لديك تذكير")
                 .build();
+        RemoteViews[] cards = NotificationCards.build(context, id, title, body);
         builder.setSmallIcon(R.drawable.ic_notification)
                 .setColor(Color.rgb(196, 154, 85))
                 .setSubText(subText(destination))
@@ -106,7 +108,9 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setPublicVersion(publicVersion)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setStyle(new Notification.BigTextStyle().setBigContentTitle(title).bigText(body))
+                .setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(cards[0])
+                .setCustomBigContentView(cards[1])
                 .setPriority(Notification.PRIORITY_DEFAULT)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setOngoing(ongoing)
