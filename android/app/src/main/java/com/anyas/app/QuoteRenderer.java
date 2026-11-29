@@ -56,14 +56,16 @@ final class QuoteRenderer {
         TextPaint ref = new TextPaint(shadowed);
         ref.setTypeface(regular);
         ref.setColor(GOLD_SOFT);
-        ref.setTextSize(12f * density);
+        ref.setTextSize(11f * density);
 
-        float ornH = 14f * density;
-        float brandH = 15f * density;
+        float ornH = 12f * density;
+        float brandH = 0f;
         StaticLayout refLayout = null;
         float refH = 0f;
-        if (reference != null && !reference.isEmpty()) {
-            refLayout = layout(reference, ref, (int) (w - 2 * pad), Layout.Alignment.ALIGN_CENTER);
+        {
+            // One bottom line: the reference, then the small brand name.
+            String line = (reference != null && !reference.isEmpty() ? reference + "  \u00B7  " : "") + "أنياس";
+            refLayout = layout(line, ref, (int) (w - 2 * pad), Layout.Alignment.ALIGN_CENTER);
             refH = refLayout.getHeight();
         }
         float room = h - 2 * pad * 0.6f - ornH - brandH - refH;
@@ -72,14 +74,14 @@ final class QuoteRenderer {
         body.setTypeface(regular);
         body.setColor(0xFFFFFFFF);
         StaticLayout chosen = null;
-        for (float sp = 24f; sp >= 15f; sp -= 1f) {
+        for (float sp = 22f; sp >= 14f; sp -= 1f) {
             body.setTextSize(sp * density);
             StaticLayout l = layout(text, body, (int) (w - 2 * pad), Layout.Alignment.ALIGN_CENTER);
             if (l.getHeight() <= room) { chosen = l; break; }
         }
         if (chosen == null) {
             if (strict) return null;
-            body.setTextSize(15f * density);
+            body.setTextSize(14f * density);
             chosen = layout(text, body, (int) (w - 2 * pad), Layout.Alignment.ALIGN_CENTER);
         }
 
@@ -101,15 +103,14 @@ final class QuoteRenderer {
             canvas.restore();
             y += refH;
         }
-        canvas.drawText("أنياس", w / 2f, y + brandH - 3f * density, brand);
         return bitmap;
     }
 
     private static StaticLayout layout(String text, TextPaint paint, int width, Layout.Alignment alignment) {
         return StaticLayout.Builder.obtain(text, 0, text.length(), paint, Math.max(1, width))
                 .setAlignment(alignment)
-                .setLineSpacing(0f, 1.15f)
-                .setIncludePad(true)
+                .setLineSpacing(0f, 1.0f)
+                .setIncludePad(false)
                 .build();
     }
 

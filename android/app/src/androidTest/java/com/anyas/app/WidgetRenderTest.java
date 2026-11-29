@@ -79,6 +79,16 @@ public class WidgetRenderTest {
         return bmp;
     }
 
+    private static Bitmap withWallpaper(Context context, Bitmap fg) {
+        Bitmap out = Bitmap.createBitmap(fg.getWidth(), fg.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(out);
+        Paint p = new Paint();
+        p.setShader(new LinearGradient(0, 0, 0, fg.getHeight(), new int[]{0xFF2B3A67, 0xFF8A5A7A, 0xFFE08A5A}, null, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, fg.getWidth(), fg.getHeight(), p);
+        c.drawBitmap(fg, 0, 0, null);
+        return out;
+    }
+
     @Test public void renderAll() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences.Editor ed = context.getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE).edit();
@@ -92,9 +102,47 @@ public class WidgetRenderTest {
             .putString("syncDate", ymd(0)).putString("id", "subhanallah").putString("label", "سبحان الله").putInt("goal", 100).putInt("base", 34).putString("queue", "").commit();
 
         save(context, "prayer", draw(context, PrayerWidgetProvider.update(context, null, 0), 320, 124, false));
-        save(context, "ayah", draw(context, new AyahWidgetProvider().build(context, 320, 140), 320, 140, true));
-        save(context, "hadith", draw(context, new HadithWidgetProvider().build(context, 320, 140), 320, 140, true));
-        save(context, "dua", draw(context, new DuaWidgetProvider().build(context, 320, 140), 320, 140, true));
+        StringBuilder summary = new StringBuilder();
+        QuoteWidgetProvider[] providers = {new AyahWidgetProvider(), new HadithWidgetProvider(), new DuaWidgetProvider()};
+        int[][] sizes = {{320, 180}, {250, 150}};
+        JSONObject all = new JSONObject(asset(context, "widget-content.json"));
+        for (QuoteWidgetProvider provider : providers) {
+            String kind = provider.kind();
+            for (int[] size : sizes) {
+                int fits = 0;
+                JSONArray list = all.getJSONArray(kind);
+                for (int day = 0; day < list.length(); day++) {
+                    JSONObject item = list.getJSONObject(day);
+                    String text = item.getString("t");
+                    String ref = item.getString("r");
+                    if ("ayah".equals(kind)) { text = "\uFD3F " + text + " \uFD3E"; ref = ref + " \u00B7 Tanzil"; }
+                    android.graphics.Bitmap b = QuoteRenderer.render(context, text, ref, size[0], size[1]);
+                    if (b != null) fits++;
+                    if (day == 0 || day == 1) {
+                        android.graphics.Bitmap shown = b != null ? b : QuoteRenderer.message(context, "اضغط لقراءته كاملًا في أنياس", size[0], size[1]);
+                        save(context, kind + "-" + size[0] + "x" + size[1] + "-day" + day + (b == null ? "-FALLBACK" : ""), withWallpaper(context, shown));
+                    }
+                }
+                summary.append(kind).append(' ').append(size[0]).append('x').append(size[1]).append(" fits ").append(fits).append(" of ").append(list.length()).append('\n');
+            }
+        }
+        save(context, "ayah", draw(context, providers[0].build(context, 320, 180), 320, 180, true));
+        // layout diagnostics for the prayer widget
+        {
+            RemoteViews rv = PrayerWidgetProvider.update(context, null, 0);
+            FrameLayout parent = new FrameLayout(context);
+            View v = rv.apply(context, parent);
+            parent.addView(v);
+            parent.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(124, View.MeasureSpec.EXACTLY));
+            parent.layout(0, 0, 320, 124);
+            for (int id : new int[]{R.id.widgetCity, R.id.widgetLabel, R.id.widgetPrayerName, R.id.widgetPrayerTime}) {
+                android.widget.TextView t = v.findViewById(id);
+                summary.append("prayer ").append(context.getResources().getResourceEntryName(id)).append(" text='").append(t.getText()).append("' w=").append(t.getWidth()).append(" x=").append(t.getLeft()).append(" dir=").append(t.getLayoutDirection()).append('\n');
+            }
+        }
+        File dir = new File(context.getExternalFilesDir(null), "render");
+        dir.mkdirs();
+        try (FileOutputStream out = new FileOutputStream(new File(dir, "summary.txt"))) { out.write(summary.toString().getBytes("UTF-8")); }
         save(context, "reading", draw(context, ReadingWidgetProvider.build(context), 320, 80, false));
         save(context, "tasbeeh", draw(context, TasbeehWidgetProvider.build(context), 140, 140, false));
         // three widget taps on the real receiver path, then re-render
