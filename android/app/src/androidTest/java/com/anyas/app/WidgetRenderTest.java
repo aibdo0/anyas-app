@@ -102,6 +102,9 @@ public class WidgetRenderTest {
             .putString("syncDate", ymd(0)).putString("id", "subhanallah").putString("label", "سبحان الله").putInt("goal", 100).putInt("base", 34).putString("queue", "").commit();
 
         save(context, "prayer", draw(context, PrayerWidgetProvider.update(context, null, 0), 320, 124, false));
+        save(context, "prayer-tall", draw(context, PrayerWidgetProvider.update(context, null, 0), 263, 204, false));
+        save(context, "prayer-compact", draw(context, PrayerWidgetProvider.update(context, null, 0), 250, 110, false));
+        save(context, "prayer-wide", draw(context, PrayerWidgetProvider.update(context, null, 0), 360, 150, false));
         StringBuilder summary = new StringBuilder();
         QuoteWidgetProvider[] providers = {new AyahWidgetProvider(), new HadithWidgetProvider(), new DuaWidgetProvider()};
         int[][] sizes = {{320, 180}, {250, 150}};
