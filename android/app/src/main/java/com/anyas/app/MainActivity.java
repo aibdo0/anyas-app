@@ -343,8 +343,8 @@ public class MainActivity extends Activity {
                 return "notification_only";
             }
         }
-        @JavascriptInterface public void mediaState(String title, boolean playing) {
-            MediaControl.show(MainActivity.this, title, playing);
+        @JavascriptInterface public void mediaState(String title, boolean playing, double positionMs, double durationMs) {
+            MediaControl.show(MainActivity.this, title, playing, (long) positionMs, (long) durationMs);
         }
         @JavascriptInterface public void mediaStop() {
             MediaControl.hide(MainActivity.this);

@@ -23,7 +23,7 @@ public class MediaControlTest {
         InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.POST_NOTIFICATIONS");
         NotificationManager m = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         MediaControl.hide(context);
-        MediaControl.show(context, "سورة الكهف", true);
+        MediaControl.show(context, "سورة الكهف", true, 12000, 180000);
         Thread.sleep(800);
         StatusBarNotification n = find(m);
         assertNotNull("notification posted", n);
@@ -32,7 +32,7 @@ public class MediaControlTest {
         assertEquals("إيقاف مؤقت", String.valueOf(n.getNotification().actions[0].title));
         assertTrue("playing is ongoing", (n.getNotification().flags & Notification.FLAG_ONGOING_EVENT) != 0);
         assertEquals(MediaControl.CHANNEL, n.getNotification().getChannelId());
-        MediaControl.show(context, "سورة الكهف", false);
+        MediaControl.show(context, "سورة الكهف", false, 12000, 180000);
         Thread.sleep(800);
         n = find(m);
         assertNotNull(n);
@@ -42,7 +42,7 @@ public class MediaControlTest {
         n.getNotification().actions[0].actionIntent.send();
         Thread.sleep(1500);
         assertTrue("receiver removed it when no page", find(m) == null);
-        MediaControl.show(context, "x", true);
+        MediaControl.show(context, "x", true, 0, 0);
         Thread.sleep(500);
         MediaControl.hide(context);
         Thread.sleep(500);

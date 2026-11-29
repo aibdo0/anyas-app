@@ -120,6 +120,13 @@ jobs:
             adb pull /sdcard/Android/data/com.anyas.app.widgettest/files/render/. render-out/
             ls -la render-out
             grep -q "OK (2 tests)" instrument.txt
+            adb shell am instrument -w -e class com.anyas.app.MediaShadeShot com.anyas.app.widgettest.test/androidx.test.runner.AndroidJUnitRunner | tee instrument-shade.txt
+            adb shell cmd statusbar expand-notifications
+            sleep 3
+            adb exec-out screencap -p > render-out/media-shade.png
+            adb shell cmd statusbar expand-settings || true
+            sleep 2
+            adb exec-out screencap -p > render-out/media-shade-2.png
       - uses: actions/upload-artifact@v5
         if: always()
         with:

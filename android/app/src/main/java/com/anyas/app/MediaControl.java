@@ -6,43 +6,100 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.SystemClock;
 
-/** Media-style notification for audio the user starts inside the app. Separate channel and ids from reminder and adhan playback. */
+/** Media notification (MediaSession + MediaStyle) for audio the user starts inside the app. Separate channel and ids from reminder and adhan playback. */
 final class MediaControl {
     static final String CHANNEL = "anyas_media_controls";
     static final String ACTION = "com.anyas.app.MEDIA_CONTROL";
     static final int ID = 7300;
+    private static MediaSession session;
+    private static Bitmap art;
 
     private MediaControl() { }
 
-    static void show(Context context, String title, boolean playing) {
+    /** Sends a command to the page that owns the audio. cmd: play, pause, stop, or seek:<ms>. */
+    static void dispatch(Context context, String cmd) {
+        MainActivity activity = MainActivity.current;
+        if (activity == null || activity.web == null) { hide(context); return; }
+        final String js = "if (window.__anyasMediaCommand) window.__anyasMediaCommand('" + cmd.replaceAll("[^a-z0-9:.]", "") + "');";
+        activity.web.post(() -> activity.web.evaluateJavascript(js, null));
+    }
+
+    private static synchronized MediaSession session(final Context context) {
+        if (session == null) {
+            final Context app = context.getApplicationContext();
+            session = new MediaSession(app, "AnyasMedia");
+            session.setCallback(new MediaSession.Callback() {
+                @Override public void onPlay() { dispatch(app, "play"); }
+                @Override public void onPause() { dispatch(app, "pause"); }
+                @Override public void onStop() { dispatch(app, "stop"); }
+                @Override public void onSeekTo(long pos) { dispatch(app, "seek:" + pos); }
+            });
+        }
+        return session;
+    }
+
+    private static Bitmap art(Context context) {
+        if (art == null) {
+            try { art = BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher); } catch (Exception ignored) { }
+        }
+        return art;
+    }
+
+    static void show(Context context, String title, boolean playing, long positionMs, long durationMs) {
         try {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager == null) return;
+            String name = title == null || title.trim().isEmpty() ? "أنياس" : title.trim();
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel channel = new NotificationChannel(CHANNEL, "تحكم بتشغيل الصوت", NotificationManager.IMPORTANCE_LOW);
                 channel.setSound(null, null);
                 channel.setShowBadge(false);
                 manager.createNotificationChannel(channel);
             }
+            MediaSession s = session(context);
+            MediaMetadata.Builder meta = new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, name)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, "أنياس");
+            if (durationMs > 0) meta.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
+            Bitmap icon = art(context);
+            if (icon != null) meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, icon);
+            s.setMetadata(meta.build());
+            long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP;
+            if (durationMs > 0) actions |= PlaybackState.ACTION_SEEK_TO;
+            s.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(actions)
+                    .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, Math.max(0, positionMs), playing ? 1f : 0f, SystemClock.elapsedRealtime())
+                    .build());
+            s.setActive(true);
+
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
             Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             b.setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(title == null || title.trim().isEmpty() ? "أنياس" : title)
-                    .setContentText(playing ? "قيد التشغيل" : "متوقف مؤقتًا")
+                    .setContentTitle(name)
+                    .setContentText("أنياس")
+                    .setLargeIcon(icon)
+                    .setColor(0xFFC49A55)
                     .setContentIntent(PendingIntent.getActivity(context, 7301, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+                    .setDeleteIntent(command(context, "stop", 7304))
                     .setOngoing(playing)
                     .setOnlyAlertOnce(true)
+                    .setShowWhen(false)
+                    .setCategory(Notification.CATEGORY_TRANSPORT)
                     .setVisibility(Notification.VISIBILITY_PUBLIC);
-            Notification.Action toggle = new Notification.Action.Builder(
-                    android.graphics.drawable.Icon.createWithResource(context, playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play),
-                    playing ? "إيقاف مؤقت" : "تشغيل", command(context, playing ? "pause" : "play", 7302)).build();
-            Notification.Action stop = new Notification.Action.Builder(
-                    android.graphics.drawable.Icon.createWithResource(context, android.R.drawable.ic_menu_close_clear_cancel),
-                    "إيقاف", command(context, "stop", 7303)).build();
-            b.addAction(toggle).addAction(stop);
-            b.setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1));
+            b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, playing ? R.drawable.ic_media_pause : R.drawable.ic_media_play),
+                    playing ? "إيقاف مؤقت" : "تشغيل", command(context, playing ? "pause" : "play", 7302)).build());
+            b.addAction(new Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_media_stop),
+                    "إيقاف", command(context, "stop", 7303)).build());
+            b.setStyle(new Notification.MediaStyle().setMediaSession(s.getSessionToken()).setShowActionsInCompactView(0, 1));
             manager.notify(ID, b.build());
         } catch (Exception ignored) { }
     }
@@ -51,6 +108,9 @@ final class MediaControl {
         try {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null) manager.cancel(ID);
+            synchronized (MediaControl.class) {
+                if (session != null) { session.setActive(false); session.release(); session = null; }
+            }
         } catch (Exception ignored) { }
     }
 
