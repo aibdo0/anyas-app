@@ -721,6 +721,7 @@ async function setupDailyHadith() {
     const hadith = await response.json();
     if (!hadith || !hadith.hadeeth) throw new Error("HadeethEnc returned no Arabic text");
     try { localStorage.setItem(cacheKey, JSON.stringify({ hadeeth: hadith.hadeeth, grade: hadith.grade || "", attribution: hadith.attribution || "" })); } catch (_) { }
+    try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) { }
     textElement.textContent = hadith.hadeeth;
     if (referenceElement) {
       referenceElement.textContent = [hadith.attribution, hadith.grade].filter(Boolean).join(" · ");

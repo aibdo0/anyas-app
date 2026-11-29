@@ -1645,6 +1645,34 @@ function anyasDailyAyahPayload() {
   return out;
 }
 
+// محتوى ويدجتات الشاشة الرئيسية (آية، حديث، ذكر) لمدة ١٤ يومًا: النص كما هو في بيانات التطبيق دون تعديل.
+function anyasWidgetContent() {
+  const out = { ayah: [], hadith: [], dua: [] };
+  if (typeof getHijriDayOfYear !== "function") return out;
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const verses = window.dailyQuranSelection || [];
+  const ids = window.dailyHadithSelection || [];
+  const entries = (window.azkarTopics || []).flatMap(topic => (topic.items || []).map(item => ({ topic, item }))).filter(e => e.item && e.item.text && e.item.text.length <= 140);
+  const pool = [];
+  ids.forEach(id => {
+    try {
+      const c = JSON.parse(localStorage.getItem(`anyas_hadith_${id}`) || "null");
+      if (c && c.hadeeth && c.hadeeth.length <= 230) pool.push({ t: c.hadeeth, r: [c.attribution, c.grade].filter(Boolean).join(" · ") });
+    } catch (_) { /* ignore */ }
+  });
+  for (let i = 0; i < 14; i += 1) {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    const day = getHijriDayOfYear(d);
+    const key = ymd(d);
+    const v = verses[day - 1];
+    if (v) out.ayah.push({ d: key, t: v.text, r: `سورة ${v.surahName} · آية ${v.ayah}` });
+    if (pool.length) { const h = pool[(day - 1) % pool.length]; out.hadith.push({ d: key, t: h.t, r: h.r }); }
+    if (entries.length) { const e = entries[(day - 1) % entries.length]; out.dua.push({ d: key, t: e.item.text, r: e.topic.title || e.topic.description || "حصن المسلم" }); }
+  }
+  return out;
+}
+
 function syncAndroidNotificationSettings() {
   if (!window.AnyasAndroid || !window.AnyasAndroid.syncSettings) return;
   const ids = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
@@ -1683,6 +1711,7 @@ function syncAndroidNotificationSettings() {
   }
   window.AnyasAndroid.syncSettings(JSON.stringify({
     dailyAyahs: enabled.notifyDailyAyah ? anyasDailyAyahPayload() : [],
+    widgetContent: anyasWidgetContent(),
     enabled,
     prayers,
     city: document.getElementById("prayerHeroCity")?.textContent || localStorage.getItem("anyas_cityName") || "مدينتك",

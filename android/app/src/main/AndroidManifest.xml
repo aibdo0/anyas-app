@@ -29,5 +29,26 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
         </receiver>
+        <receiver android:name=".AyahWidgetProvider" android:exported="true" android:label="أنياس · آية">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.anyas.app.UPDATE_QUOTE_WIDGET" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ayah_widget_info" />
+        </receiver>
+        <receiver android:name=".HadithWidgetProvider" android:exported="true" android:label="أنياس · حديث">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.anyas.app.UPDATE_QUOTE_WIDGET" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hadith_widget_info" />
+        </receiver>
+        <receiver android:name=".DuaWidgetProvider" android:exported="true" android:label="أنياس · دعاء">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.anyas.app.UPDATE_QUOTE_WIDGET" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dua_widget_info" />
+        </receiver>
     </application>
 </manifest>

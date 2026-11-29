@@ -338,6 +338,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 getSharedPreferences(ReminderScheduler.PREFS, MODE_PRIVATE).edit().putString("settings", json).apply();
                 PrayerWidgetProvider.updateAll(MainActivity.this);
+                QuoteWidgetProvider.updateAll(MainActivity.this);
                 boolean anyEnabled = false;
                 try {
                     JSONObject root = new JSONObject(json), enabled = root.optJSONObject("enabled");
