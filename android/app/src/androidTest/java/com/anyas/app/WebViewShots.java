@@ -44,8 +44,16 @@ public class WebViewShots {
         Thread.sleep(800);
         js(a, "(function(){var b=document.querySelector('.nav-item[data-page=\"quran\"]');if(b)b.click();})()");
         Thread.sleep(3000); shot(c, "wv-3-quran.png");
+        js(a, "(function(){var b=document.getElementById('quranBackdrop');if(b)b.click();})()");
+        Thread.sleep(1500); shot(c, "wv-3b-quran-page.png");
         js(a, "(function(){var b=document.querySelector('.nav-item[data-page=\"azkar\"]');if(b)b.click();})()");
         Thread.sleep(2500); shot(c, "wv-4-azkar.png");
+        js(a, "(function(){var h=document.querySelector('.azkar-group-head');if(h)h.click();})()");
+        Thread.sleep(800);
+        js(a, "(function(){var k=document.querySelector('.azkar-group-body .category-card')||document.querySelector('.category-card');if(k)k.click();})()");
+        Thread.sleep(2500); shot(c, "wv-5-azkar-topic.png");
+        js(a, "window.scrollBy(0,500);document.querySelectorAll('.page.active,[id^=page-]').forEach(function(e){e.scrollTop+=500;})");
+        Thread.sleep(1200); shot(c, "wv-6-azkar-topic-scrolled.png");
         a.finish();
     }
 }
