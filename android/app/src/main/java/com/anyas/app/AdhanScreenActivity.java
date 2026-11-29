@@ -52,6 +52,7 @@ public class AdhanScreenActivity extends Activity {
         private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dots = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float stroke;
         Ornament(Context c, float density) {
             super(c);
@@ -82,10 +83,14 @@ public class AdhanScreenActivity extends Activity {
             c.drawCircle(cx, cy, R * 0.97f, line);
             line.setColor(Color.argb(210, 212, 179, 111));
             c.drawPath(star(cx, cy, R * 0.9f, 0), line);
-            line.setColor(Color.argb(120, 212, 179, 111));
-            c.drawPath(star(cx, cy, R * 0.66f, 22.5), line);
-            line.setColor(Color.argb(60, 212, 179, 111));
-            c.drawCircle(cx, cy, R * 0.52f, line);
+            // quiet centre: a dark disc so no line crosses the text, with a fine gold ring
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(Color.argb(235, 17, 15, 11));
+            c.drawCircle(cx, cy, R * 0.6f, fill);
+            line.setColor(Color.argb(150, 212, 179, 111));
+            c.drawCircle(cx, cy, R * 0.6f, line);
+            line.setColor(Color.argb(55, 212, 179, 111));
+            c.drawCircle(cx, cy, R * 0.64f, line);
             dots.setColor(Color.argb(170, 212, 179, 111));
             for (int i = 0; i < 8; i++) {
                 double a = Math.toRadians(i * 45 + 22.5);
@@ -179,17 +184,18 @@ public class AdhanScreenActivity extends Activity {
         String clock = new SimpleDateFormat("h:mm a", new Locale("ar")).format(new Date());
         TextView timeView = text(clock, 21f, CREAM, tajawalBold);
         timeView.setPadding(0, dp(4), 0, 0);
+        timeView.setTextDirection(View.TEXT_DIRECTION_LTR);
         inner.addView(leadView);
         inner.addView(nameView);
         inner.addView(timeView);
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(Math.round(size * 0.62f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(Math.round(size * 0.54f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         badge.addView(inner, ip);
         col.addView(badge, new LinearLayout.LayoutParams(size, size));
 
         View mid = new View(this);
         col.addView(mid, new LinearLayout.LayoutParams(1, dp(18)));
         col.addView(new Divider(this, dp), new LinearLayout.LayoutParams(dp(220), dp(14)));
-        TextView hint = text("زر الإيقاف يسكّت صوت الأذان فقط", 13f, MUTED, tajawal);
+        TextView hint = text("يسكّت الصوت فقط", 13f, MUTED, tajawal);
         hint.setPadding(0, dp(14), 0, 0);
         col.addView(hint);
 
