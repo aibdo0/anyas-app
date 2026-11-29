@@ -57,7 +57,14 @@
     stopTick();
     tick = setInterval(function () { if (current && !current.paused && !current.ended) report(current, true); else stopTick(); }, 5000);
   }
-  function onPlaying(e) { current = e.target; report(current, true); startTick(); }
+  // كل عنصر بدأ التشغيل، حتى لو صار عنصر آخر هو الحالي، حتى يوقف الإغلاق (X) كل صوت يعمل.
+  var seen = [];
+  function allMedia() {
+    var list = seen.slice();
+    try { Array.prototype.forEach.call(document.querySelectorAll("audio,video"), function (m) { if (list.indexOf(m) < 0) list.push(m); }); } catch (x) { /* ignore */ }
+    return list;
+  }
+  function onPlaying(e) { if (seen.indexOf(e.target) < 0) seen.push(e.target); current = e.target; report(current, true); startTick(); }
   function onPause(e) { if (e.target !== current || e.target.ended) return; stopTick(); report(current, false); }
   function onSeeked(e) { if (e.target === current) report(current, !current.paused); }
   function onEnded(e) {
@@ -87,6 +94,13 @@
     };
   }
   window.__anyasMediaCommand = function (cmd) {
+    if (cmd === "stop") {
+      stopTick();
+      allMedia().forEach(function (m) { try { if (!m.paused) m.pause(); m.currentTime = 0; } catch (x) { /* ignore */ } });
+      var s0 = bridge(); if (s0 && s0.mediaStop) s0.mediaStop();
+      current = null;
+      return;
+    }
     if (!current) { var b = bridge(); if (b && b.mediaStop) b.mediaStop(); return; }
     if (cmd === "pause") current.pause();
     else if (cmd === "play") { var p = current.play(); if (p && p.catch) p.catch(function () {}); }
