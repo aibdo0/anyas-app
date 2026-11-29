@@ -28,6 +28,16 @@ android {
         manifestPlaceholders = [appLabel: 'أنياس']
     }
     signingConfigs {
+        // Test-only key for the adhan test debug app. Never used for release builds.
+        def testStore = System.getenv('ANYAS_TEST_KEYSTORE_FILE')
+        if (testStore && System.getenv('ANYAS_TEST_KEYSTORE_PASSWORD')) {
+            anyasTest {
+                storeFile file(testStore)
+                storePassword System.getenv('ANYAS_TEST_KEYSTORE_PASSWORD')
+                keyAlias 'anyastest'
+                keyPassword System.getenv('ANYAS_TEST_KEYSTORE_PASSWORD')
+            }
+        }
         if (hasReleaseSigning) {
             release {
                 storeFile file(releaseStoreFile)
@@ -40,8 +50,9 @@ android {
     buildTypes {
         debug {
             // نسخة اختبار منفصلة: معرّف مختلف واسم مختلف، فلا تستبدل التطبيق الحالي ولا تلمس بياناته.
-            applicationIdSuffix '.test'
-            manifestPlaceholders = [appLabel: 'أنياس (تجريبي)']
+            applicationIdSuffix '.adhantest'
+            manifestPlaceholders = [appLabel: 'أنياس (أذان)']
+            if (signingConfigs.findByName('anyasTest')) signingConfig signingConfigs.anyasTest
         }
         release {
             if (hasReleaseSigning) signingConfig signingConfigs.release

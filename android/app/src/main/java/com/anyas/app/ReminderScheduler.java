@@ -334,6 +334,15 @@ final class ReminderScheduler {
 
     static int requestCode(String id) { return id.hashCode() & 0x7fffffff; }
     static boolean enabled(JSONObject enabled, String key) { return enabled != null && enabled.optBoolean(key, false); }
+    // شاشة الأذان اختيارية ومغلقة افتراضيًا: تُقرأ من الإعدادات المتزامنة من التطبيق.
+    static boolean adhanScreenEnabled(Context context) {
+        try {
+            return new JSONObject(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("settings", "{}")).optBoolean("showAdhanScreen", false);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static boolean quietHoursActive(Context context) {
         try {
             String raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("settings", "{}");

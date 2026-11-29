@@ -135,6 +135,13 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAutoCancel(!ongoing)
                 .setContentIntent(pending)
                 .setCategory(ongoing ? Notification.CATEGORY_SERVICE : Notification.CATEGORY_REMINDER);
+        if (id != null && id.startsWith("adhan_") && ReminderScheduler.adhanScreenEnabled(context)) {
+            Intent screen = new Intent(context, AdhanScreenActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra("id", id).putExtra("title", title).putExtra("body", body);
+            PendingIntent screenPending = PendingIntent.getActivity(context, ReminderScheduler.requestCode(id) ^ 0x3c11, screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            builder.setContentIntent(screenPending).setFullScreenIntent(screenPending, true).setAutoCancel(false);
+        }
         builder.addAction(android.R.drawable.checkbox_on_background, "تم", donePending);
         if (snoozeAvailable && !id.startsWith("test") && !"anyas-reminder-test".equals(id)) {
             builder.addAction(android.R.drawable.ic_lock_idle_alarm, "غفوة ١٠ دقائق", snoozePending);

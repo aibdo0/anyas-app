@@ -1756,6 +1756,7 @@ function syncAndroidNotificationSettings() {
     prayersSyncedAt: Date.now(),
     adhanTimes: window.anyasAdhanTimes || null,
     autoAdhan: document.getElementById("autoAdhan")?.checked === true,
+    showAdhanScreen: localStorage.getItem("anyas_adhanScreen") === "true",
     adhanSound: !window.anyasAudioMuted,
     normalMuezzin: localStorage.getItem("anyas_normalMuezzin") || "default",
     fajrMuezzin: localStorage.getItem("anyas_fajrMuezzin") || "default",
@@ -2171,3 +2172,15 @@ function showAudioTestError(label, audio, error) {
   const status = document.getElementById("audioTestStatus");
   if (status) status.textContent = `تعذر تشغيل ${label} (${detail}). تحقق من ملف الصوت ومستوى صوت الوسائط.`;
 }
+
+
+// شاشة الأذان الاختيارية: مغلقة افتراضيًا، وتُحفظ على الجهاز فقط.
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.getElementById("adhanScreen");
+  if (!box) return;
+  box.checked = localStorage.getItem("anyas_adhanScreen") === "true";
+  box.addEventListener("change", () => {
+    try { localStorage.setItem("anyas_adhanScreen", box.checked ? "true" : "false"); } catch (_) {}
+    try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) {}
+  });
+});
