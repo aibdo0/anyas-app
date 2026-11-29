@@ -424,3 +424,4 @@
 .reminder-level-seg button[aria-checked="true"] { background: linear-gradient(160deg, #d4b36f, #c49a55); color: #2a1e0a; }
 .reminder-level-control .rl-copy strong { display: block !important; font-size: 15px; font-weight: 800; color: var(--ink); }
 .reminder-level-control .rl-copy small { display: block !important; }
+.reminder-level-control .rl-current { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(196,154,85,.14); color: var(--ink); font-size: 12.5px; line-height: 1.8; }

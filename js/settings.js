@@ -14,17 +14,24 @@
 const ANYAS_REMINDER_LEVELS = { low: 35, mid: 65, high: 100 };
 function anyasReminderLevelKey() {
   const saved = localStorage.getItem("anyas_reminderLevel");
-  if (ANYAS_REMINDER_LEVELS[saved]) return saved;
-  // لم يُختر مستوى بعد: أقرب مستوى لما كان يُستخدم (شريط الصوت القديم) كي لا يتغير الصوت فجأة.
-  const old = Number(localStorage.getItem("anyas_adhanVolume"));
-  const v = Number.isFinite(old) && localStorage.getItem("anyas_adhanVolume") !== null ? old : 100;
-  return Object.keys(ANYAS_REMINDER_LEVELS).reduce((best, k) => Math.abs(ANYAS_REMINDER_LEVELS[k] - v) < Math.abs(ANYAS_REMINDER_LEVELS[best] - v) ? k : best, "high");
+  return ANYAS_REMINDER_LEVELS[saved] ? saved : null;
 }
-function anyasReminderVolume() { return ANYAS_REMINDER_LEVELS[anyasReminderLevelKey()]; }
+// قبل اختيار مستوى: يبقى الصوت كما كان فعليًا (قيمة الشريط القديم) فلا يعلو فجأة.
+function anyasLegacyReminderVolume() {
+  const raw = localStorage.getItem("anyas_adhanVolume");
+  const n = raw === null ? 100 : Number(raw);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 100;
+}
+function anyasReminderVolume() {
+  const k = anyasReminderLevelKey();
+  return k ? ANYAS_REMINDER_LEVELS[k] : anyasLegacyReminderVolume();
+}
 window.anyasReminderVolume = anyasReminderVolume;
 function anyasPaintReminderLevel() {
   const k = anyasReminderLevelKey();
   document.querySelectorAll("[data-rlevel]").forEach(b => b.setAttribute("aria-checked", b.dataset.rlevel === k ? "true" : "false"));
+  const cur = document.getElementById("reminderLevelCurrent");
+  if (cur) { cur.hidden = !!k; cur.textContent = k ? "" : "الحالي: " + String(anyasLegacyReminderVolume()).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "٪ (مستوى مخصص). اختر مستوى ليستبدله."; }
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rlevel]");
