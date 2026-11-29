@@ -10,6 +10,38 @@
 // مشغل الأذان الرئيسي
 // =====================================================
 
+
+const ANYAS_REMINDER_LEVELS = { low: 35, mid: 65, high: 100 };
+function anyasReminderLevelKey() {
+  const saved = localStorage.getItem("anyas_reminderLevel");
+  return ANYAS_REMINDER_LEVELS[saved] ? saved : null;
+}
+// قبل اختيار مستوى: يبقى الصوت كما كان فعليًا (قيمة الشريط القديم) فلا يعلو فجأة.
+function anyasLegacyReminderVolume() {
+  const raw = localStorage.getItem("anyas_adhanVolume");
+  const n = raw === null ? 100 : Number(raw);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 100;
+}
+function anyasReminderVolume() {
+  const k = anyasReminderLevelKey();
+  return k ? ANYAS_REMINDER_LEVELS[k] : anyasLegacyReminderVolume();
+}
+window.anyasReminderVolume = anyasReminderVolume;
+function anyasPaintReminderLevel() {
+  const k = anyasReminderLevelKey();
+  document.querySelectorAll("[data-rlevel]").forEach(b => b.setAttribute("aria-checked", b.dataset.rlevel === k ? "true" : "false"));
+  const cur = document.getElementById("reminderLevelCurrent");
+  if (cur) { cur.hidden = !!k; cur.textContent = k ? "" : "الحالي: " + String(anyasLegacyReminderVolume()).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "٪ (مستوى مخصص). اختر مستوى ليستبدله."; }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rlevel]");
+  if (!b) return;
+  try { localStorage.setItem("anyas_reminderLevel", b.dataset.rlevel); } catch (_) {}
+  anyasPaintReminderLevel();
+  try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) {}
+});
+document.addEventListener("DOMContentLoaded", anyasPaintReminderLevel);
+
 function setupAdhan() {
 
   const button =
@@ -255,9 +287,9 @@ function setupAdhanSettings() {
       if (audioTestStopTimer) window.clearTimeout(audioTestStopTimer);
       stopOtherAudioPreviews(testNotificationButton);
       stopAllAudioExcept(null);
-      const masterVolume = window.anyasAudioMuted ? 0 : (volume ? Number(volume.value) : initialVolume);
+      const masterVolume = window.anyasAudioMuted ? 0 : anyasReminderVolume();
       if (masterVolume <= 0) {
-        if (audioTestStatus) audioTestStatus.textContent = "مستوى الصوت الموحد صفر؛ ارفعه أولًا.";
+        if (audioTestStatus) audioTestStatus.textContent = "الصوت مكتوم؛ ألغِ الكتم أولًا.";
         return;
       }
       const morningVoice = localStorage.getItem("anyas_morningWardVoice") === "ahmed" ? "adhkar-morning-ahmed-al-nafis.mp3" : "adhkar-morning-mishary-alafasy.mp3";
@@ -1700,9 +1732,7 @@ function syncAndroidNotificationSettings() {
     const match = raw && String(raw).match(/(\d{1,2}:\d{2})/);
     if (match) prayers[key] = match[1].padStart(5, "0");
   });
-  const storedVolume = localStorage.getItem("anyas_adhanVolume");
-  const parsedVolume = storedVolume === null ? 100 : Number(storedVolume);
-  const masterVolume = Number.isFinite(parsedVolume) ? Math.max(0, Math.min(100, parsedVolume)) : 100;
+  const masterVolume = anyasReminderVolume();
   const schedules = {};
   Object.entries(ANYAS_REMINDER_SCHEDULE_CONFIG).forEach(([id]) => {
     const modeControl = document.querySelector(`[data-reminder-schedule-mode="${id}"]`);

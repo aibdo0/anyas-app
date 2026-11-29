@@ -1,0 +1,21 @@
+#page-saved .sv-tabs { display: flex; gap: 6px; margin: 6px 16px 12px; padding: 4px; border-radius: 14px; background: rgba(160,130,90,.12); }
+#page-saved .sv-tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: #7a6a4f; font: inherit; font-size: 13px; font-weight: 700; }
+#page-saved .sv-tabs button.is-on { background: #fffaf0; color: #7a5a30; box-shadow: 0 1px 3px rgba(80,60,20,.15); }
+#page-saved .sv-list { display: grid; gap: 10px; padding: 0 16px 14px; }
+#page-saved .sv-card { background: #fffaf0; border: 1px solid #e6dfd2; border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; }
+#page-saved .sv-text { margin: 0; font-family: 'Scheherazade New', 'Amiri', serif; font-size: 20px; line-height: 1.9; color: #1d1a12; }
+#page-saved .sv-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#page-saved .sv-src { color: #7a6a4f; font-size: 12px; }
+#page-saved .sv-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+#page-saved .sv-acts button { min-height: 34px; padding: 0 12px; border: 1px solid #e0d3b8; border-radius: 10px; background: transparent; color: #7a5a30; font: inherit; font-size: 12px; font-weight: 700; }
+#page-saved .sv-acts .sv-del { margin-inline-start: auto; color: #9b4c4c; border-color: rgba(155,76,76,.28); }
+#page-saved .sv-empty { margin: 18px 16px; padding: 18px; text-align: center; color: #7a6a4f; font-size: 13px; line-height: 1.9; border: 1px dashed #d9ccb0; border-radius: 16px; }
+#page-saved .sv-note { margin: 0 16px 24px; color: #8a7a5c; font-size: 11px; line-height: 1.8; }
+:root[data-theme="dark"] #page-saved .sv-tabs { background: rgba(255,255,255,.06); }
+:root[data-theme="dark"] #page-saved .sv-tabs button { color: #b9ad94; }
+:root[data-theme="dark"] #page-saved .sv-tabs button.is-on { background: #2a2118; color: #e3bf84; box-shadow: none; }
+:root[data-theme="dark"] #page-saved .sv-card { background: #1e1912; border-color: #3a2f20; }
+:root[data-theme="dark"] #page-saved .sv-text { color: #f4ead8; }
+:root[data-theme="dark"] #page-saved .sv-src, :root[data-theme="dark"] #page-saved .sv-empty, :root[data-theme="dark"] #page-saved .sv-note { color: #b9ad94; }
+:root[data-theme="dark"] #page-saved .sv-acts button { border-color: #4a3b27; color: #e3bf84; }
+:root[data-theme="dark"] #page-saved .sv-acts .sv-del { color: #e09a9a; border-color: rgba(224,154,154,.3); }

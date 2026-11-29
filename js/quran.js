@@ -728,5 +728,14 @@
       if (rs) openPage(Number(rs.dataset.page));
     });
   }
+  window.anyasQuranOpenVerse = function (s1, a1) {
+    return load().then(function () {
+      if (typeof window.goToPage === "function") window.goToPage("quran");
+      setTimeout(function () { goVerse(s1, a1); }, 60);
+    });
+  };
+  window.anyasQuranVerseText = function (s1, a1) { return window.ANIAS_QURAN ? plainVerse(s1, a1) : ""; };
+  window.anyasQuranRefLabel = function (key) { return window.ANIAS_QURAN ? refLabel(key) : key; };
+  window.anyasQuranLoad = load;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

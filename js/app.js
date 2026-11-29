@@ -331,6 +331,7 @@ function goToPage(pageId) {
     "privacy",
     "worship",
     "names",
+    "saved",
     "radio",
     "prayer-schedule"
   ].includes(pageId) ? "more" : pageId === "mosques" ? (document.getElementById("mosquesBackButton")?.dataset.returnTo === "more" ? "more" : "home") : pageId === "city-picker" ? "home" : pageId === "tasbeeh" ? "tasks" : pageId === "qibla" ? (document.getElementById("qiblaBackButton")?.dataset.returnTo === "more" ? "more" : "home") : pageId;
@@ -706,6 +707,7 @@ async function setupDailyHadith() {
   const id = ids[day - 1];
   if (!id) return;
   const cacheKey = `anyas_hadith_${id}`;
+  textElement.dataset.hid = String(id);
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
     if (cached?.hadeeth) {
