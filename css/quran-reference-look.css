@@ -16,3 +16,9 @@ html:root[data-theme] body #page-quran:not(.quran-plain) .quran-page::before, ht
 html:root[data-theme] body #page-quran:not(.quran-plain) .quran-page { padding: 6px 12px 4px !important; }
 html:root[data-theme] body #page-quran:not(.quran-plain) .quran-pills { margin-top: 4px !important; }
 html:root[data-theme] body #page-quran .quran-text { font-size: 26px !important; }
+html:root[data-theme] body #page-quran .quran-text { font-size: 21.5px !important; line-height: 1.8 !important; }
+html:root[data-theme] body #page-quran .quran-pills { flex-direction: row-reverse !important; margin: 0 6px 2px !important; }
+html:root[data-theme] body #page-quran .quran-pill { font-size: 13px !important; }
+html:root[data-theme] body #page-quran .quran-pageno { margin-top: 4px !important; }
+html:root[data-theme] body #page-quran .quran-end { font-size: .66em !important; }
+html:root[data-theme] body #page-quran .quran-text { text-align-last: center !important; }
