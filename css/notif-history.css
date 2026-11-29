@@ -24,7 +24,6 @@ html:root[data-theme="dark"] body .page#page-notif-log:not(#page-home):not(#page
 #page-notif-log .nh-list { display: grid; gap: 8px; padding: 0 2px; }
 #page-notif-log .nh-day { margin: 10px 2px 0; color: #8a5f1e; font-size: 12.5px; font-weight: 800; }
 #page-notif-log .nh-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: start; padding: 12px 14px; border: 1px solid #e6dfd2; border-radius: 14px; background: #fffaf0; position: relative; }
-#page-notif-log .nh-item.is-new::before { content: ""; position: absolute; top: 14px; inset-inline-start: -4px; width: 8px; height: 8px; border-radius: 50%; background: #c49a55; }
 #page-notif-log .nh-title { grid-column: 1; margin: 0; font-size: 15px; font-weight: 800; color: #2b2418; }
 #page-notif-log .nh-time { grid-column: 2; grid-row: 1; color: #8a7b60; font-size: 12px; white-space: nowrap; }
 #page-notif-log .nh-body { grid-column: 1 / span 2; margin: 2px 0 0; color: #5d513c; font-size: 13.5px; line-height: 1.9; }

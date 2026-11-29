@@ -159,8 +159,8 @@ public class WebViewShots {
         js(a, "window.goToPage('more');"); Thread.sleep(800);
         tap(a, "[data-more-go=notif-log]"); Thread.sleep(1500);
         shot(c, "n2-populated.png");
-        n.append("cards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append(" newDots=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item.is-new').length)")).append('\n');
-        n.append("readAfterOpen=").append(jsRet(a, "String(JSON.parse(window.AnyasAndroid.getNotificationHistory()).every(function(x){return x.read}))")).append('\n');
+        n.append("cards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
+        n.append("unreadStillUnreadAfterOpen=").append(jsRet(a, "String(JSON.parse(window.AnyasAndroid.getNotificationHistory()).every(function(x){return !x.read}))")).append('\n');
         tap(a, "#nhList [data-nh-del]"); Thread.sleep(800);
         n.append("afterDeleteCards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
         shot(c, "n3-after-delete.png");
