@@ -80,6 +80,8 @@
     });
   }
   document.addEventListener("click", function (e) { if (e.target.closest('[data-more-go="radio"]')) render(); });
+  // Card X (explicit stop) releases the live stream so no transfer or reconnect continues.
+  document.addEventListener("anyas:mediastop", function () { if (active || retryTimer !== null || (audio && audio.getAttribute("src"))) stop(); });
   // Leaving the radio page while a reconnect is pending cancels it, so nothing restarts later.
   function hookLeave() {
     var g = window.goToPage;

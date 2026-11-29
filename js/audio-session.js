@@ -99,6 +99,7 @@
     if (cmd === "stop") {
       stopTick();
       allMedia().forEach(function (m) { try { if (!m.paused) m.pause(); m.currentTime = 0; } catch (x) { /* ignore */ } });
+      try { document.dispatchEvent(new Event("anyas:mediastop")); } catch (x) { /* ignore */ }
       var s0 = bridge(); if (s0 && s0.mediaStop) s0.mediaStop();
       current = null;
       return;
