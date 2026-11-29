@@ -2032,7 +2032,7 @@ function reorderSettingsGroups() {
     general.remove();
   }
   regroupSettingsRows();
-  const order = ["الصلاة والمتابعة", "الإشعارات", "الصوت والتنبيهات", "المظهر والعرض", "بياناتك"];
+  const order = ["الصلاة والمتابعة", "الإشعارات", "الصوت والتنبيهات", "المظهر والعرض", "النسخ الاحتياطي"];
   const first = byLabel(order[0]);
   if (!first || !first.parentElement) return;
   const parent = first.parentElement;
