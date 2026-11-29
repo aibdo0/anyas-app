@@ -2151,7 +2151,6 @@ data-audio="fajrAudio"
     <div class="brand">الإذاعة</div>
     <div class="date">بث مباشر عبر الإنترنت</div>
   </header>
-  <p class="rd-intro">يتطلب اتصالًا بالإنترنت. عند التشغيل يتصل التطبيق بخادم البث التابع لموقع MP3Quran، ولا يبدأ شيء تلقائيًا. يمكنك الإيقاف من هنا أو من إشعار التشغيل. قد يتعذّر بث بعض القنوات أحيانًا.</p>
   <div class="rd-list" id="radioList"></div>
   <audio id="radioAudio" preload="none"></audio>
   <p class="rd-source">المصدر: MP3Quran (mp3quran.net). أنياس لا يراجع ما يُبث، ويُنقل الصوت كما يصل من المصدر.</p>
@@ -2415,7 +2414,7 @@ type="button"
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.info("Service Worker غير متاح:", error.message)));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(error => console.info("Service Worker غير متاح:", error.message)));
   }
   (() => {
     const banner = document.getElementById("pwaStatusBanner");

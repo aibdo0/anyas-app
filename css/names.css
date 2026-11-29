@@ -10,3 +10,24 @@ html:root[data-theme="dark"] #page-names .nm-card { background: #1b1c1f; border-
 html:root[data-theme="dark"] #page-names .nm-chip { background: #2a2418; color: #d4b36f; }
 html:root[data-theme="dark"] #page-names .nm-verse { color: #efe7d6; }
 html:root[data-theme="dark"] #page-names .nm-intro, html:root[data-theme="dark"] #page-names .nm-ref, html:root[data-theme="dark"] #page-names .nm-source { color: #a89a7f; }
+
+/* هيدر مهني خفيف: عنوان كبير، سطر وصف، وزر رجوع صغير بدل البطاقة الكبيرة */
+html:root[data-theme] body #page-names .plain-header {
+  min-height: 0 !important; margin: 0 0 14px !important; padding: 6px 2px 14px !important;
+  display: grid !important; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; position: relative;
+}
+html:root[data-theme] body #page-names .plain-header::after { display: none !important; }
+html:root[data-theme] body #page-names .plain-header::before { content: ""; position: absolute; right: 2px; bottom: -1px; width: 56px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #c49a55, #d4b36f); }
+html:root[data-theme] body #page-names .plain-header .brand { grid-column: 1; grid-row: 1; margin: 0; padding: 0; text-align: right; font-size: 25px !important; font-weight: 900; color: var(--ink) !important; }
+html:root[data-theme] body #page-names .plain-header .brand::before { display: none !important; content: none !important; }
+html:root[data-theme] body #page-names .plain-header .date { grid-column: 1; grid-row: 2; margin: 3px 0 0 !important; text-align: right; font-size: 12.5px !important; font-weight: 500; color: var(--muted) !important; }
+html:root[data-theme] body #page-names .plain-header .back-button {
+  grid-column: 2; grid-row: 1 / span 2; position: static !important; width: auto; min-height: 36px; padding: 0 13px !important; border-radius: 999px !important;
+  border: 1px solid var(--line) !important; background: var(--surface) !important; color: var(--gold-dark) !important; font-size: 12.5px; font-weight: 800; box-shadow: none !important;
+}
+:root[data-theme="dark"] #page-names .plain-header .back-button { color: #e3c98f !important; }
+html:root[data-theme] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .brand { color: #2b2418 !important; }
+html:root[data-theme] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .date { color: #7a6a4f !important; }
+html:root[data-theme="dark"] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .brand { color: #f4ecdc !important; }
+html:root[data-theme="dark"] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .date { color: #b8ad98 !important; }

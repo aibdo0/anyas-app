@@ -108,7 +108,9 @@ function updateAppVersionLabels() {
 
 function hasPriorAniasUse() {
   try {
-    return Object.keys(localStorage).some(key => key.startsWith("anyas_") && key !== "anyas_onboarding_completed");
+    // مفاتيح يكتبها التطبيق نفسه عند أول تشغيل قبل هذا الفحص ليست استخدامًا سابقًا.
+    const appInit = new Set(["anyas_onboarding_completed", "anyas_prayer_tracking", "anyas_prayer_tracking_hijri_migrated"]);
+    return Object.keys(localStorage).some(key => key.startsWith("anyas_") && !appInit.has(key));
   } catch (error) {
     return false;
   }
