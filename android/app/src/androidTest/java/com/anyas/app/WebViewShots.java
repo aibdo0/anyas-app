@@ -146,8 +146,9 @@ public class WebViewShots {
         js(a, "window.confirm=function(){return true;};window.AnyasAndroid.clearNotificationHistory();");
         StringBuilder n = new StringBuilder();
         n.append("emptyBefore=").append(jsRet(a, "window.AnyasAndroid.getNotificationHistory()")).append('\n');
-        tap(a, ".nav-item[data-page=more]"); Thread.sleep(1200);
-        tap(a, "[data-more-go=notif-log]"); Thread.sleep(1500);
+        shot(c, "n0-home-bell.png");
+        tap(a, "#notifLogButton"); Thread.sleep(1500);
+        n.append("openedFromHomeBellActive=").append(jsRet(a, "String(document.getElementById('page-notif-log').classList.contains('active'))")).append('\n');
         shot(c, "n1-empty.png");
         // real receiver path: the same broadcast the alarm manager sends for a scheduled reminder, no sound
         String[][] alerts = {{"notifyWardMorning", "أذكار الصباح", "حان وقت أذكار الصباح. افتح أنياس للتفاصيل."}, {"notifyHadith", "حديث اليوم", "إنما الأعمال بالنيات"}, {"notifyDailyAyah", "آية اليوم", "افتح أنياس لقراءة آية اليوم."}};
@@ -156,8 +157,9 @@ public class WebViewShots {
             Thread.sleep(1200);
         }
         n.append("afterBroadcasts=").append(jsRet(a, "window.AnyasAndroid.getNotificationHistory()")).append('\n');
-        js(a, "window.goToPage('more');"); Thread.sleep(800);
-        tap(a, "[data-more-go=notif-log]"); Thread.sleep(1500);
+        tap(a, "#nhBack"); Thread.sleep(900);
+        n.append("backFromBellHomeActive=").append(jsRet(a, "String(document.getElementById('page-home').classList.contains('active'))")).append('\n');
+        tap(a, "#notifLogButton"); Thread.sleep(1500);
         shot(c, "n2-populated.png");
         n.append("cards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
         n.append("unreadStillUnreadAfterOpen=").append(jsRet(a, "String(JSON.parse(window.AnyasAndroid.getNotificationHistory()).every(function(x){return !x.read}))")).append('\n');
@@ -168,6 +170,11 @@ public class WebViewShots {
         tap(a, "#nhList [data-nh-del]"); Thread.sleep(800);
         n.append("afterDeleteCards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
         shot(c, "n3-after-delete.png");
+        tap(a, "#nhBack"); Thread.sleep(900);
+        tap(a, ".nav-item[data-page=more]"); Thread.sleep(1000);
+        tap(a, "[data-more-go=notif-log]"); Thread.sleep(1200);
+        tap(a, "#nhBack"); Thread.sleep(900);
+        n.append("backFromMoreEntryMoreActive=").append(jsRet(a, "String(document.getElementById('page-more').classList.contains('active'))")).append('\n');
         note(c, "n-flow.txt", n.toString());
     }
     @Test public void shots() throws Exception {

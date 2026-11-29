@@ -45,10 +45,13 @@
     list.innerHTML = html;
     note.textContent = "يُحفظ آخر ١٠٠ إشعار على هذا الجهاز فقط.";
   }
+  var origin = "home";
   function init() {
     var page = $("page-notif-log"); if (!page) return;
     document.addEventListener("click", function (e) {
-      if (e.target.closest('[data-more-go="notif-log"]')) { setTimeout(render, 60); return; }
+      if (e.target.closest('[data-more-go="notif-log"]')) { origin = "more"; setTimeout(render, 60); return; }
+      if (e.target.closest("[data-open-notif-log]")) { origin = "home"; if (typeof window.goToPage === "function") window.goToPage("notif-log"); setTimeout(render, 60); return; }
+      if (e.target.closest("#nhBack")) { if (typeof window.goToPage === "function") window.goToPage(origin === "more" ? "more" : "home"); return; }
       var d = e.target.closest("[data-nh-del]");
       if (d && bridge() && bridge().deleteNotificationHistoryItem) { bridge().deleteNotificationHistoryItem(d.closest(".nh-item").dataset.id); render(); return; }
       if (e.target.closest("#nhClear") && bridge() && bridge().clearNotificationHistory) { if (window.confirm("مسح كل الإشعارات من السجل؟")) { bridge().clearNotificationHistory(); render(); } }
