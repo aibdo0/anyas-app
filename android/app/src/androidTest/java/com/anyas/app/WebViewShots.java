@@ -186,6 +186,30 @@ public class WebViewShots {
         Thread.sleep(1200); shot(c, "wv-28-reminder-level-after-reload.png");
         String lv1 = jsRet(a, "(function(){var m=document.querySelector('[data-rlevel=mid]');return JSON.stringify({vol:localStorage.getItem('anyas_adhanVolume'),slider:(document.getElementById('adhanVolume')||{}).value,lvl:localStorage.getItem('anyas_reminderLevel'),midChecked:m&&m.getAttribute('aria-checked'),eff:typeof window.anyasReminderVolume==='function'?window.anyasReminderVolume():null});})()");
         note(c, "wv-reminder-persist.txt", "beforePick=" + lv0 + "\nafterPickAndReload=" + lv1);
+        // ayah save via the real Quran verse sheet, then the saved list ayah tab
+        js(a, "window.confirm=function(){return true;};localStorage.removeItem('anyas_quran_favs');(function(){var b=document.querySelector('.nav-item[data-page=quran]');if(b)b.click();})()");
+        Thread.sleep(3500);
+        js(a, "(function(){var b=document.getElementById('quranBackdrop');if(b)b.click();var e=document.querySelector('.quran-ayah[data-s=\"1\"][data-a=\"2\"]');if(e)e.click();})()");
+        Thread.sleep(1500); shot(c, "wv-29-quran-verse-sheet.png");
+        js(a, "(function(){var f=document.getElementById('quranFav');if(f)f.click();})()");
+        Thread.sleep(800); shot(c, "wv-30-quran-verse-starred.png");
+        String favState = jsRet(a, "(function(){var f=document.getElementById('quranFav');return JSON.stringify({pressed:f&&f.getAttribute('aria-pressed'),favs:localStorage.getItem('anyas_quran_favs')});})()");
+        js(a, "window.goToPage('saved');window.scrollTo(0,0);");
+        Thread.sleep(2500);
+        js(a, "(function(){var t=document.querySelector('#savedTabs [data-sv=ayah]');if(t)t.click();})()");
+        Thread.sleep(1500); shot(c, "wv-31-saved-ayah-populated.png");
+        String ayList = jsRet(a, "(function(){var c=document.querySelector('#savedList .sv-card');return JSON.stringify({cards:document.querySelectorAll('#savedList .sv-card').length,tabs:document.getElementById('savedTabs').innerText,text:c?c.querySelector('.sv-text').textContent.slice(0,80):null,src:c?c.querySelector('.sv-src').textContent:null});})()");
+        js(a, "(function(){var b=document.querySelector('#savedList [data-sa=del]');if(b)b.click();})()");
+        Thread.sleep(1000);
+        String ayDel = jsRet(a, "(function(){return JSON.stringify({cards:document.querySelectorAll('#savedList .sv-card').length,favs:localStorage.getItem('anyas_quran_favs'),tabs:document.getElementById('savedTabs').innerText});})()");
+        note(c, "wv-ayah-save-flow.txt", "afterStar=" + favState + "\ninSaved=" + ayList + "\nafterRemove=" + ayDel);
+        // corrected after-adhan dua sheet
+        js(a, "window.goToPage('tasks');window.scrollTo(0,0);");
+        Thread.sleep(2000);
+        js(a, "(function(){var b=document.querySelector('[data-adhan-dua]');if(b){b.scrollIntoView({block:'center'});b.click();}})()");
+        Thread.sleep(1500); shot(c, "wv-32-after-adhan-dua-fixed.png");
+        note(c, "wv-dua-sheet-fixed.txt", jsRet(a, "(function(){var w=document.getElementById('ywSheet');return JSON.stringify({sheet:!!w,small:w&&w.querySelector('small')?w.querySelector('small').textContent:null,head:w?w.innerText.slice(0,80):null});})()"));
+        js(a, "(function(){var w=document.getElementById('ywSheet');if(w)w.remove();})()");
         js(a, "window.goToPage('more');");
         Thread.sleep(1000);
         js(a, "(function(){var b=document.querySelector('[data-more-go=\"radio\"]');if(b)b.click();})()");
