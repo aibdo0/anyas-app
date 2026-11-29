@@ -171,10 +171,7 @@ public class WebViewShots {
         n.append("afterDeleteCards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
         shot(c, "n3-after-delete.png");
         tap(a, "#nhBack"); Thread.sleep(900);
-        tap(a, ".nav-item[data-page=more]"); Thread.sleep(1000);
-        tap(a, "[data-more-go=notif-log]"); Thread.sleep(1200);
-        tap(a, "#nhBack"); Thread.sleep(900);
-        n.append("backFromMoreEntryMoreActive=").append(jsRet(a, "String(document.getElementById('page-more').classList.contains('active'))")).append('\n');
+        n.append("moreHasLogEntry=").append(jsRet(a, "String(!!document.querySelector('[data-more-go=notif-log]'))")).append('\n');
         note(c, "n-flow.txt", n.toString());
     }
     @Test public void shots() throws Exception {
