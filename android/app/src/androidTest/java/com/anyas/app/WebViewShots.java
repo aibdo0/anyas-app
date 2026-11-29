@@ -82,7 +82,7 @@ public class WebViewShots {
         Thread.sleep(1000);
         js(a, "(function(){var b=document.querySelector('[data-more-go=\\"radio\\"]');if(b)b.click();})()");
         Thread.sleep(2000); shot(c, "wv-13-radio.png");
-        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\\"alanbiya\\"] button');if(b)b.click();})()");
+        js(a, "(function(){var b=document.querySelector('.rd-row[data-slug=\\"mix\\"] button');if(b)b.click();})()");
         Thread.sleep(9000);
         js(a, "window.scrollBy(0,600);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=600;})");
         Thread.sleep(800); shot(c, "wv-14-radio-playing.png");

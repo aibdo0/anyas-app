@@ -13,12 +13,6 @@
       ["محمد صديق المنشاوي", "mohammed_siddiq_alminshawi"],
       ["عبدالباسط عبدالصمد", "abdulbasit_abdulsamad"],
       ["منوّعة لمختلف القراء", "mix"]
-    ]],
-    ["برامج مسموعة (كما تسمّيها الجهة المصدر)", [
-      ["في ظلال السيرة النبوية", "fi_zilal_alsiyra"],
-      ["المختصر في السيرة النبوية", "almukhtasar_fi_alsiyra"],
-      ["قصص الأنبياء", "alanbiya"],
-      ["المختصر في تفسير القرآن الكريم", "mukhtasartafsir"]
     ]]
   ];
   var api = { GROUPS: GROUPS, BASE: BASE };
