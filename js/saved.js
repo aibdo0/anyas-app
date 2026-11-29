@@ -42,11 +42,12 @@
       b.textContent = { ayah: "الآيات", hadith: "الأحاديث", dua: "الأدعية" }[b.dataset.sv] + " (" + arNum(data[b.dataset.sv].length) + ")";
     });
     if (!list.length) {
-      box.innerHTML = '<p class="sv-empty">' + ({
-        ayah: "لا توجد آيات محفوظة بعد. افتح آية في المصحف ثم اضغط النجمة، أو احفظ آية «زاد يومك».",
-        hadith: "لا توجد أحاديث محفوظة بعد. اضغط «حفظ» على الحديث في «زاد يومك».",
-        dua: "لا توجد أدعية محفوظة بعد. اضغط «حفظ» على الدعاء في «زاد يومك»."
-      }[tab]) + "</p>";
+      var msg = {
+        ayah: ["لا توجد آيات محفوظة", "افتح آية في المصحف ثم اضغط النجمة، أو احفظ آية «زاد يومك»."],
+        hadith: ["لا توجد أحاديث محفوظة", "اضغط «حفظ» على الحديث في «زاد يومك»."],
+        dua: ["لا توجد أدعية محفوظة", "اضغط «حفظ» على الدعاء في «زاد يومك»."]
+      }[tab];
+      box.innerHTML = '<div class="sv-empty"><span class="sv-empty-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></span><strong>' + msg[0] + '</strong><p>' + msg[1] + '</p></div>';
       return;
     }
     box.innerHTML = list.map(function (it, i) {
@@ -55,7 +56,7 @@
         var x = ayahText(it); t = x.text; ref = x.ref; id = it.key;
         open = '<button type="button" data-sa="open">افتح في المصحف</button>';
       } else { t = it.text; ref = it.src; id = it.id; }
-      return '<article class="sv-card" data-i="' + i + '"><p class="sv-text is-clamped"' + (tab === "ayah" ? ' lang="ar"' : "") + ">" + esc(t || "…") + '</p><span class="sv-src">' + esc(ref) + '</span><div class="sv-acts">' + open +
+      return '<article class="sv-card" data-i="' + i + '"><span class="sv-src">' + esc(ref) + '</span><p class="sv-text is-clamped"' + (tab === "ayah" ? ' lang="ar"' : "") + ">" + esc(t || "…") + '</p><div class="sv-acts">' + open +
         '<button type="button" data-sa="copy">نسخ</button><button type="button" data-sa="more">قراءة</button><button type="button" data-sa="del" class="sv-del">إزالة</button></div></article>';
     }).join("");
   }
