@@ -60,9 +60,11 @@ public class WebViewShots {
                 + "localStorage.setItem('anyas_fajr40',JSON.stringify({start:k(10),done:[1,2,3,5,10]}));location.reload();})()");
         Thread.sleep(6000);
         js(a, "(function(){var h=document.getElementById('welcomeStart')||document.querySelector('[data-welcome-start],.welcome-start');if(h)h.click();document.querySelector('.nav-item[data-page=\"quran\"]').click();})()");
-        Thread.sleep(2000);
-        js(a, "(function(){var g=document.getElementById('quranTbIndex');if(g)g.click();})()");
-        Thread.sleep(1500); shot(c, "wv-7-khatma-day4.png");
+        Thread.sleep(4000);
+        js(a, "(function(){var g=document.getElementById('quranTbIndex')||document.getElementById('quranTbPage');if(g)g.click();})()");
+        Thread.sleep(2500);
+        js(a, "(function(){var l=document.getElementById('quranListView');if(l&&l.hidden){var g=document.getElementById('quranTbIndex');if(g)g.click();}})()");
+        Thread.sleep(2500); shot(c, "wv-7-khatma-day4.png");
         js(a, "(function(){var b=document.getElementById('quranBackdrop');if(b)b.click();window.goToPage('worship');})()");
         Thread.sleep(2000); shot(c, "wv-8-fajr40-day11.png");
         js(a, "(function(){function k(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}"
