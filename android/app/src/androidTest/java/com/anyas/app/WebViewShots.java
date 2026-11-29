@@ -116,6 +116,17 @@ public class WebViewShots {
         Thread.sleep(3500); shot(c, "wv-11-names.png");
         js(a, "window.scrollBy(0,1300);document.querySelectorAll('.page.active').forEach(function(e){e.scrollTop+=1300;})");
         Thread.sleep(1200); shot(c, "wv-12-names-scrolled.png");
+        js(a, "window.goToPage('tasks');window.scrollTo(0,0);");
+        Thread.sleep(2000);
+        js(a, "(function(){var t=document.getElementById('ywTl');if(t)t.scrollIntoView({block:'center'});})()");
+        Thread.sleep(1200); shot(c, "wv-16-yawm-stations.png");
+        js(a, "window.goToPage('settings');window.scrollTo(0,0);");
+        Thread.sleep(1500);
+        for (int gi = 0; gi < 5; gi++) {
+            js(a, "(function(i){var ts=document.querySelectorAll('#page-settings .settings-section-toggle');ts.forEach(function(t,k){var open=t.getAttribute('aria-expanded')==='true';if(k===i&&!open)t.click();if(k!==i&&open)t.click();});if(ts[i])ts[i].scrollIntoView({block:'start'});})(" + gi + ")");
+            Thread.sleep(1200); shot(c, "wv-17-settings-" + gi + ".png");
+        }
+        jsRet(a, "(function(){return String(!!document.getElementById('page-prayer-report'))+'|'+document.querySelectorAll('#page-settings .settings-section-toggle').length;})()");
         js(a, "window.goToPage('more');");
         Thread.sleep(1000);
         js(a, "(function(){var b=document.querySelector('[data-more-go=\"radio\"]');if(b)b.click();})()");

@@ -321,7 +321,6 @@ function goToPage(pageId) {
     "settings",
     "about",
     "privacy",
-    "prayer-report",
     "worship",
     "names",
     "radio",
@@ -369,9 +368,6 @@ function setupQuickActions() {
         const backButton = document.getElementById("qiblaBackButton");
         if (backButton) backButton.dataset.returnTo = "more";
         goToPage("qibla");
-      } else if (destination === "prayer-report") {
-        goToPage("prayer-report");
-        updatePrayerReport("week");
       } else {
         goToPage(destination);
       }
@@ -1970,6 +1966,56 @@ function setupSettingsSectionTabs() {
   reorderSettingsGroups();
 }
 
+// كل إعداد في مجموعته: الموقع وحساب المواقيت معًا، الإشعارات واختبارها معًا،
+// الأذان وأصواته معًا، والعرض (اللغة وتنسيق الوقت والتاريخ الهجري والاهتزاز) معًا.
+// المعرّفات والمعالجات كما هي؛ يتغير موضع العناصر فقط.
+function regroupSettingsRows() {
+  const panelOf = (label) => {
+    const t = [...document.querySelectorAll("#page-settings .settings-section-toggle")].find((x) => x.textContent.trim() === label);
+    return t && document.getElementById(t.getAttribute("aria-controls"));
+  };
+  const row = (id) => document.getElementById(id)?.closest(".setting-row");
+  const prayer = panelOf("الصلاة والمتابعة");
+  const notif = panelOf("الإشعارات");
+  const sound = panelOf("الصوت والتنبيهات");
+  const display = panelOf("المظهر والعرض");
+  try {
+    if (prayer) {
+      const loc = document.getElementById("refreshLocationButton")?.closest(".setting-row");
+      const first = prayer.firstElementChild;
+      if (loc && first && loc !== first) prayer.insertBefore(loc, first);
+      if (display) {
+        ["timeFormatSelect", "hijriDateAdjustment"].forEach((id) => { const r = row(id); if (r) display.appendChild(r); });
+      }
+    }
+    if (display) {
+      const lang = row("languageSelect"), tf = row("timeFormatSelect"), hj = row("hijriDateAdjustment"), vib = row("vibrationToggle");
+      [lang, tf, hj, vib].forEach((r) => { if (r) display.appendChild(r); });
+      const welcome = document.getElementById("previewWelcomeButton");
+      if (welcome) {
+        const wrap = document.createElement("div");
+        wrap.className = "setting-row settings-preview-row";
+        wrap.appendChild(welcome);
+        display.appendChild(wrap);
+      }
+    }
+    if (notif) {
+      const note = notif.querySelector(".notification-settings-note");
+      const ready = notif.querySelector(".notification-readiness");
+      const test = document.querySelector(".audio-test-panel");
+      if (ready && note) note.after(ready);
+      if (test && ready) ready.after(test);
+    }
+    if (sound) {
+      const card = sound.querySelector(".audio-group-card") || sound;
+      const optional = document.getElementById("optionalAudioManager");
+      if (optional && optional.parentElement) optional.parentElement.appendChild(optional);
+    }
+  } catch (error) {
+    console.warn("تعذر ترتيب الإعدادات:", error);
+  }
+}
+
 // ترتيب مجموعات الإعدادات حسب كثرة الاستخدام، ودمج الاهتزاز في «المظهر والعرض».
 // المعرّفات والمعالجات كما هي؛ يتغير موضع العناصر فقط.
 function reorderSettingsGroups() {
@@ -1985,6 +2031,7 @@ function reorderSettingsGroups() {
     generalPanel?.remove();
     general.remove();
   }
+  regroupSettingsRows();
   const order = ["الصلاة والمتابعة", "الإشعارات", "الصوت والتنبيهات", "المظهر والعرض", "بياناتك"];
   const first = byLabel(order[0]);
   if (!first || !first.parentElement) return;

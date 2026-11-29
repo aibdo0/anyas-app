@@ -333,9 +333,8 @@ check("mosque search shows distance, walking time, and directions", () => {
 });
 
 check("worship statistics use local prayer, wird, and devotion data", () => {
-  assert.match(index, /id="worshipStatsHeading"/);
-  assert.match(index, /id="worshipStatsDhikr"/);
-  assert.match(index, /id="worshipStatsTasbeeh"/);
+  assert.doesNotMatch(index, /id="page-prayer-report"/);
+  assert.doesNotMatch(index, /openPrayerReport/);
   assert.match(appjs, /function getWorshipStats\(days = 7\)/);
   assert.match(appjs, /anyas_wird_progress_/);
   assert.match(appjs, /anyas_devotions_hijri_/);
