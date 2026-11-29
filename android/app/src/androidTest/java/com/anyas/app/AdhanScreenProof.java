@@ -73,4 +73,20 @@ public class AdhanScreenProof {
         note(c, "a-flow.txt", n.toString());
         assertNotNull(stop);
     }
+
+    /** Layout preview of the redesigned screen: three prayer names. Screenshots only (the alarm logic is proven separately). */
+    @Test public void preview() throws Exception {
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        Context c = inst.getTargetContext();
+        String suffix = InstrumentationRegistry.getArguments().getString("suffix", "");
+        String[][] set = {{"Fajr", "حان وقت صلاة الفجر", "p-fajr"}, {"Dhuhr", "حان وقت صلاة الظهر", "p-dhuhr"}, {"Maghrib", "حان وقت صلاة المغرب", "p-maghrib"}};
+        for (String[] s : set) {
+            Intent i = new Intent(c, AdhanScreenActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("id", "adhan_" + s[0]).putExtra("title", s[1]).putExtra("body", "الأذان الآن.");
+            final Activity a = inst.startActivitySync(i);
+            Thread.sleep(1500);
+            shot(c, s[2] + suffix + ".png");
+            inst.runOnMainSync(a::finish);
+            Thread.sleep(600);
+        }
+    }
 }

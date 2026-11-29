@@ -114,6 +114,11 @@ jobs:
             mkdir -p render-out
             adb pull /sdcard/Android/data/com.anyas.app.adhantest/files/render/. render-out/ || true
             adb shell dumpsys notification --noredact | grep -i -A3 "adhan_screen" | head -30 > render-out/dumpsys-adhan.txt || true
+            adb shell am instrument -w -e class com.anyas.app.AdhanScreenProof#preview com.anyas.app.adhantest.test/androidx.test.runner.AndroidJUnitRunner | tee instrument-preview.txt || true
+            adb shell settings put system font_scale 1.5
+            adb shell am instrument -w -e class com.anyas.app.AdhanScreenProof#preview -e suffix _big com.anyas.app.adhantest.test/androidx.test.runner.AndroidJUnitRunner | tee -a instrument-preview.txt || true
+            adb shell settings put system font_scale 1.0
+            adb pull /sdcard/Android/data/com.anyas.app.adhantest/files/render/. render-out/ || true
             bash .github/scripts/adhan-alarm-proof.sh || true
       - uses: actions/upload-artifact@v5
         if: always()
