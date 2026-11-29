@@ -1,5 +1,6 @@
 package com.anyas.app;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -7,30 +8,38 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.SystemClock;
+import android.view.View;
 import android.widget.RemoteViews;
 import org.json.JSONObject;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Locale;
 
 public class PrayerWidgetProvider extends AppWidgetProvider {
+    static final String ACTION_UPDATE = "com.anyas.app.UPDATE_WIDGET";
     private static final String[] KEYS = {"Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"};
     private static final String[] NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
+    private static final int[] CELL = {R.id.widgetCellFajr, R.id.widgetCellSunrise, R.id.widgetCellDhuhr, R.id.widgetCellAsr, R.id.widgetCellMaghrib, R.id.widgetCellIsha};
+    private static final int[] CELL_NAME = {R.id.widgetCellNameFajr, R.id.widgetCellNameSunrise, R.id.widgetCellNameDhuhr, R.id.widgetCellNameAsr, R.id.widgetCellNameMaghrib, R.id.widgetCellNameIsha};
+    private static final int[] CELL_TIME = {R.id.widgetCellTimeFajr, R.id.widgetCellTimeSunrise, R.id.widgetCellTimeDhuhr, R.id.widgetCellTimeAsr, R.id.widgetCellTimeMaghrib, R.id.widgetCellTimeIsha};
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) update(context, manager, id);
     }
 
     @Override public void onEnabled(Context context) { updateAll(context); }
+
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction()) || "com.anyas.app.UPDATE_WIDGET".equals(intent.getAction())) updateAll(context);
+        String action = intent.getAction();
+        if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action) || ACTION_UPDATE.equals(action)) updateAll(context);
     }
 
     static void updateAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName component = new ComponentName(context, PrayerWidgetProvider.class);
-        for (int id : manager.getAppWidgetIds(component)) update(context, manager, id);
+        int[] ids = manager.getAppWidgetIds(component);
+        for (int id : ids) update(context, manager, id);
     }
 
     private static void update(Context context, AppWidgetManager manager, int id) {
@@ -38,42 +47,87 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         SharedPreferences prefs = context.getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE);
         String raw = prefs.getString("settings", "{}");
         String city = "مدينتك";
-        String prayerName = "افتح أنياس للإعداد";
-        String prayerTime = "--:--";
+        long[] when = new long[KEYS.length];
+        String[] text = new String[KEYS.length];
+        boolean haveTimes = false;
         try {
             JSONObject root = new JSONObject(raw);
             city = root.optString("city", city);
             JSONObject prayers = root.optJSONObject("prayers");
-            Calendar now = Calendar.getInstance();
-            int nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-            int bestMinutes = Integer.MAX_VALUE;
             for (int i = 0; i < KEYS.length; i++) {
                 String value = prayers == null ? "" : prayers.optString(KEYS[i], "");
                 int minutes = parseMinutes(value);
-                if (minutes >= nowMinutes && minutes < bestMinutes) {
-                    bestMinutes = minutes;
-                    prayerName = NAMES[i];
-                    prayerTime = value.substring(0, 5);
-                }
-            }
-            if (bestMinutes == Integer.MAX_VALUE) {
-                int fajr = prayers == null ? -1 : parseMinutes(prayers.optString("Fajr", ""));
-                if (fajr >= 0) { prayerName = "الفجر غدًا"; prayerTime = prayers.optString("Fajr", "").substring(0, 5); }
+                if (minutes < 0) { when[i] = -1; text[i] = "--:--"; continue; }
+                Calendar c = Calendar.getInstance();
+                c.set(Calendar.HOUR_OF_DAY, minutes / 60);
+                c.set(Calendar.MINUTE, minutes % 60);
+                c.set(Calendar.SECOND, 0);
+                c.set(Calendar.MILLISECOND, 0);
+                when[i] = c.getTimeInMillis();
+                text[i] = value.substring(0, 5);
+                haveTimes = true;
             }
         } catch (Exception ignored) { }
+
+        long now = System.currentTimeMillis();
+        int next = -1;
+        long nextAt = 0;
+        String nextName = "افتح أنياس للإعداد";
+        String nextText = "--:--";
+        if (haveTimes) {
+            for (int i = 0; i < KEYS.length; i++) {
+                if (when[i] > now && (next < 0 || when[i] < nextAt)) { next = i; nextAt = when[i]; }
+            }
+            if (next >= 0) {
+                nextName = NAMES[next];
+                nextText = text[next];
+            } else if (when[0] > 0) {
+                nextAt = when[0] + 24L * 60L * 60L * 1000L;
+                nextName = "الفجر غدًا";
+                nextText = text[0];
+            }
+        }
+
         views.setTextViewText(R.id.widgetCity, city);
-        views.setTextViewText(R.id.widgetPrayerName, prayerName);
-        views.setTextViewText(R.id.widgetPrayerTime, formatDigits(prayerTime));
-        Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pending = PendingIntent.getActivity(context, 7000 + id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setTextViewText(R.id.widgetPrayerName, nextName);
+        views.setTextViewText(R.id.widgetPrayerTime, formatDigits(nextText));
+        boolean countdown = haveTimes && nextAt > now && Build.VERSION.SDK_INT >= 24;
+        views.setViewVisibility(R.id.widgetCountdownBox, countdown ? View.VISIBLE : View.GONE);
+        if (countdown) {
+            views.setChronometerCountDown(R.id.widgetCountdown, true);
+            views.setChronometer(R.id.widgetCountdown, SystemClock.elapsedRealtime() + (nextAt - now), null, true);
+        }
+        for (int i = 0; i < KEYS.length; i++) {
+            views.setTextViewText(CELL_NAME[i], NAMES[i]);
+            views.setTextViewText(CELL_TIME[i], formatDigits(text[i] == null ? "--:--" : text[i]));
+            boolean isNext = i == next;
+            views.setInt(CELL[i], "setBackgroundResource", isNext ? R.drawable.widget_chip_next : R.drawable.widget_chip);
+            views.setTextColor(CELL_NAME[i], isNext ? 0xFF2A1D0C : 0xFFB9A67F);
+            views.setTextColor(CELL_TIME[i], isNext ? 0xFF1B140D : 0xFFF1E6D3);
+        }
+        Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("anyas_page", "home");
+        PendingIntent pending = PendingIntent.getActivity(context, 7000, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widgetRoot, pending);
         manager.updateAppWidget(id, views);
+        if (haveTimes && nextAt > now) scheduleRefresh(context, nextAt + 1500L);
+    }
+
+    private static void scheduleRefresh(Context context, long at) {
+        try {
+            AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (alarms == null) return;
+            Intent refresh = new Intent(context, PrayerWidgetProvider.class).setAction(ACTION_UPDATE);
+            PendingIntent pi = PendingIntent.getBroadcast(context, 7100, refresh, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            if (Build.VERSION.SDK_INT >= 23) alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, pi);
+            else alarms.set(AlarmManager.RTC, at, pi);
+        } catch (Exception ignored) { }
     }
 
     private static int parseMinutes(String value) {
         try { String[] parts = value.substring(0, 5).split(":"); return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]); }
         catch (Exception ignored) { return -1; }
     }
+
     private static String formatDigits(String value) {
         return value.replace('0', '٠').replace('1', '١').replace('2', '٢').replace('3', '٣').replace('4', '٤').replace('5', '٥').replace('6', '٦').replace('7', '٧').replace('8', '٨').replace('9', '٩');
     }

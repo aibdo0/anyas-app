@@ -91,8 +91,19 @@ public class ReminderReceiver extends BroadcastReceiver {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, ongoing ? "reminder_playback" : "reminders")
                 : new Notification.Builder(context).setDefaults(ongoing ? 0 : Notification.DEFAULT_VIBRATE);
+        Notification publicVersion = (Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(context, ongoing ? "reminder_playback" : "reminders")
+                : new Notification.Builder(context))
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(Color.rgb(196, 154, 85))
+                .setContentTitle("أنياس")
+                .setContentText("لديك تذكير")
+                .build();
         builder.setSmallIcon(R.drawable.ic_notification)
                 .setColor(Color.rgb(196, 154, 85))
+                .setSubText(subText(destination))
+                .setShowWhen(true)
+                .setPublicVersion(publicVersion)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().setBigContentTitle(title).bigText(body))
@@ -102,11 +113,27 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAutoCancel(!ongoing)
                 .setContentIntent(pending)
                 .setCategory(ongoing ? Notification.CATEGORY_SERVICE : Notification.CATEGORY_REMINDER);
-        builder.addAction(android.R.drawable.checkbox_on_background, "تم", donePending);
+        try {
+            android.graphics.drawable.Drawable icon = context.getResources().getDrawable(R.mipmap.ic_launcher, context.getTheme());
+            if (icon != null) {
+                android.graphics.Bitmap large = android.graphics.Bitmap.createBitmap(192, 192, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas canvas = new android.graphics.Canvas(large);
+                icon.setBounds(0, 0, 192, 192);
+                icon.draw(canvas);
+                builder.setLargeIcon(large);
+            }
+        } catch (Exception ignored) { }
+        builder.addAction(0, "تم", donePending);
         if (snoozeAvailable && !id.startsWith("test") && !"anyas-reminder-test".equals(id)) {
-            builder.addAction(android.R.drawable.ic_lock_idle_alarm, "غفوة ١٠ دقائق", snoozePending);
+            builder.addAction(0, "غفوة ١٠ دقائق", snoozePending);
         }
-        return builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إزالة وإيقاف الصوت", dismissPending).build();
+        return builder.addAction(0, "إغلاق", dismissPending).build();
+    }
+
+    private static String subText(String destination) {
+        if ("tasks".equals(destination)) return "مواقيت الصلاة";
+        if ("azkar".equals(destination)) return "الأذكار";
+        return "تذكير";
     }
 
     private static String destinationPage(String id) {
