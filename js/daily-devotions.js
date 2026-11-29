@@ -104,9 +104,47 @@
     if (progress) progress.textContent = `${number(done)} / ${number(catalog.sunnah.length)}`;
   }
 
+  function localDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function nativeBridge() {
+    const b = window.AnyasAndroid;
+    return b && typeof b.syncTasbeeh === "function" && typeof b.consumeTasbeehTaps === "function" ? b : null;
+  }
+  // Android home-screen tasbeeh widget: send today's real count, and take in taps made on the widget while the app was closed.
+  function syncTasbeehWidget() {
+    const b = nativeBridge();
+    const sel = getSelectedDhikr();
+    if (!b || !sel) return;
+    try { b.syncTasbeeh(JSON.stringify({ d: localDateKey(), id: sel.id, label: sel.label, goal: sel.goal, count: Math.max(0, Number(state.counts[sel.id]) || 0) })); } catch (error) { /* widget is optional */ }
+  }
+  function pullTasbeehWidget() {
+    const b = nativeBridge();
+    if (!b) return;
+    // The page may have stayed open past midnight with yesterday's state: leave the taps for the next load.
+    if (storageKey !== `anyas_devotions_hijri_${currentHijriKey()}`) return;
+    try {
+      const res = JSON.parse(b.consumeTasbeehTaps() || "{}");
+      const known = catalog.adhkar.some(item => item.id === res.id);
+      if (res.taps > 0 && res.d === localDateKey() && known) {
+        state.counts[res.id] = Math.max(0, Number(state.counts[res.id]) || 0) + Number(res.taps);
+        persist();
+        renderGoalList();
+        renderTasksTasbeeh();
+        updateDailyOverview();
+        if (document.getElementById("page-tasbeeh")?.classList.contains("active")) renderTasbeeh();
+      }
+    } catch (error) { /* widget is optional */ }
+    syncTasbeehWidget();
+  }
+  window.anyasTasbeehPull = pullTasbeehWidget;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pullTasbeehWidget(); });
+
   function increment(id) {
     state.counts[id] = Math.max(0, Number(state.counts[id]) || 0) + 1;
     persist();
+    syncTasbeehWidget();
     renderGoalList();
     renderTasksTasbeeh();
     updateDailyOverview();
@@ -308,6 +346,7 @@
     renderTasksTasbeeh();
     updateDailyOverview();
     setupFridayTasks();
+    pullTasbeehWidget();
 
     const incrementButton = document.getElementById("tasbeehIncrement");
     incrementButton?.addEventListener("click", () => {
@@ -318,6 +357,7 @@
     document.querySelectorAll(".tasbeeh-preset").forEach(button => {
       button.addEventListener("click", () => {
         selectedDhikr = button.dataset.dhikr;
+        syncTasbeehWidget();
         renderTasbeeh();
         renderTasksTasbeeh();
       });

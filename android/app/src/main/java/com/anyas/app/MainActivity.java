@@ -144,14 +144,16 @@ public class MainActivity extends Activity {
     private String shortcutPage(Intent intent) {
         if (intent == null) return null;
         String page = intent.getStringExtra("anyas_page");
-        return "qibla".equals(page) || "tasbeeh".equals(page) || "azkar".equals(page) || "tasks".equals(page) || "home".equals(page) ? page : null;
+        return "quran".equals(page) || "qibla".equals(page) || "tasbeeh".equals(page) || "azkar".equals(page) || "tasks".equals(page) || "home".equals(page) ? page : null;
     }
 
     private void openPendingShortcut() {
         if (web == null || pendingShortcutPage == null) return;
         final String page = pendingShortcutPage;
         pendingShortcutPage = null;
-        web.postDelayed(() -> web.evaluateJavascript("if (window.goToPage) window.goToPage('" + page + "');", null), 120);
+        web.postDelayed(() -> web.evaluateJavascript("quran".equals(page)
+                ? "var b=document.querySelector('.nav-item[data-page=\\"quran\\"]'); if (b) b.click();"
+                : "if (window.goToPage) window.goToPage('" + page + "');", null), 120);
     }
 
     @Override protected void onNewIntent(Intent intent) {
@@ -178,7 +180,7 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
     @Override protected void onResume() {
         super.onResume();
-        if (web != null) web.post(() -> web.evaluateJavascript("if (window.anyasNotificationInboxRefresh) window.anyasNotificationInboxRefresh();", null));
+        if (web != null) web.post(() -> web.evaluateJavascript("if (window.anyasNotificationInboxRefresh) window.anyasNotificationInboxRefresh(); if (window.anyasTasbeehPull) window.anyasTasbeehPull();", null));
     }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
@@ -333,6 +335,15 @@ public class MainActivity extends Activity {
             } catch (Exception error) {
                 return "notification_only";
             }
+        }
+        @JavascriptInterface public void syncReading(int page, String surah) {
+            ReadingWidgetProvider.save(MainActivity.this, page, surah);
+        }
+        @JavascriptInterface public void syncTasbeeh(String json) {
+            TasbeehWidgetProvider.sync(MainActivity.this, json);
+        }
+        @JavascriptInterface public String consumeTasbeehTaps() {
+            return TasbeehWidgetProvider.consume(MainActivity.this);
         }
         @JavascriptInterface public void syncSettings(String json) {
             runOnUiThread(() -> {

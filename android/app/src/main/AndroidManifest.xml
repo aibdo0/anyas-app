@@ -50,5 +50,18 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/dua_widget_info" />
         </receiver>
+        <receiver android:name=".ReadingWidgetProvider" android:exported="true" android:label="أنياس · كمّل قراءتك">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/reading_widget_info" />
+        </receiver>
+        <receiver android:name=".TasbeehWidgetProvider" android:exported="true" android:label="أنياس · سبحة">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.anyas.app.UPDATE_TASBEEH_WIDGET" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tasbeeh_widget_info" />
+        </receiver>
     </application>
 </manifest>

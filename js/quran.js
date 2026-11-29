@@ -507,6 +507,7 @@
     $("quranTitle").textContent = "سورة " + Q.names[st[0] - 1];
     $("quranSub").textContent = "صفحة " + ar(pg) + " من ٦٠٤";
     setLast({ p: pg, n: Q.names[st[0] - 1] });
+    try { if (window.AnyasAndroid && typeof window.AnyasAndroid.syncReading === "function") window.AnyasAndroid.syncReading(pg, Q.names[st[0] - 1]); } catch (e) {}
     paintHomeResume();
     applySel();
     syncToolbar();
