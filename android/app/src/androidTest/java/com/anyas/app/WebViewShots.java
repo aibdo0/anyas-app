@@ -54,6 +54,22 @@ public class WebViewShots {
         Thread.sleep(2500); shot(c, "wv-5-azkar-topic.png");
         js(a, "window.scrollBy(0,500);document.querySelectorAll('.page.active,[id^=page-]').forEach(function(e){e.scrollTop+=500;})");
         Thread.sleep(1200); shot(c, "wv-6-azkar-topic-scrolled.png");
+        // seeded plans with start dates in the past simulate calendar days passing (not a real midnight)
+        js(a, "(function(){function k(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}"
+                + "localStorage.setItem('anyas_khatma_plan',JSON.stringify({days:30,start:k(3),done:[1,2]}));"
+                + "localStorage.setItem('anyas_fajr40',JSON.stringify({start:k(10),done:[1,2,3,5,10]}));location.reload();})()");
+        Thread.sleep(6000);
+        js(a, "(function(){var h=document.getElementById('welcomeStart')||document.querySelector('[data-welcome-start],.welcome-start');if(h)h.click();document.querySelector('.nav-item[data-page=\"quran\"]').click();})()");
+        Thread.sleep(2000);
+        js(a, "(function(){var g=document.getElementById('quranTbIndex');if(g)g.click();})()");
+        Thread.sleep(1500); shot(c, "wv-7-khatma-day4.png");
+        js(a, "(function(){var b=document.getElementById('quranBackdrop');if(b)b.click();window.goToPage('worship');})()");
+        Thread.sleep(2000); shot(c, "wv-8-fajr40-day11.png");
+        js(a, "(function(){function k(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}"
+                + "localStorage.setItem('anyas_fajr40',JSON.stringify({start:k(45),done:[1,2,3,5,10,40]}));location.reload();})()");
+        Thread.sleep(6000);
+        js(a, "(function(){var h=document.getElementById('welcomeStart')||document.querySelector('[data-welcome-start],.welcome-start');if(h)h.click();window.goToPage('worship');})()");
+        Thread.sleep(2000); shot(c, "wv-9-fajr40-after-day40.png");
         a.finish();
     }
 }

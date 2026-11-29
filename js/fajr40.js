@@ -30,8 +30,8 @@
       var on = done.indexOf(i) >= 0, future = i > day;
       dots += '<button type="button" class="f40-dot' + (on ? " is-on" : "") + (i === day ? " is-today" : "") + '" data-f40-day="' + i + '"' + (future ? " disabled" : "") + ' aria-pressed="' + on + '" aria-label="اليوم ' + ar(i) + '">' + ar(i) + "</button>";
     }
-    var head = day > DAYS ? "انتهت الأربعون يومًا" : "اليوم " + ar(Math.max(day, 1)) + " من " + ar(DAYS);
-    host.innerHTML = '<strong class="f40-title">أربعون يومًا مع الفجر</strong><span class="f40-sub">' + head + " · سجّلتَ " + ar(done.length) + " يومًا</span>" +
+    var head = day > DAYS ? "انتهت مدة الأربعين يومًا" : "اليوم " + ar(Math.max(day, 1)) + " من " + ar(DAYS);
+    host.innerHTML = '<strong class="f40-title">أربعون يومًا مع الفجر</strong><span class="f40-sub">' + head + " · سجّلتَ " + ar(done.length) + " من " + ar(DAYS) + " يومًا</span>" +
       (day >= 1 && day <= DAYS ? '<span class="f40-actions"><button type="button" data-f40-day="' + day + '" class="f40-today">' + (done.indexOf(day) >= 0 ? "سجّلتُ فجر اليوم ✓" : "سجّلتُ فجر اليوم") + "</button></span>" : "") +
       '<span class="f40-grid">' + dots + '</span><span class="f40-foot"><button type="button" data-f40-stop="1">إنهاء التحدي</button></span>';
   }
