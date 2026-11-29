@@ -22,3 +22,4 @@ html:root[data-theme] body #page-quran .quran-pill { font-size: 13px !important;
 html:root[data-theme] body #page-quran .quran-pageno { margin-top: 4px !important; }
 html:root[data-theme] body #page-quran .quran-end { font-size: .66em !important; }
 html:root[data-theme] body #page-quran .quran-text { text-align-last: center !important; }
+html:root[data-theme] body #page-quran .quran-read-confirm { display: none !important; }
