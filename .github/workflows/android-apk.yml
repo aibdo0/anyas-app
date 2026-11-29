@@ -114,6 +114,7 @@ jobs:
             mkdir -p render-out
             adb pull /sdcard/Android/data/com.anyas.app.adhantest/files/render/. render-out/ || true
             adb shell dumpsys notification --noredact | grep -i -A3 "adhan_screen" | head -30 > render-out/dumpsys-adhan.txt || true
+            bash .github/scripts/adhan-alarm-proof.sh || true
       - uses: actions/upload-artifact@v5
         if: always()
         with:
