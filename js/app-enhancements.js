@@ -861,3 +861,10 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
     if (o && window.MutationObserver) new MutationObserver(sync).observe(o, { childList: true, characterData: true, subtree: true });
   });
 })();
+
+/* الأذان التلقائي على أندرويد: أعد مزامنة الجدولة عند تغيير التفعيل أو المؤذن */
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (!t || !(t.id === "autoAdhan" || t.name === "normalMuezzin" || t.name === "fajrMuezzin")) return;
+  setTimeout(function () { if (typeof window.syncAndroidNotificationSettings === "function") window.syncAndroidNotificationSettings(); else if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); }, 50);
+});

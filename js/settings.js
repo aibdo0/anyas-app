@@ -1683,6 +1683,64 @@ function anyasDailyAyahPayload() {
   return out;
 }
 
+// أوقات الأذان بتواريخها لـ 7 أيام قادمة (من تقويم Aladhan الشهري، مع تعديلات الدقائق اليدوية)،
+// ليجدول التطبيق الأصلي أذان كل يوم بوقته الفعلي بدل تكرار وقت واحد.
+let anyasAdhanDaysBusy = false;
+async function anyasRefreshAdhanTimes() {
+  if (anyasAdhanDaysBusy) return;
+  const lat = Number(window.currentLatitude), lon = Number(window.currentLongitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || typeof window.anyasFetch !== "function") return;
+  const method = window.getCalculationMethod?.() || 5;
+  const school = window.getAsrMadhab?.() === "hanafi" ? 1 : 0;
+  let offsets = {};
+  try { offsets = typeof getPrayerOffsets === "function" ? getPrayerOffsets() : {}; } catch (e) { offsets = {}; }
+  const zone = typeof getActiveTimeZone === "function" ? getActiveTimeZone() : null;
+  const today = typeof getPrayerDay === "function" ? getPrayerDay(0) : null;
+  if (!today) return;
+  const key = JSON.stringify([today.year, today.month, today.day, lat.toFixed(2), lon.toFixed(2), method, school, offsets, zone]);
+  if (window.anyasAdhanTimes && window.anyasAdhanTimesKey === key) return;
+  anyasAdhanDaysBusy = true;
+  try {
+    const months = [[today.year, today.month]];
+    const nextMonth = new Date(Date.UTC(today.year, today.month, 1));
+    months.push([nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1]);
+    const out = { Fajr: [], Dhuhr: [], Asr: [], Maghrib: [], Isha: [] };
+    const startDay = Date.UTC(today.year, today.month - 1, today.day);
+    const now = Date.now();
+    for (const [y, m] of months) {
+      const response = await window.anyasFetch(`https://api.aladhan.com/v1/calendar/${y}/${String(m).padStart(2, "0")}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`, {}, { timeoutMs: 9000, retries: 1 });
+      if (!response.ok) throw new Error("calendar failed");
+      const body = await response.json();
+      const metaZone = body?.data?.[0]?.meta?.timezone || null;
+      for (const entry of body.data || []) {
+        const g = entry?.date?.gregorian?.date;
+        const parts = g && g.split("-").map(Number);
+        if (!parts || parts.length !== 3) continue;
+        const [d, mo, yr] = parts;
+        const dayIndex = Math.round((Date.UTC(yr, mo - 1, d) - startDay) / 86400000);
+        if (dayIndex < 0 || dayIndex > 6) continue;
+        for (const name of Object.keys(out)) {
+          const match = String(entry.timings?.[name] || "").match(/(\d{1,2}):(\d{2})/);
+          if (!match) continue;
+          const z = zone || metaZone;
+          const base = z && typeof zonedTimeToDate === "function" ? zonedTimeToDate(yr, mo, d, +match[1], +match[2], z) : new Date(yr, mo - 1, d, +match[1], +match[2]);
+          const t = base.getTime() + (parseInt(offsets[name] || 0, 10) || 0) * 60000;
+          if (t > now) out[name].push(t);
+        }
+      }
+    }
+    Object.keys(out).forEach(k => { out[k] = [...new Set(out[k])].sort((a, b) => a - b); });
+    if (out.Fajr.length || out.Dhuhr.length) {
+      window.anyasAdhanTimes = out;
+      window.anyasAdhanTimesKey = key;
+      anyasAdhanDaysBusy = false;
+      syncAndroidNotificationSettings();
+      return;
+    }
+  } catch (e) { /* بلا إنترنت: يبقى آخر جدول محفوظ في التطبيق الأصلي */ }
+  anyasAdhanDaysBusy = false;
+}
+
 // محتوى ويدجتات الشاشة الرئيسية (آية، حديث، ذكر) لمدة ١٤ يومًا: النص كما هو في بيانات التطبيق دون تعديل.
 function anyasWidgetContent() {
   const out = { ayah: [], hadith: [], dua: [] };
@@ -1755,6 +1813,7 @@ function syncAndroidNotificationSettings() {
     sc.onload = () => syncAndroidNotificationSettings();
     document.head.appendChild(sc);
   }
+  if (document.getElementById("autoAdhan")?.checked === true) anyasRefreshAdhanTimes();
   window.AnyasAndroid.syncSettings(JSON.stringify({
     dailyAyahs: enabled.notifyDailyAyah ? anyasDailyAyahPayload() : [],
     widgetContent: anyasWidgetContent(),
@@ -1769,6 +1828,13 @@ function syncAndroidNotificationSettings() {
     ayatVoice: localStorage.getItem("anyas_ayatKursiVoice") || "mishary",
     sound: document.getElementById("notificationSound")?.checked === true && !window.anyasAudioMuted,
     volume: masterVolume,
+    prayersSyncedAt: Date.now(),
+    adhanTimes: window.anyasAdhanTimes || null,
+    autoAdhan: document.getElementById("autoAdhan")?.checked === true,
+    showAdhanScreen: localStorage.getItem("anyas_adhanScreen") === "true",
+    adhanSound: !window.anyasAudioMuted,
+    normalMuezzin: localStorage.getItem("anyas_normalMuezzin") || "default",
+    fajrMuezzin: localStorage.getItem("anyas_fajrMuezzin") || "default",
     quietHours: window.anyasGetQuietHoursSettings?.() || { enabled: false, start: "22:00", end: "06:00" }
   }));
 }
@@ -2181,3 +2247,15 @@ function showAudioTestError(label, audio, error) {
   const status = document.getElementById("audioTestStatus");
   if (status) status.textContent = `تعذر تشغيل ${label} (${detail}). تحقق من ملف الصوت ومستوى صوت الوسائط.`;
 }
+
+
+// شاشة الأذان الاختيارية: مغلقة افتراضيًا، وتُحفظ على الجهاز فقط.
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.getElementById("adhanScreen");
+  if (!box) return;
+  box.checked = localStorage.getItem("anyas_adhanScreen") === "true";
+  box.addEventListener("change", () => {
+    try { localStorage.setItem("anyas_adhanScreen", box.checked ? "true" : "false"); } catch (_) {}
+    try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) {}
+  });
+});

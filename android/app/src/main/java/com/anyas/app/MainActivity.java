@@ -35,6 +35,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 
 public class MainActivity extends Activity {
+    static volatile boolean appInForeground = false;
     static final String HOST = "appassets.androidplatform.net";
     WebView web;
     WebViewAssetLoader assetLoader;
@@ -176,8 +177,10 @@ public class MainActivity extends Activity {
         if (requestCode == 44) reportAboutPermission("location", aboutPermissionGranted("location"));
     }
     @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
+    @Override protected void onPause() { appInForeground = false; super.onPause(); }
     @Override protected void onResume() {
         super.onResume();
+        appInForeground = true;
         if (web != null) web.post(() -> web.evaluateJavascript("if (window.anyasNotificationInboxRefresh) window.anyasNotificationInboxRefresh();", null));
     }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
@@ -341,12 +344,29 @@ public class MainActivity extends Activity {
                 boolean anyEnabled = false;
                 try {
                     JSONObject root = new JSONObject(json), enabled = root.optJSONObject("enabled");
+                    if (root.optBoolean("autoAdhan", false)) anyEnabled = true;
                     if (enabled != null) { java.util.Iterator<String> keys = enabled.keys(); while (keys.hasNext()) if (enabled.optBoolean(keys.next())) anyEnabled = true; }
                 } catch (Exception ignored) { }
                 if (anyEnabled && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43);
                 } else ReminderScheduler.scheduleSaved(MainActivity.this);
+                requestExactAlarmAccessOnce(json);
             });
         }
+    }
+
+    private static boolean exactAlarmAsked = false;
+
+    // Android 12+: الأذان الدقيق يحتاج «المنبّهات والتذكيرات». نفتح شاشة الإذن مرة واحدة فقط لكل تشغيل، وإن رُفض يستمر الأذان بمنبّه غير دقيق قد يتأخر.
+    private void requestExactAlarmAccessOnce(String json) {
+        try {
+            if (exactAlarmAsked || Build.VERSION.SDK_INT < 31) return;
+            if (!new JSONObject(json).optBoolean("autoAdhan", false)) return;
+            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (am == null || am.canScheduleExactAlarms()) return;
+            exactAlarmAsked = true;
+            Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (Exception ignored) { }
     }
 }
