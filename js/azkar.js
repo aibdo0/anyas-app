@@ -431,6 +431,12 @@ function renderAzkarTopic(number, itemIndexes = null, titleOverride = null) {
           aria-label="مشاركة هذا الذكر"
         >مشاركة</button>
 
+        <button
+          type="button"
+          class="zikr-share-button zikr-copy-button"
+          aria-label="نسخ نص هذا الذكر"
+        >نسخ</button>
+
         <span class="zikr-count">
           ${
             remaining > 0
@@ -470,6 +476,15 @@ function renderAzkarTopic(number, itemIndexes = null, titleOverride = null) {
 
     card.querySelector(".zikr-share-button").addEventListener("click", () => {
       shareAzkarItem(topic, zikr, meaning, titleOverride);
+    });
+
+    const copyBtn = card.querySelector(".zikr-copy-button");
+    copyBtn.addEventListener("click", async () => {
+      const body = String(zikr.text || "").trim();
+      const ok = window.anyasCopyText ? await window.anyasCopyText(body + "\n" + (titleOverride || topic.title)) : false;
+      copyBtn.textContent = ok ? "تم ✓" : "تعذّر";
+      window.clearTimeout(copyBtn._t);
+      copyBtn._t = window.setTimeout(() => { copyBtn.textContent = "نسخ"; }, 1600);
     });
 
     window.azkarFavorites?.bindButton(
