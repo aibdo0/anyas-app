@@ -86,11 +86,11 @@ public class AdhanScreenActivity extends Activity {
             // quiet centre: a dark disc so no line crosses the text, with a fine gold ring
             fill.setStyle(Paint.Style.FILL);
             fill.setColor(Color.argb(235, 17, 15, 11));
-            c.drawCircle(cx, cy, R * 0.6f, fill);
+            c.drawCircle(cx, cy, R * 0.67f, fill);
             line.setColor(Color.argb(150, 212, 179, 111));
-            c.drawCircle(cx, cy, R * 0.6f, line);
+            c.drawCircle(cx, cy, R * 0.67f, line);
             line.setColor(Color.argb(55, 212, 179, 111));
-            c.drawCircle(cx, cy, R * 0.64f, line);
+            c.drawCircle(cx, cy, R * 0.71f, line);
             dots.setColor(Color.argb(170, 212, 179, 111));
             for (int i = 0; i < 8; i++) {
                 double a = Math.toRadians(i * 45 + 22.5);
@@ -188,7 +188,7 @@ public class AdhanScreenActivity extends Activity {
         inner.addView(leadView);
         inner.addView(nameView);
         inner.addView(timeView);
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(Math.round(size * 0.54f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(Math.round(size * 0.58f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         badge.addView(inner, ip);
         col.addView(badge, new LinearLayout.LayoutParams(size, size));
 
