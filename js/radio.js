@@ -7,7 +7,6 @@
     ["تلاوات", [
       ["مشاري العفاسي", "mishary_alafasi"],
       ["ماهر المعيقلي", "maher"],
-      ["عبدالرحمن السديس", "abdulrahman_alsudaes"],
       ["سعود الشريم", "saud_alshuraim"],
       ["محمود خليل الحصري", "mahmoud_khalil_alhussary"],
       ["محمد صديق المنشاوي", "mohammed_siddiq_alminshawi"],
