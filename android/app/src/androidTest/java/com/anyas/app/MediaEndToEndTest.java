@@ -67,6 +67,10 @@ public class MediaEndToEndTest {
         StatusBarNotification n = find(m);
         assertNotNull("notification shown for the playing element", n);
         assertEquals("أذكار الصباح", n.getNotification().extras.getString(android.app.Notification.EXTRA_TITLE));
+        // send the app to the background like a user leaving it, then use the buttons
+        inst.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+        Thread.sleep(2500);
+        assertEquals("still playing in background", "\"true\"", eval(a, "String(!window.__e2e.paused)"));
         // pause button
         PendingIntent pause = n.getNotification().actions[0].actionIntent;
         pause.send();
