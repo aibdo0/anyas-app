@@ -30,7 +30,7 @@ const CORE_ASSETS = [
   "./css/welcome.css",
   "./css/quran.css?v=20261125-1",
   "./css/quran-reference-look.css?v=3",
-  "./css/saved.css?v=1",
+  "./css/saved.css?v=2",
   "./js/saved.js",
   "./css/adhkar-reference-look.css?v=1",
   "./css/welcome-pro.css?v=1",
