@@ -188,7 +188,7 @@
     var kind = { "آية": "آية اليوم", "حديث": "حديث اليوم", "دعاء": "دعاء اليوم" }[x.k] || x.k;
     var sv = jget("anyas_yawm_saved", []), on = sv.indexOf(x.id) >= 0;
     var w = document.createElement("div"); w.id = "ywSheet"; w.className = "yw-sheet"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", kind);
-    w.innerHTML = '<div class="yw-sheet-card"><div class="yw-sheet-head"><button type="button" class="yw-sheet-x" data-sh="close" aria-label="إغلاق">×</button><h2>' + kind + '</h2><small>' + ar(new Date().getDate()) + " · " + x.src + '</small></div>' +
+    w.innerHTML = '<div class="yw-sheet-card"><div class="yw-sheet-head"><button type="button" class="yw-sheet-x" data-sh="close" aria-label="إغلاق">×</button><h2>' + kind + '</h2>' + (x.id === "d-adhan" ? '' : '<small>' + ar(new Date().getDate()) + " · " + x.src + '</small>') + '</div>' +
       '<div class="yw-sheet-body"><span class="yw-sheet-chip">' + x.src + '</span><p class="yw-sheet-text">' + x.text + '</p>' +
       '<div class="yw-sheet-acts"><button type="button" class="yw-sheet-amin" data-sh="close">آمين</button><button type="button" class="yw-sheet-ic" data-sh="share" aria-label="مشاركة">⤴</button>' + (x.id === "d-adhan" ? "" : '<button type="button" class="yw-sheet-ic" data-sh="save" aria-pressed="' + on + '" aria-label="حفظ">' + (on ? "★" : "☆") + '</button>') + '</div></div></div>';
     document.body.appendChild(w);
