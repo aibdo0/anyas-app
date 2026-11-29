@@ -121,6 +121,7 @@ public class WidgetRenderTest {
                     if ("ayah".equals(kind)) { text = "\uFD3F " + text + " \uFD3E"; ref = ref + " \u00B7 Tanzil"; }
                     android.graphics.Bitmap b = QuoteRenderer.render(context, text, ref, size[0], size[1]);
                     if (b != null) fits++;
+                    if ("ayah".equals(kind) && size[1] == 110 && b != null) save(context, "ayahall-" + (day < 10 ? "0" : "") + day, withWallpaper(context, b));
                     if (day == 0 || day == 1) {
                         android.graphics.Bitmap shown = b != null ? b : QuoteRenderer.message(context, "اضغط لقراءته كاملًا في أنياس", size[0], size[1]);
                         save(context, kind + "-" + size[0] + "x" + size[1] + "-day" + day + (b == null ? "-FALLBACK" : ""), withWallpaper(context, shown));

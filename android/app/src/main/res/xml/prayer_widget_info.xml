@@ -6,7 +6,6 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_prayer"
-    android:previewLayout="@layout/widget_prayer"
     android:resizeMode="horizontal|vertical"
     android:previewImage="@drawable/widget_preview_prayer"
     android:widgetCategory="home_screen" />
