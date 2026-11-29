@@ -119,6 +119,8 @@ jobs:
             mkdir -p render-out
             adb pull /sdcard/Android/data/com.anyas.app.widgettest/files/render/. render-out/
             ls -la render-out
+            adb shell am instrument -w -e class com.anyas.app.WebViewShots com.anyas.app.widgettest.test/androidx.test.runner.AndroidJUnitRunner | tee instrument-wv.txt || true
+            adb pull /sdcard/Android/data/com.anyas.app.widgettest/files/render/. render-out/ || true
             adb shell am instrument -w -e class com.anyas.app.MediaShadeShot com.anyas.app.widgettest.test/androidx.test.runner.AndroidJUnitRunner | tee instrument-shade.txt
             adb shell cmd statusbar expand-notifications
             sleep 3
