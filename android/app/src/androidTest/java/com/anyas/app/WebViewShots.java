@@ -161,6 +161,10 @@ public class WebViewShots {
         shot(c, "n2-populated.png");
         n.append("cards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
         n.append("unreadStillUnreadAfterOpen=").append(jsRet(a, "String(JSON.parse(window.AnyasAndroid.getNotificationHistory()).every(function(x){return !x.read}))")).append('\n');
+        js(a, "window.scrollTo(0, 1000000); var pg=document.getElementById('page-notif-log'); if(pg) pg.scrollTop=1000000; document.querySelectorAll('*').forEach(function(e){ if(e.scrollHeight>e.clientHeight+20 && getComputedStyle(e).overflowY.match(/auto|scroll/)) e.scrollTop=1000000; });"); Thread.sleep(900);
+        n.append("lastCardBottomVsNavTop=").append(jsRet(a, "(function(){var it=document.querySelectorAll('#nhList .nh-item');var l=it[it.length-1].getBoundingClientRect();var nv=document.querySelector('.bottom-nav, nav, .nav')||document.querySelector('.nav-item').parentElement;var r=nv.getBoundingClientRect();return Math.round(l.bottom)+' vs '+Math.round(r.top)+' clear='+(l.bottom<=r.top+1);})()")).append('\n');
+        shot(c, "n2b-scrolled-bottom.png");
+        js(a, "window.scrollTo(0,0); document.querySelectorAll('*').forEach(function(e){e.scrollTop=0;});"); Thread.sleep(500);
         tap(a, "#nhList [data-nh-del]"); Thread.sleep(800);
         n.append("afterDeleteCards=").append(jsRet(a, "String(document.querySelectorAll('#nhList .nh-item').length)")).append('\n');
         shot(c, "n3-after-delete.png");
