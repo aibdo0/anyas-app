@@ -107,7 +107,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const city = byId("prayerHeroCity")?.textContent || (english ? "My city" : "مدينتي");
       const names = english ? { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" } : { Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
       const lines = Object.keys(names).map(key => `${names[key]}: ${format(timings[key])}`);
-      const text = english ? `Prayer times for ${city}\n${lines.join("\n")}\n\nShared from Anias` : `مواقيت الصلاة في ${city}\n${lines.join("\n")}\n\nمشاركة من تطبيق أنياس`;
+      const text = english ? `Prayer times for ${city}\n${lines.join("\n")}\n\nShared from Anyas` : `مواقيت الصلاة في ${city}\n${lines.join("\n")}\n\nمشاركة من تطبيق أنياس`;
       try {
         if (!english && window.anyasShareImage?.sharePrayerCard && Object.keys(names).every(k => /\d/.test(String(timings[k] || "")))) {
           const zone = (() => { try { return JSON.parse(localStorage.getItem("anyas_manual_location") || "null")?.timezone || undefined; } catch (e) { return undefined; } })();

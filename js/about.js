@@ -18,31 +18,6 @@
     return false;
   }
 
-  function makeFeedbackMessage() {
-    const text = $("aboutFeedbackText")?.value.trim() || "";
-    const title = $("aboutFeedbackTitle")?.textContent.trim() || "Anias feedback";
-    const version = window.ANIAS_APP_VERSION || "1.1.5";
-    return `${title}\n${text}\n\nAnias ${document.documentElement.lang === "en" ? "version" : "الإصدار"} ${version}`;
-  }
-
-  function openFeedback(kind) {
-    const dialog = $("aboutFeedbackDialog");
-    const title = $("aboutFeedbackTitle");
-    const hint = $("aboutFeedbackHint");
-    const textarea = $("aboutFeedbackText");
-    if (!dialog || !title || !hint || !textarea) return;
-    if (kind === "support") {
-      title.textContent = t("الحصول على الدعم");
-      hint.textContent = t("لا توجد قناة دعم رسمية مضافة بعد.") + " " + t("اكتب رسالتك، ثم اختر مشاركتها من قائمة جهازك.");
-    } else {
-      title.textContent = t("الملاحظات والاقتراحات");
-      hint.textContent = t("اكتب رسالتك، ثم اختر مشاركتها من قائمة جهازك.");
-    }
-    textarea.value = "";
-    try { dialog.showModal(); } catch (error) { dialog.setAttribute("open", ""); }
-    textarea.focus();
-  }
-
   const permissionCards = {
     location: {
       status: "locationPermissionStatus",
@@ -192,7 +167,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    $("aboutSupportButton")?.addEventListener("click", () => openFeedback("support"));
     $("aboutDonateCopy")?.addEventListener("click", async () => {
       const number = $("aboutDonateNumber")?.dataset.number || "01003299254";
       const status = $("aboutDonateStatus");
@@ -207,83 +181,6 @@
       }
       if (status) { status.hidden = false; status.textContent = ok ? "تم نسخ الرقم" : "لم نتمكن من النسخ؛ يمكنك تحديد الرقم ونسخه يدويًا."; }
     });
-    $("aboutFeedbackButton")?.addEventListener("click", () => openFeedback("feedback"));
     setupPermissionAccordions();
-
-    $("aboutFeedbackShare")?.addEventListener("click", async () => {
-      const textarea = $("aboutFeedbackText");
-      if (!textarea?.value.trim()) {
-        textarea?.focus();
-        setStatus("اكتب رسالتك أولًا.");
-        return;
-      }
-      const title = $("aboutFeedbackTitle")?.textContent.trim() || "Anias feedback";
-      const text = makeFeedbackMessage();
-      try {
-        if (navigator.share) {
-          await navigator.share({ title, text, url: location.href });
-          setStatus("تم فتح قائمة المشاركة على جهازك.");
-        } else if (await copyText(text)) {
-          setStatus("تم نسخ الرسالة");
-        } else {
-          setStatus("لم نتمكن من النسخ؛ يمكنك تحديد الرسالة ونسخها يدويًا.");
-        }
-      } catch (error) {
-        if (error?.name !== "AbortError") setStatus("ظهر خطأ أثناء المشاركة. يمكنك نسخ الرسالة بدلًا من ذلك.");
-      }
-    });
-
-    $("aboutFeedbackCopy")?.addEventListener("click", async () => {
-      if (!$("aboutFeedbackText")?.value.trim()) {
-        $("aboutFeedbackText")?.focus();
-        setStatus("اكتب رسالتك أولًا.");
-        return;
-      }
-      try {
-        if (await copyText(makeFeedbackMessage())) setStatus("تم نسخ الرسالة");
-        else setStatus("لم نتمكن من النسخ؛ يمكنك تحديد الرسالة ونسخها يدويًا.");
-      } catch (error) {
-        setStatus("لم نتمكن من النسخ؛ يمكنك تحديد الرسالة ونسخها يدويًا.");
-      }
-    });
-
-    $("aboutShareButton")?.addEventListener("click", async () => {
-      const url = location.href.split("#")[0];
-      const title = t("أنياس");
-      const text = t("رفيقك اليومي للعبادة وتنظيم يومك");
-      try {
-        if (navigator.share) {
-          await navigator.share({ title, text, url });
-          setStatus("تم فتح قائمة المشاركة على جهازك.");
-        } else if (await copyText(url)) {
-          setStatus("تم نسخ رابط التطبيق");
-        } else {
-          setStatus(url);
-        }
-      } catch (error) {
-        if (error?.name !== "AbortError") setStatus("ظهر خطأ أثناء المشاركة. يمكنك نسخ الرسالة بدلًا من ذلك.");
-      }
-    });
-
-    $("aboutPlayStoreRatingButton")?.addEventListener("click", event => {
-      const status = $("aboutRatingStatus");
-      const rawUrl = event.currentTarget?.dataset.googlePlayUrl?.trim() || "";
-      let playStoreUrl = "";
-      try {
-        const candidate = new URL(rawUrl);
-        if (candidate.protocol === "https:" && candidate.hostname === "play.google.com"
-          && candidate.pathname.startsWith("/store/apps/details")) playStoreUrl = candidate.href;
-      } catch (error) { /* a store URL has not been configured yet */ }
-
-      if (!playStoreUrl) {
-        if (status) status.textContent = t("رابط Google Play سيُضاف قريبًا.");
-        return;
-      }
-      const link = document.createElement("a");
-      link.href = playStoreUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.click();
-    });
   }, { once: true });
 })();
