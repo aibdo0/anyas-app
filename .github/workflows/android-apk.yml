@@ -72,9 +72,12 @@ jobs:
             adb shell cmd statusbar expand-notifications
             sleep 3
             adb exec-out screencap -p > shade-out/shade-1.png
-            adb shell input swipe 540 700 540 1500 400
+            adb shell input tap 275 243
             sleep 2
             adb exec-out screencap -p > shade-out/shade-2.png
+            adb shell input swipe 160 400 160 120 300
+            sleep 2
+            adb exec-out screencap -p > shade-out/shade-3.png
             adb shell dumpsys notification --noredact | grep -E "pkg=com.anyas.app|tickerText|android.title|android.text" | head -20 > shade-out/dump.txt
       - uses: actions/upload-artifact@v5
         if: always()
