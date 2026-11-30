@@ -775,7 +775,7 @@ function anyasFormatReminderTime(value) {
 function checkDailyAdhkarNotifications() {
   if (window.anyasIsQuietHours?.()) return;
   const schedule = [
-    { id: "notifyWardSahar", key: "sahar", title: "أذكار السحر", body: "حان وقت الاستغفار والدعاء.", minute: 120, audioId: "qiyamReminderAudio" },
+    { id: "notifyWardSahar", key: "sahar", title: "أذكار السحر", body: "حان وقت الاستغفار والدعاء.", minute: 120, audioId: "saharAudio" },
     { id: "notifyWardAwakening", key: "awakening", title: "أذكار الاستيقاظ", body: "ابدأ يومك بذكر الله.", minute: 270, audioId: "wakeupWardAudio" },
     { id: "notifyWardMorning", key: "morning", title: "أذكار الصباح", body: "حان وقت أذكار الصباح.", minute: 330, audioId: "morningWardAudio" },
     { id: "notifyWardGeneral", key: "general", title: "أذكار اليوم", body: "تذكير بوردك اليومي.", minute: 720, audioId: "generalWardAudio" },
