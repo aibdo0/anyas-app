@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>مختبر الأصوات - أنياس</title>
+<style>
+:root{--bg:#111214;--card:#1b1c1f;--line:#2a2b30;--tx:#f1ece2;--mut:#9a958a;--gold:#c49a55;--gold2:#d4b36f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Tajawal","Segoe UI",system-ui,sans-serif;line-height:1.5;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{margin:0 0 2px;font-size:19px;color:var(--gold2)}
+.note{margin:0 0 8px;font-size:12.5px;color:var(--mut)}
+.vol{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.vol input{flex:1;accent-color:var(--gold)}
+.vol b{min-width:38px;text-align:left;color:var(--tx);font-variant-numeric:tabular-nums}
+main{padding:8px 14px;max-width:720px;margin:0 auto}
+section{margin:18px 0 0}
+h2{font-size:14px;margin:0 0 8px;color:var(--gold);font-weight:700}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.item.on{border-color:var(--gold)}
+.txt{flex:1;min-width:0}
+.t{font-size:15px;font-weight:600}
+.d{font-size:12px;color:var(--mut);direction:rtl}
+.f{font-size:11px;color:#6f6b62;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{border:0;border-radius:50%;width:42px;height:42px;background:var(--gold);color:#1a1408;font-size:16px;cursor:pointer;flex:none}
+button.stop{background:var(--card);color:var(--gold2);border:1px solid var(--gold)}
+.silent{opacity:.7}.silent .t::after{content:" • بلا صوت";color:var(--mut);font-weight:400;font-size:12px}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+footer{margin:24px 14px;font-size:12px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>مختبر الأصوات</h1>
+  <p class="note">صفحة تجربة خاصة، مش جزء من التطبيق. التشغيل هنا لا يغيّر أي إعداد في التطبيق.</p>
+  <div class="vol"><span>مستوى الصوت</span><input id="vol" type="range" min="0" max="100" value="100"><b id="volv">100%</b></div>
+</header>
+<main id="list"></main>
+<footer>الأصوات تُقرأ من نفس ملفات التطبيق المنشورة. آخر ملف يُشغَّل يوقف السابق.</footer>
+<script>
+const G=[
+["الأذكار",[
+ ["أذكار الاستيقاظ","٤:٣٠","adhkar-wakeup-mishary-alafasy.mp3"],
+ ["أذكار الصباح (مشاري العفاسي)","٥:٣٠","adhkar-morning-mishary-alafasy.mp3"],
+ ["أذكار الصباح (أحمد النفيس)","٥:٣٠","adhkar-morning-ahmed-al-nafis.mp3"],
+ ["أذكار اليوم","١٢:٠٠","adhkar-general-reminder.mp3"],
+ ["أذكار المساء (مشاري العفاسي)","٣:٣٠ م","adhkar-evening-mishary-alafasy.mp3"],
+ ["أذكار المساء (أحمد النفيس)","٣:٣٠ م","adhkar-evening-ahmed-al-nafis.mp3"],
+ ["أذكار النوم","٨:٠٠ م","adhkar-sleep-mishary-alafasy.mp3"],
+ ["استغفار السحر","٢:٠٠","qiyam-al-layl-reminder.mp3"],
+ ["الباقيات الصالحات","٢:٠٠ م","baqiyat-as-salihat-reminder.mp3"],
+ ["حديث اليوم","١٢:٣٠ م","hadith-reminder.mp3"]]],
+["الصلاة على النبي",[
+ ["تذكير ١","١٠:٠٠","salawat-reminder-1.mp3"],
+ ["تذكير ٢","٥:٠٠ م","salawat-reminder-2.mp3"]]],
+["آية الكرسي",[
+ ["مشاري العفاسي","قبل المغرب","ayat-al-kursi-mishary-alafasy.mp3"],
+ ["أحمد النفيس","قبل المغرب","ayat-al-kursi-ahmed-al-nafis.mp3"],
+ ["عبد الباسط عبد الصمد","قبل المغرب","ayat-al-kursi-abdul-basit-abdus-samad.mp3"],
+ ["الحصري","قبل المغرب","ayat-al-kursi-mahmoud-khalil-al-hussary.mp3"],
+ ["المنشاوي","قبل المغرب","ayat-al-kursi-muhammad-siddiq-al-minshawi.mp3"]]],
+["الصلاة",[
+ ["تنبيه قبل الفجر","قبل الفجر ٣٠ دقيقة","before-fajr-30min.mp3"],
+ ["اقتراب الفجر","قبل ١٥ دقيقة","before-prayer-fajr.mp3"],
+ ["اقتراب الظهر","قبل ١٥ دقيقة","before-prayer-dhuhr.mp3"],
+ ["اقتراب العصر","قبل ١٥ دقيقة","before-prayer-asr.mp3"],
+ ["اقتراب المغرب","قبل ١٥ دقيقة","before-prayer-maghrib.mp3"],
+ ["اقتراب العشاء","قبل ١٥ دقيقة","before-prayer-isha.mp3"],
+ ["الشروق","وقت الشروق","sunrise-birds.mp3"],
+ ["الضحى","بعد الشروق ٣٠ دقيقة","duha-prayer-reminder.mp3"],
+ ["الثلث الأخير","الثلث الأخير من الليل","qiyam-al-layl-reminder.mp3"],
+ ["هل صليت الفجر؟","بعد نهاية الوقت","prayer-log-fajr.mp3"],
+ ["هل صليت الظهر؟","بعد نهاية الوقت","prayer-log-dhuhr.mp3"],
+ ["هل صليت العصر؟","بعد نهاية الوقت","prayer-log-asr.mp3"],
+ ["هل صليت المغرب؟","بعد نهاية الوقت","prayer-log-maghrib.mp3"],
+ ["هل صليت العشاء؟","بعد العشاء بساعة","prayer-log-isha.mp3"]]],
+["الأذان",[
+ ["الأذان","وقت كل صلاة","adhan.mp3"],
+ ["أذان الفجر","وقت الفجر","fajr.mp3"]]],
+["يوم الجمعة",[
+ ["سورة الكهف","الجمعة عند الفجر","friday-kahf-reminder.mp3"],
+ ["صلاة الجمعة","قبل الظهر ٤٥ دقيقة","friday-prayer-reminder.mp3"],
+ ["ساعة الإجابة","الجمعة عند العصر","friday-hour-reminder.mp3"],
+ ["الصلاة على النبي","الخميس عند المغرب","friday-salawat-reminder.mp3"]]],
+["الصيام والمطر",[
+ ["صيام الخميس ١","الأربعاء ٨:٠٠ م","fasting-thursday-reminder-1.mp3"],
+ ["صيام الخميس ٢","الأربعاء ٨:٠٠ م","fasting-thursday-reminder-2.mp3"],
+ ["صيام الاثنين","الأحد ٨:٠٠ م","fasting-monday-reminder.mp3"],
+ ["صيام في سبيل الله","السبت ٨:٠٠ م","fasting-fisabilillah-reminder.mp3"],
+ ["سنة نزول المطر","عند المطر","rain-sunnah-reminder.mp3"]]],
+["بلا صوت",[
+ ["آية اليوم","٨:٠٠","",true]]]
+];
+const list=document.getElementById("list"),vol=document.getElementById("vol"),volv=document.getElementById("volv");
+let cur=null,curEl=null;
+function stop(){if(cur){cur.pause();cur.currentTime=0}if(curEl){curEl.classList.remove("on");curEl.querySelector("button").textContent="▶";curEl.querySelector("button").classList.remove("stop");curEl.querySelector(".bar i").style.width="0"}cur=null;curEl=null}
+function play(el,file){
+  const same=curEl===el;stop();if(same)return;
+  const a=new Audio("../audio/"+file);a.volume=vol.value/100;cur=a;curEl=el;
+  el.classList.add("on");const b=el.querySelector("button");b.textContent="■";b.classList.add("stop");
+  a.addEventListener("timeupdate",()=>{el.querySelector(".bar i").style.width=(a.duration?a.currentTime/a.duration*100:0)+"%"});
+  a.addEventListener("ended",stop);a.addEventListener("error",()=>{el.querySelector(".d").textContent="تعذّر تحميل الملف";stop()});
+  a.play().catch(()=>stop());
+}
+G.forEach(([g,items])=>{
+  const s=document.createElement("section");const h=document.createElement("h2");h.textContent=g;s.appendChild(h);
+  items.forEach(([t,when,file,silent])=>{
+    const d=document.createElement("div");d.className="item"+(silent?" silent":"");
+    d.innerHTML='<div class="txt"><div class="t"></div><div class="d"></div>'+(file?'<div class="f"></div><div class="bar"><i></i></div>':'')+'</div>'+(file?'<button aria-label="تشغيل">▶</button>':'');
+    d.querySelector(".t").textContent=t;d.querySelector(".d").textContent=when;
+    if(file){d.querySelector(".f").textContent=file;d.querySelector("button").onclick=()=>play(d,file)}
+    s.appendChild(d);
+  });
+  list.appendChild(s);
+});
+vol.oninput=()=>{volv.textContent=vol.value+"%";if(cur)cur.volume=vol.value/100};
+</script>
+</body>
+</html>
