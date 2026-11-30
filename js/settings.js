@@ -1680,7 +1680,7 @@ function anyasDailyAyahPayload() {
     const v = verses[(d.getDate() - 1) % 30];
     if (!v) continue;
     const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tf && tf[v.surah - 1] ? String(tf[v.surah - 1][v.ayah - 1] || "") : "", s: v.file });
+    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · ${v.ayahTo ? "الآيات " + v.ayah + "-" + v.ayahTo : "آية " + v.ayah} ﴾`, f: tf && tf[v.surah - 1] ? Array.from({ length: (v.ayahTo || v.ayah) - v.ayah + 1 }, (_, k) => String(tf[v.surah - 1][v.ayah - 1 + k] || "")).filter(Boolean).join(" ") : "", s: v.file });
   }
   return out;
 }

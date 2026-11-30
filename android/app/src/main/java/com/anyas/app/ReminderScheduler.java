@@ -240,7 +240,7 @@ final class ReminderScheduler {
         if (enabled(enabled, key)) list.add(new Reminder(key, title, time, reminderBody(key, title), soundFile, weekday));
     }
 
-    private static final String[] AYAH_DAY_SOUNDS = {"ayah-day-01.mp3", "ayah-day-02.mp3", "ayah-day-03.mp3", "ayah-day-04.mp3", "ayah-day-05.mp3", "ayah-day-06.mp3", "ayah-day-07.mp3", "ayah-day-08.mp3", "ayah-day-09.mp3", "ayah-day-10.mp3", "ayah-day-11.mp3", "ayah-day-12.mp3", "ayah-day-13.mp3", "ayah-day-14.mp3", "ayah-day-15.mp3", "ayah-day-16.mp3", "ayah-day-17.mp3", "ayah-day-18.mp3", "ayah-day-19.mp3", "ayah-day-20.mp3", "ayah-day-21.mp3", "ayah-day-22.mp3", "ayah-day-23.mp3", "ayah-day-24.mp3", "ayah-day-25.mp3", "ayah-day-26.mp3", "ayah-day-27.mp3", "ayah-day-28.mp3", "ayah-day-29.mp3", "ayah-day-30.mp3"};
+    private static final String[] AYAH_DAY_SOUNDS = {"ayah-long-01.mp3", "ayah-long-02.mp3", "ayah-long-03.mp3", "ayah-long-04.mp3", "ayah-long-05.mp3", "ayah-long-06.mp3", "ayah-long-07.mp3", "ayah-long-08.mp3", "ayah-long-09.mp3", "ayah-long-10.mp3", "ayah-long-11.mp3", "ayah-long-12.mp3", "ayah-long-13.mp3", "ayah-long-14.mp3", "ayah-long-15.mp3", "ayah-long-16.mp3", "ayah-long-17.mp3", "ayah-long-18.mp3", "ayah-long-19.mp3", "ayah-long-20.mp3", "ayah-long-21.mp3", "ayah-long-22.mp3", "ayah-long-23.mp3", "ayah-long-24.mp3", "ayah-long-25.mp3", "ayah-long-26.mp3", "ayah-long-27.mp3", "ayah-long-28.mp3", "ayah-long-29.mp3", "ayah-long-30.mp3"};
 
     private static void addDailyAyah(List<Reminder> list, JSONObject enabled, JSONObject data) {
         if (!enabled(enabled, "notifyDailyAyah")) return;
