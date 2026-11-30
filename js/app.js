@@ -332,6 +332,7 @@ function goToPage(pageId) {
     "worship",
     "names",
     "saved",
+    "notif-log",
     "radio",
     "prayer-schedule"
   ].includes(pageId) ? "more" : pageId === "mosques" ? (document.getElementById("mosquesBackButton")?.dataset.returnTo === "more" ? "more" : "home") : pageId === "city-picker" ? "home" : pageId === "tasbeeh" ? "tasks" : pageId === "qibla" ? (document.getElementById("qiblaBackButton")?.dataset.returnTo === "more" ? "more" : "home") : pageId;
