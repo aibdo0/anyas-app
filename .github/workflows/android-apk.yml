@@ -49,6 +49,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Notification shade on emulator
+        timeout-minutes: 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -59,8 +60,9 @@ jobs:
             mkdir -p shade-out
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            adb shell am instrument -w -e class com.anyas.app.ReminderShadeShot com.anyas.app.test/androidx.test.runner.AndroidJUnitRunner | tee shade-out/instrument.txt
-            adb exec-out screencap -p > shade-out/heads-up.png
+            timeout 90 adb shell am instrument -w -e class com.anyas.app.ReminderShadeShot com.anyas.app.test/androidx.test.runner.AndroidJUnitRunner | tee shade-out/instrument.txt
+            adb exec-out screencap -p > shade-out/heads-up.png || true
+            adb logcat -d -v time | grep -E 'ReminderShadeShot|AndroidRuntime|Instrumentation' | tail -30 > shade-out/log.txt || true
             sleep 6
             adb shell cmd statusbar expand-notifications
             sleep 3
