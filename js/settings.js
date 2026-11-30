@@ -778,7 +778,7 @@ function checkDailyAdhkarNotifications() {
     { id: "notifyWardSahar", key: "sahar", title: "أذكار السحر", body: "حان وقت الاستغفار والدعاء.", minute: 120, audioId: "qiyamReminderAudio" },
     { id: "notifyWardAwakening", key: "awakening", title: "أذكار الاستيقاظ", body: "ابدأ يومك بذكر الله.", minute: 270, audioId: "wakeupWardAudio" },
     { id: "notifyWardMorning", key: "morning", title: "أذكار الصباح", body: "حان وقت أذكار الصباح.", minute: 330, audioId: "morningWardAudio" },
-    { id: "notifyWardGeneral", key: "general", title: "أذكار اليوم", body: "تذكير بوردك اليومي.", minute: 720, audioId: "" },
+    { id: "notifyWardGeneral", key: "general", title: "أذكار اليوم", body: "تذكير بوردك اليومي.", minute: 720, audioId: "generalWardAudio" },
     { id: "notifyWardEvening", key: "evening", title: "أذكار المساء", body: "حان وقت أذكار المساء.", minute: 930, audioId: "eveningWardAudio" },
     { id: "notifyWardSleep", key: "sleep", title: "أذكار النوم", body: "اختم يومك بأذكار النوم.", minute: 1200, audioId: "sleepWardAudio" }
   ];

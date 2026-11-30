@@ -38,7 +38,7 @@ final class ReminderScheduler {
 
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardAwakening", "أذكار الاستيقاظ", "04:30", "03:00", "11:59", "adhkar-wakeup-mishary-alafasy.mp3");
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardMorning", "أذكار الصباح", "05:30", "04:00", "11:59", "ahmed".equals(morningVoice) ? "adhkar-morning-ahmed-al-nafis.mp3" : "adhkar-morning-mishary-alafasy.mp3");
-            addDaily(reminders, enabled, "notifyWardGeneral", "أذكار اليوم", "12:00", null);
+            addDaily(reminders, enabled, "notifyWardGeneral", "أذكار اليوم", "12:00", "adhkar-general-reminder.mp3");
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardEvening", "أذكار المساء", "15:30", "12:00", "23:59", "ahmed".equals(eveningVoice) ? "adhkar-evening-ahmed-al-nafis.mp3" : "adhkar-evening-mishary-alafasy.mp3");
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardSleep", "أذكار النوم", "20:00", "18:00", "23:59", "adhkar-sleep-mishary-alafasy.mp3");
             addDaily(reminders, enabled, "notifyWardSahar", "استغفار السحر", "02:00", "qiyam-al-layl-reminder.mp3");
@@ -99,7 +99,7 @@ final class ReminderScheduler {
             }
             if (enabled(enabled, "notifyFridayHour") && prayers != null) {
                 String asr = time(prayers, "Asr");
-                if (asr != null) addWeekly(reminders, "notifyFridayHour", "ساعة الإجابة", asr, null, Calendar.FRIDAY);
+                if (asr != null) addWeekly(reminders, "notifyFridayHour", "ساعة الإجابة", asr, "friday-hour-reminder.mp3", Calendar.FRIDAY);
             }
             if (enabled(enabled, "notifyFridaySalawat") && prayers != null) {
                 if (maghrib != null) addWeekly(reminders, "notifyFridaySalawat", "الصلاة على النبي ﷺ", maghrib, "friday-salawat-reminder.mp3", Calendar.THURSDAY);
