@@ -775,10 +775,10 @@ function anyasFormatReminderTime(value) {
 function checkDailyAdhkarNotifications() {
   if (window.anyasIsQuietHours?.()) return;
   const schedule = [
-    { id: "notifyWardSahar", key: "sahar", title: "أذكار السحر", body: "حان وقت الاستغفار والدعاء.", minute: 120, audioId: "saharAudio" },
+    { id: "notifyWardSahar", key: "sahar", title: "أذكار السحر", body: "ٱلصَّٰبِرِينَ وَٱلصَّٰدِقِينَ وَٱلْقَٰنِتِينَ وَٱلْمُنفِقِينَ وَٱلْمُسْتَغْفِرِينَ بِٱلْأَسْحَارِ\n﴿ سورة آل عمران · آية 17 ﴾", minute: 120, audioId: "saharAudio" },
     { id: "notifyWardAwakening", key: "awakening", title: "أذكار الاستيقاظ", body: "ابدأ يومك بذكر الله.", minute: 270, audioId: "wakeupWardAudio" },
     { id: "notifyWardMorning", key: "morning", title: "أذكار الصباح", body: "حان وقت أذكار الصباح.", minute: 330, audioId: "morningWardAudio" },
-    { id: "notifyWardGeneral", key: "general", title: "أذكار اليوم", body: "تذكير بوردك اليومي.", minute: 720, audioId: "generalWardAudio" },
+    { id: "notifyWardGeneral", key: "general", title: "أذكار اليوم", body: "ٱلْمَالُ وَٱلْبَنُونَ زِينَةُ ٱلْحَيَوٰةِ ٱلدُّنْيَا وَٱلْبَٰقِيَٰتُ ٱلصَّٰلِحَٰتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا\n﴿ سورة الكهف · آية 46 ﴾", minute: 720, audioId: "generalWardAudio" },
     { id: "notifyWardEvening", key: "evening", title: "أذكار المساء", body: "حان وقت أذكار المساء.", minute: 930, audioId: "eveningWardAudio" },
     { id: "notifyWardSleep", key: "sleep", title: "أذكار النوم", body: "اختم يومك بأذكار النوم.", minute: 1200, audioId: "sleepWardAudio" }
   ];
@@ -1670,17 +1670,17 @@ function setupReminderScheduleSettings() {
 
 let anyasTafsirSyncTried = false;
 function anyasDailyAyahPayload() {
-  const verses = window.dailyQuranSelection || [];
-  if (verses.length < 354 || typeof getHijriDayOfYear !== "function") return [];
+  const verses = window.SHATRI_DAILY_AYAHS || [];
+  if (verses.length !== 30) return [];
   const tf = window.ANIAS_TAFSIR && window.ANIAS_TAFSIR.items;
   const out = [];
   for (let i = 0; i < 14; i += 1) {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    const v = verses[getHijriDayOfYear(d) - 1];
+    const v = verses[(d.getDate() - 1) % 30];
     if (!v) continue;
     const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tf && tf[v.surah - 1] ? String(tf[v.surah - 1][v.ayah - 1] || "") : "" });
+    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tf && tf[v.surah - 1] ? String(tf[v.surah - 1][v.ayah - 1] || "") : "", s: v.file });
   }
   return out;
 }

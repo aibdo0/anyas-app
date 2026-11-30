@@ -38,10 +38,10 @@ final class ReminderScheduler {
 
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardAwakening", "أذكار الاستيقاظ", "04:30", "03:00", "11:59", "adhkar-wakeup-mishary-alafasy.mp3");
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardMorning", "أذكار الصباح", "05:30", "04:00", "11:59", "ahmed".equals(morningVoice) ? "adhkar-morning-ahmed-al-nafis.mp3" : "adhkar-morning-mishary-alafasy.mp3");
-            addDaily(reminders, enabled, "notifyWardGeneral", "أذكار اليوم", "12:00", "adhkar-general-shatri.mp3");
+            addDaily(reminders, enabled, "notifyWardGeneral", "أذكار اليوم", "12:00", "adhkar-general-shatri-1846.mp3");
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardEvening", "أذكار المساء", "15:30", "12:00", "23:59", "ahmed".equals(eveningVoice) ? "adhkar-evening-ahmed-al-nafis.mp3" : "adhkar-evening-mishary-alafasy.mp3");
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardSleep", "أذكار النوم", "20:00", "18:00", "23:59", "adhkar-sleep-mishary-alafasy.mp3");
-            addDaily(reminders, enabled, "notifyWardSahar", "استغفار السحر", "02:00", "sahar-istighfar-shatri.mp3");
+            addDaily(reminders, enabled, "notifyWardSahar", "استغفار السحر", "02:00", "sahar-istighfar-shatri-317.mp3");
             addDaily(reminders, enabled, "notifyHadith", "حديث اليوم", "12:30", "hadith-reminder.mp3");
             addDailyAyah(reminders, enabled, data);
             addDaily(reminders, enabled, "notifyBaqiyat", "الباقيات الصالحات", "14:00", "baqiyat-as-salihat-reminder.mp3");
@@ -99,7 +99,7 @@ final class ReminderScheduler {
             }
             if (enabled(enabled, "notifyFridayHour") && prayers != null) {
                 String asr = time(prayers, "Asr");
-                if (asr != null) addWeekly(reminders, "notifyFridayHour", "ساعة الإجابة", asr, "friday-hour-shatri.mp3", Calendar.FRIDAY);
+                if (asr != null) addWeekly(reminders, "notifyFridayHour", "ساعة الإجابة", asr, "friday-hour-shatri-186.mp3", Calendar.FRIDAY);
             }
             if (enabled(enabled, "notifyFridaySalawat") && prayers != null) {
                 if (maghrib != null) addWeekly(reminders, "notifyFridaySalawat", "الصلاة على النبي ﷺ", maghrib, "friday-salawat-reminder.mp3", Calendar.THURSDAY);
@@ -240,6 +240,8 @@ final class ReminderScheduler {
         if (enabled(enabled, key)) list.add(new Reminder(key, title, time, reminderBody(key, title), soundFile, weekday));
     }
 
+    private static final String[] AYAH_DAY_SOUNDS = {"ayah-day-01.mp3", "ayah-day-02.mp3", "ayah-day-03.mp3", "ayah-day-04.mp3", "ayah-day-05.mp3", "ayah-day-06.mp3", "ayah-day-07.mp3", "ayah-day-08.mp3", "ayah-day-09.mp3", "ayah-day-10.mp3", "ayah-day-11.mp3", "ayah-day-12.mp3", "ayah-day-13.mp3", "ayah-day-14.mp3", "ayah-day-15.mp3", "ayah-day-16.mp3", "ayah-day-17.mp3", "ayah-day-18.mp3", "ayah-day-19.mp3", "ayah-day-20.mp3", "ayah-day-21.mp3", "ayah-day-22.mp3", "ayah-day-23.mp3", "ayah-day-24.mp3", "ayah-day-25.mp3", "ayah-day-26.mp3", "ayah-day-27.mp3", "ayah-day-28.mp3", "ayah-day-29.mp3", "ayah-day-30.mp3"};
+
     private static void addDailyAyah(List<Reminder> list, JSONObject enabled, JSONObject data) {
         if (!enabled(enabled, "notifyDailyAyah")) return;
         Calendar target = Calendar.getInstance();
@@ -250,6 +252,7 @@ final class ReminderScheduler {
         if (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.DAY_OF_YEAR, 1);
         String day = String.format(Locale.US, "%04d-%02d-%02d", target.get(Calendar.YEAR), target.get(Calendar.MONTH) + 1, target.get(Calendar.DAY_OF_MONTH));
         String body = "افتح أنياس لتقرأ آية اليوم.";
+        String ayahSound = null;
         JSONArray items = data.optJSONArray("dailyAyahs");
         if (items != null) {
             for (int i = 0; i < items.length(); i++) {
@@ -257,6 +260,8 @@ final class ReminderScheduler {
                 if (item == null || !day.equals(item.optString("d"))) continue;
                 String text = item.optString("t", "").trim();
                 if (text.isEmpty()) break;
+                String wanted = item.optString("s", "");
+                for (String known : AYAH_DAY_SOUNDS) if (known.equals(wanted)) ayahSound = known;
                 StringBuilder sb = new StringBuilder(text);
                 String ref = item.optString("r", "").trim();
                 if (!ref.isEmpty()) sb.append("\n").append(ref);
@@ -266,7 +271,7 @@ final class ReminderScheduler {
                 break;
             }
         }
-        list.add(new Reminder("notifyDailyAyah", "آية اليوم", "08:00", body, null, DAILY));
+        list.add(new Reminder("notifyDailyAyah", "آية اليوم", "08:00", body, ayahSound, DAILY));
     }
 
     private static void addWeekly(List<Reminder> list, String key, String title, String time, String soundFile, int weekday) {
@@ -277,6 +282,8 @@ final class ReminderScheduler {
         if (key.startsWith("prayerlog_")) return "هل تريد تسجيل صلاتك؟";
         if (key.startsWith("prayer_")) return "تبقّى ١٥ دقيقة على موعد الصلاة.";
         if ("beforeFajrReminder".equals(key)) return "تبقّى ٣٠ دقيقة على الفجر؛ استعد للصلاة.";
+        if ("notifyWardSahar".equals(key)) return "ٱلصَّٰبِرِينَ وَٱلصَّٰدِقِينَ وَٱلْقَٰنِتِينَ وَٱلْمُنفِقِينَ وَٱلْمُسْتَغْفِرِينَ بِٱلْأَسْحَارِ\n﴿ سورة آل عمران · آية 17 ﴾";
+        if ("notifyWardGeneral".equals(key)) return "ٱلْمَالُ وَٱلْبَنُونَ زِينَةُ ٱلْحَيَوٰةِ ٱلدُّنْيَا وَٱلْبَٰقِيَٰتُ ٱلصَّٰلِحَٰتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا\n﴿ سورة الكهف · آية 46 ﴾";
         if (key.startsWith("notifyWard")) return "حان وقت وردك؛ خذ دقيقة للذكر وافتح أنياس.";
         if (key.startsWith("notifyFasting")) return "تذكير بصيام الغد؛ استعد للسحور إن رغبت.";
         if ("notifyHadith".equals(key)) return "اقرأ حديث اليوم وخذ منه ما ينفعك.";
@@ -289,7 +296,8 @@ final class ReminderScheduler {
         if ("notifyRainSunnah".equals(key)) return "عند نزول المطر، ادعُ بما تحب وتذكّر السنة.";
         if ("notifyFridayKahf".equals(key)) return "لا تنس قراءة سورة الكهف اليوم.";
         if ("notifyFridayPrayer".equals(key)) return "اقترب وقت صلاة الجمعة؛ استعد لها.";
-        if ("notifyFridayHour".equals(key)) return "وقت للدعاء من بعد العصر إلى المغرب.";
+        if ("notifyFridayHour".equals(key)) return "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ
+﴿ سورة البقرة · آية 186 ﴾";
         return "حان وقت " + title + ". افتح أنياس للتفاصيل.";
     }
 
