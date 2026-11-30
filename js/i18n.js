@@ -12,6 +12,7 @@
     "أنياس: رفيقك اليومي للصلاة والأذكار والقرآن. حمّله من هنا:": "Anyas: your daily companion for prayer, adhkar and Quran. Get it here:",
     "تم نسخ الرسالة. الصقها لمن تحب.": "Message copied. Paste it to someone you like.", "تعذرت المشاركة. حاول مرة أخرى.": "Could not share. Try again.",
     "ورد الختمة": "Khatma daily portion", "إشعار يومي ٨:٠٠ مساءً بورد اليوم من خطة الختمة التي بدأتها (يعمل على أندرويد، ومغلق افتراضيًا، ولا يصل إلا مع وجود خطة)": "Daily 8:00 PM notification with today's portion of the khatma plan you started (Android only, off by default, sent only while a plan is active)",
+    "عندك رابط دعوة من صاحبك؟": "Have an invite link from a friend?", "انضم من رابط": "Join from a link", "الصق رابط الدعوة هنا": "Paste the invite link here", "ادعُ صاحبك": "Invite a friend", "اسمك (اختياري)": "Your name (optional)",
     "أنياس": "Anyas", "القاهرة": "Cairo", "مصر": "Egypt",
     "الفجر": "Fajr", "الشروق": "Sunrise", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha",
     "عن التطبيق": "About the App", "معلومات عن أنياس": "About Anyas",

@@ -22,4 +22,18 @@ ok(k.dayIndex('2026-10-24', '2026-10-26') === 3 && k.dayIndex('2026-03-07', '202
   k.save({ days: 30, start: '2026-11-20', done: [] });
   ok(k.reminderPayload(new Date(2026, 11, 18)).length === 2, 'ends with plan');
 }
+{
+  const now = new Date(2026, 10, 30);
+  const link = k.buildInvite({ days: 60, start: '2026-12-01' }, 'علي <b>');
+  ok(link.startsWith('https://anyasapp.github.io/c/#k=60&s=2026-12-01&n='), 'invite link shape');
+  const inv = k.parseInvite(link, now);
+  ok(inv && inv.days === 60 && inv.start === '2026-12-01' && !/[<>]/.test(inv.from), 'invite round trip, name cleaned');
+  ok(k.parseInvite('k=30&s=2026-11-25', now)?.days === 30, 'fragment only, started days ago');
+  ok(k.parseInvite('k=45&s=2026-12-01', now) === null, 'bad length');
+  ok(k.parseInvite('k=30&s=2026-02-30', now) === null, 'impossible date');
+  ok(k.parseInvite('k=30&s=2026-09-01', now) === null, 'plan already ended');
+  ok(k.parseInvite('k=30&s=2027-06-01', now) === null, 'too far ahead');
+  ok(k.parseInvite('https://example.com/x', now) === null && k.parseInvite('', now) === null, 'not an invite');
+  ok(!link.includes('?'), 'no query part');
+}
 console.log(`khatma checks ${bad ? 'FAILED ' + bad : 'ok'}`); process.exit(bad ? 1 : 0);

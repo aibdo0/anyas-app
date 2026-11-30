@@ -16,3 +16,6 @@
 .khatma-bar i, .quran-sheet .quran-rs-bar i { background: #a97c3a; border-radius: 4px; min-width: 4px; }
 :root[data-theme="dark"] .khatma-bar, :root[data-theme="dark"] .quran-sheet .quran-rs-bar { background: rgba(255,255,255,.14); }
 :root[data-theme="dark"] .khatma-bar i, :root[data-theme="dark"] .quran-sheet .quran-rs-bar i { background: #d4b36f; }
+.khatma-invite { display: flex; gap: 8px; align-items: center; }
+.khatma-invite input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(176,138,79,.5); background: rgba(255,255,255,.55); color: inherit; }
+:root[data-theme="dark"] .khatma-invite input { background: rgba(255,255,255,.06); }

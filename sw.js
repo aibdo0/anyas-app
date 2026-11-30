@@ -162,7 +162,7 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   // Let the browser fetch the unlisted sound lab and any ranged audio request directly (no stale page, no broken seeking).
-  if (new URL(request.url).pathname.includes("/sound-lab/") || new URL(request.url).pathname.includes("/get/") || request.headers.has("range")) return;
+  if (new URL(request.url).pathname.includes("/sound-lab/") || new URL(request.url).pathname.includes("/get/") || new URL(request.url).pathname.includes("/c/") || request.headers.has("range")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     // Exact URL first; if only another ?v= copy exists, use it rather than failing offline.

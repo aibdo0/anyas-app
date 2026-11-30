@@ -42,10 +42,12 @@ public class MainActivity extends Activity {
     GeolocationPermissions.Callback geoCallback;
     String geoOrigin;
     String pendingShortcutPage;
+    String pendingInvite;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         pendingShortcutPage = shortcutPage(getIntent());
+        pendingInvite = inviteFragment(getIntent());
         View splash = getLayoutInflater().inflate(R.layout.activity_splash, null);
         View splashTint = splash.findViewById(R.id.splashTint);
         TextView splashQuote = splash.findViewById(R.id.splashQuote);
@@ -76,6 +78,7 @@ public class MainActivity extends Activity {
             splash.animate().alpha(0f).setDuration(220).withEndAction(() -> {
                 setContentView(web);
                 openPendingShortcut();
+                openPendingInvite();
             }).start();
         };
         assetLoader = new WebViewAssetLoader.Builder()
@@ -155,11 +158,30 @@ public class MainActivity extends Activity {
         web.postDelayed(() -> web.evaluateJavascript("if (window.goToPage) window.goToPage('" + page + "');", null), 120);
     }
 
+    // رابط دعوة ختمة: https://anyasapp.github.io/c/#k=30&s=2026-12-01&n=... ؛ نمرّر الجزء بعد # فقط وبعد تنقية الحروف.
+    private static String inviteFragment(Intent intent) {
+        try {
+            Uri uri = intent == null ? null : intent.getData();
+            if (uri == null || !"anyasapp.github.io".equals(uri.getHost()) || uri.getPath() == null || !uri.getPath().startsWith("/c")) return null;
+            String f = uri.getEncodedFragment();
+            if (f == null || f.length() > 200 || !f.matches("[A-Za-z0-9%=&_.\\-]+")) return null;
+            return f;
+        } catch (Exception e) { return null; }
+    }
+
+    private void openPendingInvite() {
+        if (web == null || pendingInvite == null) return;
+        final String frag = pendingInvite;
+        pendingInvite = null;
+        web.postDelayed(() -> web.evaluateJavascript("if (window.anyasHandleInvite) window.anyasHandleInvite('#" + frag + "');", null), 900);
+    }
+
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         pendingShortcutPage = shortcutPage(intent);
-        if (web != null && web.getUrl() != null) openPendingShortcut();
+        pendingInvite = inviteFragment(intent);
+        if (web != null && web.getUrl() != null) { openPendingShortcut(); openPendingInvite(); }
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
