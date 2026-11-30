@@ -107,7 +107,7 @@
     if (friday && sameMinute(state.fajr)) sendNotification("notifyFridayKahf", "سورة الكهف", "لا تنس قراءة سورة الكهف اليوم.", now, "fridayKahfAudio");
     if (friday && sameMinute(new Date(state.dhuhr.getTime() - 45 * 60 * 1000))) sendNotification("notifyFridayPrayer", "صلاة الجمعة", "استعد لصلاة الجمعة بحسب توقيت مسجدك.", now);
     if (friday && sameMinute(state.asr)) sendNotification("notifyFridayHour", "ساعة الإجابة", "من بعد العصر إلى المغرب؛ أكثر من الدعاء.", now);
-    if (state.isThursdayEvening && sameMinute(state.salawatStart)) sendNotification("notifyFridaySalawat", "الصلاة على النبي ﷺ", "بدأ وقت الصلاة على النبي من مغرب الخميس إلى نهاية يوم الجمعة.", now);
+    if (state.isThursdayEvening && sameMinute(state.salawatStart)) sendNotification("notifyFridaySalawat", "الصلاة على النبي ﷺ", "بدأ وقت الصلاة على النبي من مغرب الخميس إلى نهاية يوم الجمعة.", now, "fridaySalawatAudio");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
