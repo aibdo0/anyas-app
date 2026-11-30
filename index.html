@@ -2271,6 +2271,10 @@ data-audio="fajrAudio"
     <div><h2 id="aboutAppName">أنياس</h2><p>رفيقك اليومي للعبادة وتنظيم يومك</p></div>
     <span class="about-version" data-app-version-label>آخر إصدار رسمي: —</span>
   </section>
+  <section class="about-card" aria-labelledby="aboutCountHeading">
+    <h2 id="aboutCountHeading">عدّاد الاستخدام</h2>
+    <p class="about-note">عند كل فتح يرسل التطبيق رقمًا واحدًا إلى عدّاد مجهول: لا اسم ولا بريد ولا معرّف شخصي، ولا ملفات تعريف. الأرقام عامة ويمكنك رؤيتها على <a href="https://anyasapp.goatcounter.com/" target="_blank" rel="noopener">anyasapp.goatcounter.com</a>.</p>
+  </section>
   <section class="about-card" aria-labelledby="aboutSourcesHeading">
     <h2 id="aboutSourcesHeading">مصادر المحتوى</h2>
     <p class="about-note">نص المصحف وترقيم الصفحات من <a href="https://tanzil.net/" target="_blank" rel="noopener">مشروع تنزيل (Tanzil)</a>، ويُعرض كما هو دون تعديل.</p>
@@ -2536,6 +2540,18 @@ type="button"
   if (!window.__ANYAS_WEB_GATE__ && "serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(error => console.info("Service Worker غير متاح:", error.message)));
   }
+  (() => {
+    try {
+      const inApp = !!(window.AnyasAndroid || location.hostname === "appassets.androidplatform.net");
+      if (!inApp) return;
+      window.goatcounter = { path: "app-open", event: true };
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://gc.zgo.at/count.js";
+      tag.setAttribute("data-goatcounter", "https://anyasapp.goatcounter.com/count");
+      document.head.appendChild(tag);
+    } catch (error) { /* العدّاد اختياري */ }
+  })();
   (() => {
     const banner = document.getElementById("pwaStatusBanner");
     const status = document.getElementById("pwaStatusText");
