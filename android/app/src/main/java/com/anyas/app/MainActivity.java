@@ -208,6 +208,16 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        // مشاركة نص عادي عبر قائمة المشاركة في أندرويد.
+        @JavascriptInterface public void shareText(String text, String title) {
+            try {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                Intent chooser = Intent.createChooser(send, title == null ? "مشاركة" : title);
+                runOnUiThread(() -> startActivity(chooser));
+            } catch (Exception ignored) { /* فشل المشاركة لا يوقف التطبيق */ }
+        }
         // مشاركة صورة PNG (base64) عبر قائمة المشاركة في أندرويد.
         @JavascriptInterface public void shareImage(String base64Png, String title) {
             try {

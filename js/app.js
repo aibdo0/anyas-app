@@ -99,7 +99,7 @@ function setupGlobalTouchFeedback() {
 
 function updateAppVersionLabels() {
   const version = window.ANIAS_APP_VERSION || "1.1.5";
-  const prefix = document.documentElement.lang === "en" ? "Latest official release: " : "آخر إصدار رسمي: ";
+  const prefix = document.documentElement.lang === "en" ? "Version " : "الإصدار ";
   document.querySelectorAll("[data-app-version-label]").forEach(element => {
     element.textContent = `${prefix}${version}`;
   });

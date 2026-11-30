@@ -10,6 +10,8 @@
     }
   }
 
+  function shareStatus(m) { const e = $("moreShareStatus"); if (e) { e.hidden = false; e.textContent = m; } }
+
   async function copyText(value) {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(value);
@@ -180,6 +182,20 @@
         box.remove();
       }
       if (status) { status.hidden = false; status.textContent = ok ? "تم نسخ الرقم" : "لم نتمكن من النسخ؛ يمكنك تحديد الرقم ونسخه يدويًا."; }
+    });
+    $("moreShareApp")?.addEventListener("click", async () => {
+      const url = "https://anyasapp.github.io/";
+      const message = t("أنياس: رفيقك اليومي للصلاة والأذكار والقرآن. حمّله من هنا:");
+      const full = message + " " + url;
+      const bridge = window.AnyasAndroid;
+      try {
+        if (bridge && typeof bridge.shareText === "function") { bridge.shareText(full, t("شارك أنياس")); return; }
+        if (navigator.share) { await navigator.share({ title: t("أنياس"), text: message, url }); return; }
+        const ok = await copyText(full);
+        shareStatus(ok ? t("تم نسخ الرسالة. الصقها لمن تحب.") : full);
+      } catch (error) {
+        if (error?.name !== "AbortError") shareStatus(t("تعذرت المشاركة. حاول مرة أخرى."));
+      }
     });
     setupPermissionAccordions();
   }, { once: true });
