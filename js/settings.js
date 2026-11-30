@@ -917,6 +917,8 @@ function checkAdditionalReminders() {
   const weekday = now.getDay();
   if (weekday === 3 && withinMinute(1200)) {
     fireOptionalReminder("notifyFastingThursday1", "fasting-thursday-1", "صيام الخميس", "تذكير بصيام يوم الخميس.", "fastingThursdayOneAudio");
+  }
+  if (weekday === 3 && withinMinute(maghrib !== null ? (maghrib + 30) % 1440 : 1200)) {
     fireOptionalReminder("notifyFastingThursday2", "fasting-thursday-2", "صيام الخميس", "تذكير بصيام يوم الخميس.", "fastingThursdayTwoAudio");
   }
   if (weekday === 0 && withinMinute(1200)) fireOptionalReminder("notifyFastingMonday", "fasting-monday", "صيام الاثنين", "تذكير بصيام يوم الاثنين.", "fastingMondayAudio");

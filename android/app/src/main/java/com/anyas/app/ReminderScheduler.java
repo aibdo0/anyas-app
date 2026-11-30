@@ -85,7 +85,7 @@ final class ReminderScheduler {
             }
 
             addWeekly(reminders, enabled, "notifyFastingThursday1", "صيام الخميس", "fasting-thursday-reminder-1.mp3", Calendar.WEDNESDAY, "20:00");
-            addWeekly(reminders, enabled, "notifyFastingThursday2", "صيام الخميس", "fasting-thursday-reminder-2.mp3", Calendar.WEDNESDAY, "20:00");
+            addWeekly(reminders, enabled, "notifyFastingThursday2", "صيام الخميس", "fasting-thursday-reminder-2.mp3", Calendar.WEDNESDAY, maghrib != null ? plusMinutes(maghrib, 30) : "20:00");
             addWeekly(reminders, enabled, "notifyFastingMonday", "صيام الاثنين", "fasting-monday-reminder.mp3", Calendar.SUNDAY, "20:00");
             addWeekly(reminders, enabled, "notifyFastingFisabilillah", "صيام في سبيل الله", "fasting-fisabilillah-reminder.mp3", SATURDAY, "20:00");
 
