@@ -1,0 +1,18 @@
+/* Quran reader v2: one continuous paper colour from the top to the bottom nav, compact mushaf-like lines in Amiri Quran (SIL OFL).
+   Text, ayah order, end marks and tajweed colours are untouched; only layout, font and background change. */
+@font-face { font-family: 'Amiri Quran'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/AmiriQuran-400.ttf') format('truetype'); }
+html:root[data-theme] body:has(#page-quran.active) { background: #f5eedc !important; }
+html:root[data-theme="dark"] body:has(#page-quran.active) { background: #17110a !important; }
+html:root[data-theme] body #page-quran.active { background: #f5eedc !important; min-height: 100dvh; }
+html:root[data-theme="dark"] body #page-quran.active { background: #17110a !important; }
+html:root[data-theme] body #page-quran .quran-text { font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif !important; font-size: 20.5px !important; line-height: 1.75 !important; word-spacing: 0 !important; text-align: justify !important; text-align-last: center !important; }
+html:root[data-theme] body #page-quran .quran-end { min-width: 1.7em !important; height: 1.7em !important; line-height: 1.75em !important; margin: 0 2px !important; font-size: .56em !important; }
+html:root[data-theme] body #page-quran .quran-page { padding: 4px 10px 0 !important; margin: 0 -8px !important; }
+html:root[data-theme] body #page-quran { padding-bottom: calc(var(--nav-height, 76px) + 20px + env(safe-area-inset-bottom, 0px)) !important; }
+/* Header pills and page number look like the reference: soft filled pills, text centred. */
+html:root[data-theme] body #page-quran .quran-pill { background: #ebe3cc !important; border-radius: 14px !important; padding: 6px 4px !important; min-width: 31% !important; text-align: center !important; color: #7a6a45 !important; font-size: 12.5px !important; }
+html:root[data-theme="dark"] body #page-quran .quran-pill { background: #2c2015 !important; color: #cfae74 !important; }
+html:root[data-theme] body #page-quran .quran-pageno span { background: #ebe3cc !important; border-radius: 14px !important; padding: 5px 16px !important; }
+html:root[data-theme="dark"] body #page-quran .quran-pageno span { background: #2c2015 !important; }
+html:root[data-theme] body #page-quran .quran-page { background: #f5eedc !important; }
+html:root[data-theme="dark"] body #page-quran .quran-page { background: #17110a !important; }
