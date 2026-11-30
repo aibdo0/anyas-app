@@ -48,7 +48,10 @@ h2{font-size:23px;font-weight:800;margin-bottom:12px}
 .card b{display:block;font-size:16px}
 .card span{font-size:13.5px;color:var(--muted)}
 .shots{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
-.shots img{height:440px;width:auto;border-radius:22px;border:1px solid #d8c9a3;box-shadow:0 8px 24px rgba(60,40,10,.18);scroll-snap-align:center;flex:none}
+.lead{color:var(--muted);margin:-4px 0 14px}
+.shots figure{flex:none;scroll-snap-align:center;text-align:center}
+.shots figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.shots img{height:440px;width:auto;border-radius:22px;border:1px solid #d8c9a3;box-shadow:0 8px 24px rgba(60,40,10,.18)}
 ol{padding-inline-start:22px}
 li{margin:7px 0}
 .note{font-size:13.5px;color:var(--muted);background:#fbf7ec;border:1px solid #e4d8bb;border-radius:14px;padding:12px 14px;margin-top:12px}
@@ -61,7 +64,7 @@ footer{padding:30px 0 40px;text-align:center;color:var(--muted);font-size:13px}
 <img class="logo" src="../assets/icons/icon-192.png" alt="أنياس">
 <h1>أنياس</h1>
 <p class="tag">الأذكار والصلاة والقرآن</p>
-<p class="sub">رفيقك اليومي للعبادة وتنظيم يومك. تطبيق أندرويد مثبّت، ولا يعمل من المتصفح.</p>
+<p class="sub">رفيقك اليومي للصلاة والأذكار والقرآن. تطبيق أندرويد مثبّت، ولا يعمل من المتصفح.</p>
 <div class="btns">
 <a class="btn main" href="#android">تحميل التطبيق (APK)<small>أندرويد</small></a>
 <a class="btn alt" href="https://wa.me/201500017116" rel="noopener">تواصل معنا على واتساب</a>
@@ -69,18 +72,23 @@ footer{padding:30px 0 40px;text-align:center;color:var(--muted);font-size:13px}
 
 <main class="wrap">
 <section><h2>ماذا في التطبيق</h2>
+<p class="lead">أنياس تطبيق عربي هادئ للعبادة اليومية: مواقيت الصلاة والأذكار والمصحف في مكان واحد، بلا حساب ولا إعلانات.</p>
 <div class="feat">
-<div class="card"><b>مواقيت الصلاة</b><span>الصلاة القادمة والوقت المتبقي، مع تنبيهات قبل الصلاة.</span></div>
-<div class="card"><b>الأذكار</b><span>أذكار الصباح والمساء وأبواب أخرى، مع التذكيرات.</span></div>
-<div class="card"><b>المصحف</b><span>قراءة بخط واضح وتصميم هادئ، بنص مأخوذ من مشروع تنزيل.</span></div>
-<div class="card"><b>سجل الإشعارات</b><span>اطّلع على التنبيهات التي وصلتك من الجرس في الرئيسية.</span></div>
+<div class="card"><b>مواقيت الصلاة</b><span>الصلاة القادمة والوقت المتبقي، مع تنبيهات اختيارية.</span></div>
+<div class="card"><b>الأذكار</b><span>أذكار الصباح والمساء والنوم وغيرها، مع تذكيرات تختارها.</span></div>
+<div class="card"><b>المصحف</b><span>قراءة بخط واضح، بنص مأخوذ من مشروع تنزيل دون تعديل.</span></div>
+<div class="card"><b>ختمة القرآن</b><span>خطة لمدة ٣٠ أو ٦٠ أو ٩٠ يومًا، وورد يومي، ودعوة صاحبك لتختموا معًا.</span></div>
+<div class="card"><b>مشاركة الآية</b><span>شارك آية اليوم أو أي آية كصورة هادئة.</span></div>
+<div class="card"><b>خصوصية أولًا</b><span>بدون حساب. إعداداتك وتقدّمك على جهازك.</span></div>
 </div></section>
 
 <section><h2>صور من التطبيق</h2>
 <div class="shots">
-<img src="img/home-crop.jpg" alt="الصفحة الرئيسية: الصلاة القادمة وأذكار اليوم" loading="lazy">
-<img src="img/azkar.jpg" alt="قائمة الأذكار" loading="lazy">
-<img src="img/quran.jpg" alt="صفحة من المصحف" loading="lazy">
+<figure><img src="img/s-home.jpg" alt="الرئيسية: الصلاة القادمة وأذكار المساء" loading="lazy"><figcaption>الرئيسية</figcaption></figure>
+<figure><img src="img/s-azkar.jpg" alt="قائمة الأذكار" loading="lazy"><figcaption>الأذكار</figcaption></figure>
+<figure><img src="img/s-quran.jpg" alt="صفحة من المصحف" loading="lazy"><figcaption>المصحف</figcaption></figure>
+<figure><img src="img/s-khatma.jpg" alt="خطة ختمة القرآن" loading="lazy"><figcaption>ختمة القرآن</figcaption></figure>
+<figure><img src="img/s-more.jpg" alt="صفحة المزيد" loading="lazy"><figcaption>المزيد</figcaption></figure>
 </div></section>
 
 <section><h2>التثبيت على أندرويد</h2>
