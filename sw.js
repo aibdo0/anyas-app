@@ -27,6 +27,7 @@ const CORE_ASSETS = [
   "./css/more-page.css",
   "./css/app-design-system.css",
   "./css/first-run-onboarding.css",
+  "./css/onboarding-step2.css",
   "./css/welcome.css",
   "./css/quran.css?v=20261125-1",
   "./css/quran-reference-look.css?v=3",

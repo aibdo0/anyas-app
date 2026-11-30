@@ -38,6 +38,50 @@
   })();
 </script>
 
+<script>
+  /* بوابة الويب: التطبيق يعمل فقط داخل النسخة المثبّتة (APK أو تطبيق مثبّت). */
+  (function () {
+    var installed = false;
+    try {
+      var host = location.hostname;
+      var standalone = window.matchMedia && (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches
+      );
+      installed = !!(window.AnyasAndroid || host === "appassets.androidplatform.net" ||
+        host === "localhost" || host === "127.0.0.1" ||
+        window.navigator.standalone === true || standalone);
+    } catch (error) { installed = false; }
+    if (installed) return;
+    window.__ANYAS_WEB_GATE__ = true;
+    document.documentElement.classList.add("web-gate");
+    window.addEventListener("load", function () {
+      try {
+        Array.prototype.slice.call(document.body.children).forEach(function (node) {
+          if (node.id !== "anyasWebGate") node.remove();
+        });
+      } catch (error) {}
+    });
+  })();
+</script>
+<style>
+html.web-gate{background:#111214}
+html.web-gate body{margin:0;background:#111214}
+html.web-gate body>*:not(#anyasWebGate){display:none!important}
+#anyasWebGate{display:none!important}
+html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-index:2147483647;overflow:auto;align-items:center;justify-content:center;padding:26px 20px;background:radial-gradient(560px 400px at 50% -10%,#221f19 0%,#111214 60%);color:#efe6d3;font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;direction:rtl;text-align:center}
+#anyasWebGate .wg-card{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center}
+#anyasWebGate .wg-icon{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(212,179,111,.35)}
+#anyasWebGate .wg-title{font-size:30px;font-weight:800;color:#d4b36f;margin:18px 0 0;line-height:1.25}
+#anyasWebGate .wg-text{font-size:15.5px;line-height:1.8;color:#cfc4ad;margin:10px 0 0}
+#anyasWebGate .wg-btn{display:block;width:100%;margin-top:14px;padding:14px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;border:1px solid #c49a55;box-sizing:border-box}
+#anyasWebGate .wg-main{background:linear-gradient(180deg,#d9bb78,#c49a55);color:#2a1d08;margin-top:24px}
+#anyasWebGate .wg-main span{display:block;font-weight:400;font-size:12px;opacity:.85}
+#anyasWebGate .wg-alt{background:transparent;color:#d4b36f}
+#anyasWebGate .wg-hint{font-size:13px;color:#9d917c;margin:14px 0 0;line-height:1.7}
+#anyasWebGate .wg-link{font-size:13.5px;color:#d4b36f;text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+</style>
 <link rel="stylesheet" href="css/style.css?v=20260927-2">
 <link rel="stylesheet" href="css/home.css?v=20260927-2">
 <link rel="stylesheet" href="css/prayer.css?v=20260927-2">
@@ -91,12 +135,24 @@
 <link rel="stylesheet" href="css/adhkar-reference-look.css?v=1">
 <link rel="stylesheet" href="css/welcome-pro.css?v=1">
 <link rel="stylesheet" href="css/welcome-v2.css?v=1">
+<link rel="stylesheet" href="css/onboarding-step2.css?v=1">
 <link rel="stylesheet" href="css/khatma.css?v=2">
 <link rel="stylesheet" href="css/fajr40.css?v=1">
 <link rel="stylesheet" href="css/names.css?v=1">
 <link rel="stylesheet" href="css/radio.css?v=1">
 </head>
 <body>
+<div id="anyasWebGate" role="dialog" aria-modal="true" aria-labelledby="anyasWebGateTitle" dir="rtl">
+  <div class="wg-card">
+    <img class="wg-icon" src="assets/anyas-app-icon.png" alt="أنياس" width="96" height="96">
+    <h1 class="wg-title" id="anyasWebGateTitle">ثبّت التطبيق</h1>
+    <p class="wg-text">أنياس يعمل الآن كتطبيق أندرويد مثبّت على هاتفك. من المتصفح لا يمكن استخدام التطبيق.</p>
+    <a class="wg-btn wg-main" href="https://github.com/aibdo0/anyas-app/releases/download/v1.1.120-debug/anyas-1.1.120-debug.apk" rel="noopener">تحميل التطبيق (APK)<span>أندرويد</span></a>
+    <a class="wg-btn wg-alt" href="https://anyasapp.github.io/">طريقة التثبيت والتفاصيل</a>
+    <p class="wg-hint">بعد التثبيت افتح «أنياس» من أيقونته على الشاشة الرئيسية.</p>
+    <a class="wg-link" href="https://wa.me/201500017116" rel="noopener">تواصل معنا على واتساب</a>
+  </div>
+</div>
 <a class="skip-link" href="#page-home">تجاوز إلى المحتوى الرئيسي</a>
 <div class="app">
 <div class="pwa-status-banner" id="pwaStatusBanner" role="status" aria-live="polite" hidden>
@@ -107,7 +163,7 @@
   <section class="first-run-card" role="dialog" aria-modal="true" aria-labelledby="firstRunTitle" tabindex="-1">
     <div class="first-run-brand-row">
       <div class="first-run-brand">
-        <span class="first-run-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.4 9.6 20.5 12l-6.1 2.4L12 20.5l-2.4-6.1L3.5 12l6.1-2.4L12 3.5Z"/><path d="m19 3 .7 1.7 1.8.3-1.8.7L19 7.5l-.7-1.8-1.8-.7 1.8-.3L19 3Z"/></svg></span>
+        <span class="first-run-brand-mark" aria-hidden="true"><img src="assets/anyas-app-icon.png" alt="" width="44" height="44"></span>
         <span class="first-run-brand-name">أنياس</span>
       </div>
       <div class="first-run-progress" aria-hidden="true"><span class="first-run-progress-dot is-active"></span><span class="first-run-progress-dot"></span></div>
@@ -149,6 +205,7 @@
       </figure>
     </section>
     <section class="first-run-step" data-onboarding-step="2" hidden>
+      <div class="ob-pin" aria-hidden="true"><svg viewBox="0 0 96 96" focusable="false"><defs><linearGradient id="obpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c682"/><stop offset="1" stop-color="#b98a45"/></linearGradient></defs><circle cx="48" cy="48" r="45" fill="none" stroke="url(#obpg)" stroke-width="1" opacity=".5"/><circle cx="48" cy="48" r="35" fill="rgba(196,154,85,.10)" stroke="url(#obpg)" stroke-width="1.2"/><path fill="none" stroke="url(#obpg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" d="M48 71s15-13.2 15-26.5a15 15 0 1 0-30 0C33 57.8 48 71 48 71z"/><circle cx="48" cy="44.5" r="5.2" fill="url(#obpg)"/></svg></div>
       <span class="first-run-kicker">الخطوة ٢ من ٢</span>
       <h2 class="first-run-title" id="firstRunCityTitle">اختر مدينتك</h2>
       <p class="first-run-description">تُستخدم مدينتك لحساب مواقيت الصلاة بدقة.</p>
@@ -2472,7 +2529,7 @@ type="button"
 <script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>
-  if ("serviceWorker" in navigator && window.isSecureContext) {
+  if (!window.__ANYAS_WEB_GATE__ && "serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(error => console.info("Service Worker غير متاح:", error.message)));
   }
   (() => {
