@@ -14,7 +14,22 @@
   function dayIndex(startKey, todayKey) { return Math.floor(parseKey(todayKey) - parseKey(startKey)) + 1; }
   function load() { try { var p = JSON.parse(localStorage.getItem(KEY) || "null"); return p && [30, 60, 90].indexOf(p.days) >= 0 && !isNaN(parseKey(p.start)) ? p : null; } catch (e) { return null; } }
   function save(p) { try { if (p) localStorage.setItem(KEY, JSON.stringify(p)); else localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
-  var api = { TOTAL: TOTAL, range: range, dayIndex: dayIndex, keyOf: keyOf, load: load, save: save };
+  /** نصوص إشعار «ورد الختمة» للأيام القادمة (حتى ١٤ يومًا) من خطة نشطة؛ بلا خطة تُرجَع قائمة فارغة. */
+  function reminderPayload(now) {
+    var p = load(); if (!p) return [];
+    var base = now || new Date(), out = [];
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      var day = dayIndex(p.start, keyOf(d));
+      if (day < 1 || day > p.days) continue;
+      if ((p.done || []).indexOf(day) >= 0 && i === 0) continue;
+      var r = range(p.days, day);
+      var cnt = r.count === 1 ? "صفحة واحدة" : r.count === 2 ? "صفحتان" : ar(r.count) + (r.count <= 10 ? " صفحات" : " صفحة");
+      out.push({ d: keyOf(d), t: "ورد اليوم " + ar(day) + " من " + ar(p.days) + ": صفحة " + ar(r.from) + " إلى " + ar(r.to) + " (" + cnt + "). افتح أنياس لتقرأه." });
+    }
+    return out;
+  }
+  var api = { TOTAL: TOTAL, range: range, dayIndex: dayIndex, keyOf: keyOf, load: load, save: save, reminderPayload: reminderPayload };
   if (typeof window !== "undefined") window.AnyasKhatma = api;
   if (typeof module !== "undefined") module.exports = api;
   if (typeof document === "undefined") return;
@@ -49,6 +64,7 @@
     html += '<span class="khatma-bar"><i style="width:' + pct + '%"></i></span><span class="khatma-foot">مسجَّل: ' + daysWord(done.length) + ' · ' + ar(pct) + '٪<button type="button" data-khatma-stop="1">إنهاء الخطة</button></span>';
     host.innerHTML = html;
   }
+  function syncKhatma() { try { if (typeof window.syncAndroidNotificationSettings === "function") window.syncAndroidNotificationSettings(); } catch (e) { /* optional */ } }
   function init() {
     var list = document.getElementById("quranListView");
     if (!list || document.getElementById("khatmaCard")) return;
@@ -60,13 +76,13 @@
     new MutationObserver(function () { if (!list.hidden) render(); }).observe(list, { attributes: true, attributeFilter: ["hidden"] });
     card.addEventListener("click", function (e) {
       var t = e.target.closest("button"); if (!t) return;
-      if (t.dataset.khatmaStart) { save({ days: +t.dataset.khatmaStart, start: keyOf(), done: [] }); render(); }
+      if (t.dataset.khatmaStart) { save({ days: +t.dataset.khatmaStart, start: keyOf(), done: [] }); render(); syncKhatma(); }
       else if (t.dataset.khatmaDone) {
         var p = load(); if (!p) return; var d = +t.dataset.khatmaDone, i = (p.done || []).indexOf(d);
         p.done = p.done || []; if (i >= 0) p.done.splice(i, 1); else p.done.push(d);
-        save(p); render();
+        save(p); render(); syncKhatma();
       } else if (t.dataset.khatmaStop) {
-        if (window.confirm("إنهاء خطة الختمة؟ يُحذف تقدّمها المسجّل من هذا الجهاز.")) { save(null); render(); }
+        if (window.confirm("إنهاء خطة الختمة؟ يُحذف تقدّمها المسجّل من هذا الجهاز.")) { save(null); render(); syncKhatma(); }
       }
     });
   }

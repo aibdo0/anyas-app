@@ -1469,6 +1469,7 @@ function setupNotifications() {
     "notificationSound",
     "notifyHadith",
     "notifyDailyAyah",
+    "notifyKhatmaWird",
     "notifyPrayerLog",
     "notifyDuha",
     "notifySalawat",
@@ -1783,7 +1784,7 @@ function anyasWidgetContent() {
 
 function syncAndroidNotificationSettings() {
   if (!window.AnyasAndroid || !window.AnyasAndroid.syncSettings) return;
-  const ids = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
+  const ids = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyKhatmaWird", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
   const enabled = {};
   ids.forEach(id => {
     const element = document.getElementById(id);
@@ -1818,6 +1819,7 @@ function syncAndroidNotificationSettings() {
   if (document.getElementById("autoAdhan")?.checked === true) anyasRefreshAdhanTimes();
   window.AnyasAndroid.syncSettings(JSON.stringify({
     dailyAyahs: enabled.notifyDailyAyah ? anyasDailyAyahPayload() : [],
+    khatmaWird: enabled.notifyKhatmaWird && window.AnyasKhatma && window.AnyasKhatma.reminderPayload ? window.AnyasKhatma.reminderPayload() : [],
     widgetContent: anyasWidgetContent(),
     enabled,
     prayers,

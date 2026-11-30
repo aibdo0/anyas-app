@@ -44,6 +44,7 @@ final class ReminderScheduler {
             addDaily(reminders, enabled, "notifyWardSahar", "استغفار السحر", "02:00", "sahar-istighfar-shatri-317.mp3");
             addDaily(reminders, enabled, "notifyHadith", "حديث اليوم", "12:30", "hadith-reminder.mp3");
             addDailyAyah(reminders, enabled, data);
+            addKhatmaWird(reminders, enabled, data);
             addDaily(reminders, enabled, "notifyBaqiyat", "الباقيات الصالحات", "14:00", "baqiyat-as-salihat-reminder.mp3");
             addDaily(reminders, enabled, "notifySalawat_1", "الصلاة على النبي ﷺ", "10:00", "salawat-reminder-1.mp3");
             addDaily(reminders, enabled, "notifySalawat_2", "الصلاة على النبي ﷺ", "17:00", "salawat-reminder-2.mp3");
@@ -236,6 +237,28 @@ final class ReminderScheduler {
         list.add(new Reminder(key, title, time, reminderBody(key, title), soundFile, DAILY));
     }
 
+    // ورد الختمة: يُرسَل فقط في يوم له نص جاهز من التطبيق (خطة ختمة نشطة). بلا خطة أو بعد انتهائها لا يُجدوَل شيء.
+    private static void addKhatmaWird(List<Reminder> list, JSONObject enabled, JSONObject data) {
+        if (!enabled(enabled, "notifyKhatmaWird")) return;
+        JSONArray items = data.optJSONArray("khatmaWird");
+        if (items == null) return;
+        Calendar target = Calendar.getInstance();
+        target.set(Calendar.HOUR_OF_DAY, 20);
+        target.set(Calendar.MINUTE, 0);
+        target.set(Calendar.SECOND, 0);
+        target.set(Calendar.MILLISECOND, 0);
+        if (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.DAY_OF_YEAR, 1);
+        String day = String.format(Locale.US, "%04d-%02d-%02d", target.get(Calendar.YEAR), target.get(Calendar.MONTH) + 1, target.get(Calendar.DAY_OF_MONTH));
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            if (item == null || !day.equals(item.optString("d"))) continue;
+            String text = item.optString("t", "").trim();
+            if (text.isEmpty()) return;
+            list.add(new Reminder("notifyKhatmaWird", "ورد الختمة", "20:00", text, null, DAILY));
+            return;
+        }
+    }
+
     private static void addWeekly(List<Reminder> list, JSONObject enabled, String key, String title, String soundFile, int weekday, String time) {
         if (enabled(enabled, key)) list.add(new Reminder(key, title, time, reminderBody(key, title), soundFile, weekday));
     }
@@ -329,7 +352,7 @@ final class ReminderScheduler {
     }
 
     static void cancelKnown(Context context, AlarmManager alarm) {
-        String[] ids = {"notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyHadith", "notifyDailyAyah", "notifyBaqiyat", "notifySalawat_1", "notifySalawat_2", "notifyAyatKursi", "notifySunrise", "notifyDuha", "beforeFajrReminder", "notifyLastThird", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat", "prayer_Fajr", "prayer_Dhuhr", "prayer_Asr", "prayer_Maghrib", "prayer_Isha", "prayerlog_Fajr", "prayerlog_Dhuhr", "prayerlog_Asr", "prayerlog_Maghrib", "prayerlog_Isha", "adhan_Fajr", "adhan_Dhuhr", "adhan_Asr", "adhan_Maghrib", "adhan_Isha"};
+        String[] ids = {"notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyHadith", "notifyDailyAyah", "notifyKhatmaWird", "notifyBaqiyat", "notifySalawat_1", "notifySalawat_2", "notifyAyatKursi", "notifySunrise", "notifyDuha", "beforeFajrReminder", "notifyLastThird", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat", "prayer_Fajr", "prayer_Dhuhr", "prayer_Asr", "prayer_Maghrib", "prayer_Isha", "prayerlog_Fajr", "prayerlog_Dhuhr", "prayerlog_Asr", "prayerlog_Maghrib", "prayerlog_Isha", "adhan_Fajr", "adhan_Dhuhr", "adhan_Asr", "adhan_Maghrib", "adhan_Isha"};
         for (String id : ids) cancel(context, alarm, id);
     }
 

@@ -10,4 +10,16 @@ ok(k.dayIndex('2026-11-29', '2026-11-29') === 1, 'day1');
 ok(k.dayIndex('2026-11-29', '2026-12-28') === 30, 'day30');
 ok(k.dayIndex('2026-03-28', '2026-03-30') === 3, 'month boundary');
 ok(k.dayIndex('2026-10-24', '2026-10-26') === 3 && k.dayIndex('2026-03-07', '2026-03-09') === 3, 'dst-safe');
+{
+  const store = {}; globalThis.localStorage = { getItem: key => store[key] ?? null, setItem: (key, v) => { store[key] = String(v); }, removeItem: key => { delete store[key]; } };
+  ok(k.reminderPayload(new Date(2026, 10, 30)).length === 0, 'no plan, no reminder');
+  k.save({ days: 30, start: '2026-11-30', done: [] });
+  const pl = k.reminderPayload(new Date(2026, 10, 30));
+  ok(pl.length === 14 && pl[0].d === '2026-11-30' && /صفحة ١ إلى ٢١ \(٢١ صفحة\)/.test(pl[0].t), 'payload day1');
+  ok(pl[13].d === '2026-12-13', 'payload range 14 days');
+  k.save({ days: 30, start: '2026-11-30', done: [1] });
+  ok(k.reminderPayload(new Date(2026, 10, 30))[0].d === '2026-12-01', 'done today skipped');
+  k.save({ days: 30, start: '2026-11-20', done: [] });
+  ok(k.reminderPayload(new Date(2026, 11, 18)).length === 2, 'ends with plan');
+}
 console.log(`khatma checks ${bad ? 'FAILED ' + bad : 'ok'}`); process.exit(bad ? 1 : 0);
