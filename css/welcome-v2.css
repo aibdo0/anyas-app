@@ -1,0 +1,62 @@
+/* Welcome v2: same language as the adhan screen. Charcoal, gold eight-point star drawn in SVG, Amiri wordmark. */
+html:root[data-theme] body .first-run-overlay:has(.welcome-step:not([hidden])) {
+  background: radial-gradient(110% 60% at 50% 18%, #241d12 0%, #15130f 52%, #0d0d0e 100%) !important;
+}
+html:root[data-theme] body .first-run-overlay:has(.welcome-step:not([hidden])) .first-run-card {
+  padding: max(40px, env(safe-area-inset-top)) 26px max(22px, env(safe-area-inset-bottom)) !important;
+}
+html:root[data-theme] body .welcome-step { justify-content: flex-start; padding-top: 4px; }
+.wl-emblem { width: min(58vw, 224px); aspect-ratio: 1; margin: 6px auto 10px; filter: drop-shadow(0 10px 28px rgba(0,0,0,.5)); }
+.wl-emblem svg { width: 100%; height: 100%; display: block; overflow: visible; }
+html:root[data-theme] body .welcome-title { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0; line-height: 1.1; }
+.wl-hello { font-family: Tajawal, sans-serif; font-weight: 500; font-size: 15px; color: rgba(244,234,216,.62); letter-spacing: .02em; }
+.wl-word { font-family: Amiri, serif; font-weight: 700; font-size: clamp(54px, 15vw, 66px); line-height: 1.25; background: linear-gradient(180deg, #ecd392, #c49a55); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html:root[data-theme] body .welcome-tagline { font-family: Amiri, serif; font-weight: 700; font-size: 20px; color: #d4b36f !important; margin: 0; }
+.wl-divider { display: flex; align-items: center; gap: 10px; width: 150px; margin: 14px auto 16px; }
+.wl-divider i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(212,179,111,.7)); }
+.wl-divider i:last-child { transform: scaleX(-1); }
+.wl-divider b { width: 7px; height: 7px; border: 1px solid #d4b36f; transform: rotate(45deg); }
+.wl-features { list-style: none; display: flex; gap: 8px; justify-content: center; margin: 0 0 14px; padding: 0; width: 100%; }
+.wl-features li { flex: 1; max-width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 11px 4px 9px; border: 1px solid rgba(212,179,111,.22); border-radius: 14px; background: rgba(212,179,111,.05); }
+.wl-features svg { width: 22px; height: 22px; fill: none; stroke: #d4b36f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wl-features span { white-space: nowrap; font-family: Tajawal, sans-serif; font-weight: 700; font-size: 12.5px; color: #eadfc8; }
+html:root[data-theme] body .welcome-line { margin: 4px auto 18px !important; font-size: 14px; max-width: 290px; }
+html:root[data-theme] body .welcome-actions { margin-top: 2px; }
+html:root[data-theme] body .welcome-start { min-height: 56px; border-radius: 16px; font-family: Tajawal, sans-serif; font-weight: 800; font-size: 18px; }
+html:root[data-theme] body .welcome-hadith { margin-top: auto !important; padding-top: 14px !important; }
+html:root[data-theme] body .welcome-hadith blockquote { font-size: 16px !important; line-height: 1.85 !important; }
+@media (max-height: 700px) {
+  .wl-emblem { width: min(36vw, 130px); margin: 0 auto 4px; }
+  .wl-word { font-size: 46px; }
+  .wl-divider { margin: 8px auto 10px; }
+  .wl-features li { padding: 8px 4px 6px; gap: 3px; }
+  .wl-features svg { width: 18px; height: 18px; }
+  .wl-features span { font-size: 11.5px; }
+  html:root[data-theme] body .welcome-line { display: none; }
+  html:root[data-theme] body .first-run-overlay:has(.welcome-step:not([hidden])) .first-run-card { padding-top: 22px !important; }
+  html:root[data-theme] body .welcome-hadith blockquote { font-size: 14px !important; line-height: 1.7 !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-emblem { animation: welcome-rise .8s ease-out both; }
+  .wl-emblem .wl-ring { transform-origin: center; animation: wl-spin 80s linear infinite; }
+}
+@keyframes wl-spin { to { transform: rotate(360deg); } }
+
+/* Light: cream paper, brown-gold */
+html:root[data-theme="light"] body .first-run-overlay:has(.welcome-step:not([hidden])) { background: radial-gradient(110% 60% at 50% 18%, #fffaf0 0%, #f6efe3 55%, #ebe0cc 100%) !important; }
+html:root[data-theme="light"] body .wl-emblem { filter: drop-shadow(0 8px 18px rgba(90,60,30,.18)); }
+html:root[data-theme="light"] body .wl-emblem .wl-disc { fill: #fbf4e6; }
+html:root[data-theme="light"] body .wl-emblem stop[stop-color="#e3c682"] { stop-color: #a8754a; }
+html:root[data-theme="light"] body .wl-emblem stop[stop-color="#b98a45"] { stop-color: #6e4528; }
+html:root[data-theme="light"] body .wl-hello { color: #7a6650; }
+html:root[data-theme="light"] body .wl-word { background: linear-gradient(180deg, #9b6a3f, #6a4226); -webkit-background-clip: text; background-clip: text; }
+html:root[data-theme="light"] body .welcome-tagline { color: #8d5f3a !important; }
+html:root[data-theme="light"] body .wl-divider i { background: linear-gradient(90deg, transparent, rgba(141,95,58,.7)); }
+html:root[data-theme="light"] body .wl-divider b { border-color: #8d5f3a; }
+html:root[data-theme="light"] body .wl-features li { border-color: rgba(141,95,58,.28); background: rgba(141,95,58,.05); }
+html:root[data-theme="light"] body .wl-features svg { stroke: #8d5f3a; }
+html:root[data-theme="light"] body .wl-features span { color: #3a2716; }
+html:root[data-theme="light"] body .welcome-line { color: #6b5742 !important; }
+html:root[data-theme="light"] body .welcome-hadith blockquote { color: #3a2716 !important; }
+html:root[data-theme="light"] body .welcome-hadith figcaption { color: #8d5f3a !important; }
+html:root[data-theme="light"] body .welcome-hadith { border-top-color: rgba(141,95,58,.3) !important; }
