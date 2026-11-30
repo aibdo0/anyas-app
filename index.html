@@ -2256,6 +2256,15 @@ data-audio="fajrAudio"
   <section class="about-card about-action-card" aria-label="التواصل عبر واتساب">
     <a class="about-action" href="https://wa.me/201500017116" target="_blank" rel="noopener noreferrer"><span>تواصل معنا على واتساب</span><small>للأسئلة والملاحظات</small></a>
   </section>
+  <section class="about-card about-donate" aria-labelledby="aboutDonateHeading">
+    <h2 id="aboutDonateHeading">دعم أنياس</h2>
+    <p class="about-note">أنياس مجاني، والتبرع اختياري تمامًا ولا يؤثر على استخدامك للتطبيق. إن أحببت دعم تطويره يمكنك التحويل إلى الرقم التالي عبر إنستاباي أو محفظة كاش.</p>
+    <div class="about-donate-row">
+      <bdi class="about-donate-number" id="aboutDonateNumber" dir="ltr" data-number="01003299254">01003299254</bdi>
+      <button class="about-donate-copy" id="aboutDonateCopy" type="button">نسخ الرقم</button>
+    </div>
+    <p id="aboutDonateStatus" class="about-note" aria-live="polite" hidden></p>
+  </section>
   <section class="about-card about-action-card" aria-label="الملاحظات والاقتراحات">
     <button class="about-action" id="aboutFeedbackButton" type="button"><span>الملاحظات والاقتراحات</span><small>شارك رأيك يدويًا، دون إرسال تلقائي</small></button>
   </section>
@@ -2460,7 +2469,7 @@ type="button"
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/quran.js?v=20261129-2"></script>
 <script src="js/app.js?v=20261129-2"></script>
-<script src="js/about.js?v=20261002-2"></script>
+<script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>
   if ("serviceWorker" in navigator && window.isSecureContext) {

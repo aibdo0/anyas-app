@@ -193,6 +193,20 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     $("aboutSupportButton")?.addEventListener("click", () => openFeedback("support"));
+    $("aboutDonateCopy")?.addEventListener("click", async () => {
+      const number = $("aboutDonateNumber")?.dataset.number || "01003299254";
+      const status = $("aboutDonateStatus");
+      let ok = false;
+      try { ok = await copyText(number); } catch (error) { ok = false; }
+      if (!ok) {
+        const box = document.createElement("textarea");
+        box.value = number; box.setAttribute("readonly", ""); box.style.position = "fixed"; box.style.opacity = "0";
+        document.body.appendChild(box); box.select();
+        try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+        box.remove();
+      }
+      if (status) { status.hidden = false; status.textContent = ok ? "تم نسخ الرقم" : "لم نتمكن من النسخ؛ يمكنك تحديد الرقم ونسخه يدويًا."; }
+    });
     $("aboutFeedbackButton")?.addEventListener("click", () => openFeedback("feedback"));
     setupPermissionAccordions();
 
