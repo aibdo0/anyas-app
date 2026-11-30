@@ -82,13 +82,13 @@
     if (tasks) tasks.click();
   }
 
-  function playNotificationSound() {
+  function playNotificationSound(audioId) {
     if (!isEnabled("notificationSound")) return;
-    const audio = document.getElementById("fridayReminderAudio") || document.getElementById("ayatKursiAudio") || document.getElementById("adhanAudio");
+    const audio = (audioId && document.getElementById(audioId)) || document.getElementById("fridayReminderAudio") || document.getElementById("ayatKursiAudio") || document.getElementById("adhanAudio");
     if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
   }
 
-  function sendNotification(id, title, body, target) {
+  function sendNotification(id, title, body, target, audioId) {
     if (window.anyasIsQuietHours?.()) return;
     if (!isEnabled(id) || !("Notification" in window) || Notification.permission !== "granted") return;
     const key = `anyas_friday_notice_${id}_${dateKey(target)}`;
@@ -96,7 +96,7 @@
     localStorage.setItem(key, "true");
     new Notification(title, { body, tag: `anyas-${id}`, icon: "assets/anyas-app-icon.png", badge: "assets/anyas-app-icon.png", dir: "rtl", lang: "ar" });
     if (typeof recordAnyasNotification === "function") recordAnyasNotification(title, body, `anyas-${id}`);
-    playNotificationSound();
+    playNotificationSound(audioId);
   }
 
   function checkNotifications() {
@@ -104,7 +104,7 @@
     const state = getFridayState(now);
     const sameMinute = (target, tolerance = 90) => Math.abs(now.getTime() - target.getTime()) <= tolerance * 1000;
     const friday = now.getDay() === 5;
-    if (friday && sameMinute(state.fajr)) sendNotification("notifyFridayKahf", "سورة الكهف", "لا تنس قراءة سورة الكهف اليوم.", now);
+    if (friday && sameMinute(state.fajr)) sendNotification("notifyFridayKahf", "سورة الكهف", "لا تنس قراءة سورة الكهف اليوم.", now, "fridayKahfAudio");
     if (friday && sameMinute(new Date(state.dhuhr.getTime() - 45 * 60 * 1000))) sendNotification("notifyFridayPrayer", "صلاة الجمعة", "استعد لصلاة الجمعة بحسب توقيت مسجدك.", now);
     if (friday && sameMinute(state.asr)) sendNotification("notifyFridayHour", "ساعة الإجابة", "من بعد العصر إلى المغرب؛ أكثر من الدعاء.", now);
     if (state.isThursdayEvening && sameMinute(state.salawatStart)) sendNotification("notifyFridaySalawat", "الصلاة على النبي ﷺ", "بدأ وقت الصلاة على النبي من مغرب الخميس إلى نهاية يوم الجمعة.", now);

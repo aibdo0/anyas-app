@@ -75,13 +75,13 @@ final class ReminderScheduler {
 
             if (enabled(enabled, "notifyPrayerLog") && prayers != null) {
                 // بعد انتهاء وقت كل صلاة بعشر دقائق قبل التالية؛ العشاء بعد ساعة من دخول وقتها. الصياغة محايدة: لا نعرف هل صُلّيت.
-                String[][] logTimes = {{"Fajr", "Sunrise", "الفجر"}, {"Dhuhr", "Asr", "الظهر"}, {"Asr", "Maghrib", "العصر"}, {"Maghrib", "Isha", "المغرب"}};
+                String[][] logTimes = {{"Fajr", "Sunrise", "الفجر", "prayer-log-fajr.mp3"}, {"Dhuhr", "Asr", "الظهر", "prayer-log-dhuhr.mp3"}, {"Asr", "Maghrib", "العصر", "prayer-log-asr.mp3"}, {"Maghrib", "Isha", "المغرب", "prayer-log-maghrib.mp3"}};
                 for (String[] p : logTimes) {
                     String end = time(prayers, p[1]);
-                    if (end != null) addDaily(reminders, "prayerlog_" + p[0], "تسجيل صلاة " + p[2], minusMinutes(end, 10), null);
+                    if (end != null) addDaily(reminders, "prayerlog_" + p[0], "تسجيل صلاة " + p[2], minusMinutes(end, 10), p[3]);
                 }
                 String isha = time(prayers, "Isha");
-                if (isha != null) addDaily(reminders, "prayerlog_Isha", "تسجيل صلاة العشاء", plusMinutes(isha, 60), null);
+                if (isha != null) addDaily(reminders, "prayerlog_Isha", "تسجيل صلاة العشاء", plusMinutes(isha, 60), "prayer-log-isha.mp3");
             }
 
             addWeekly(reminders, enabled, "notifyFastingThursday1", "صيام الخميس", "fasting-thursday-reminder-1.mp3", Calendar.WEDNESDAY, "20:00");
@@ -91,7 +91,7 @@ final class ReminderScheduler {
 
             if (enabled(enabled, "notifyFridayKahf") && prayers != null) {
                 String fajr = time(prayers, "Fajr");
-                if (fajr != null) addWeekly(reminders, "notifyFridayKahf", "سورة الكهف", fajr, null, Calendar.FRIDAY);
+                if (fajr != null) addWeekly(reminders, "notifyFridayKahf", "سورة الكهف", fajr, "friday-kahf-reminder.mp3", Calendar.FRIDAY);
             }
             if (enabled(enabled, "notifyFridayPrayer") && prayers != null) {
                 String dhuhr = time(prayers, "Dhuhr");
