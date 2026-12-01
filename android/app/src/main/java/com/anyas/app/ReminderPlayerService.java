@@ -58,8 +58,10 @@ public class ReminderPlayerService extends Service {
         startForeground(ReminderScheduler.requestCode(notificationKey),
                 ReminderReceiver.buildNotification(this, notificationKey, notificationTitle, notificationBody, true, snoozeAvailable));
         releasePlayer();
+        // الأذان يُشغَّل بصوت المنبّه فيُسمع حتى في الوضع الصامت؛ بقية التذكيرات تتبع صوت الإشعارات.
+        boolean isAdhanKey = key != null && key.startsWith("adhan_");
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setUsage(isAdhanKey ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
         // الصوت يُشغَّل من assets/audio مباشرة، فنسخة واحدة من الملفات تكفي التطبيق والتنبيهات معًا.
@@ -182,6 +184,8 @@ public class ReminderPlayerService extends Service {
         MediaPlayer media = new MediaPlayer();
         try (AssetFileDescriptor descriptor = getAssets().openFd(asset)) {
             media.setAudioAttributes(audioAttributes);
+            // يبقي المعالج مستيقظًا حتى نهاية الصوت والشاشة مقفلة.
+            try { media.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
             media.setDataSource(descriptor.getFileDescriptor(), descriptor.getStartOffset(), descriptor.getLength());
             media.prepare();
             return media;

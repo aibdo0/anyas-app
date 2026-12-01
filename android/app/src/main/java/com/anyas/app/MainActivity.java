@@ -268,6 +268,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void recordNotification(String tag, String title, String body) {
             NotificationHistory.record(MainActivity.this, tag, title, body);
         }
+        // هل يستطيع التطبيق جدولة منبّهات دقيقة (مطلوب لتوقيت الأذان على أندرويد 12 فأعلى)؟
+        @JavascriptInterface public boolean canScheduleExactAlarms() {
+            if (Build.VERSION.SDK_INT < 31) return true;
+            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            return am != null && am.canScheduleExactAlarms();
+        }
+        @JavascriptInterface public void openExactAlarmSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) { openAboutPermissionSettings(); }
+            });
+        }
         @JavascriptInterface public boolean hasAboutPermission(String kind) {
             return aboutPermissionGranted(kind);
         }

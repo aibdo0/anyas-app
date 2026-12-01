@@ -1733,6 +1733,7 @@ async function anyasRefreshAdhanTimes() {
       }
     }
     Object.keys(out).forEach(k => { out[k] = [...new Set(out[k])].sort((a, b) => a - b); });
+    anyasAlignAdhanToday(out, today, zone);
     if (out.Fajr.length || out.Dhuhr.length) {
       window.anyasAdhanTimes = out;
       window.anyasAdhanTimesKey = key;
@@ -1740,8 +1741,59 @@ async function anyasRefreshAdhanTimes() {
       syncAndroidNotificationSettings();
       return;
     }
-  } catch (e) { /* بلا إنترنت: يبقى آخر جدول محفوظ في التطبيق الأصلي */ }
+  } catch (e) { /* بلا إنترنت: نحسب الجدول محليًا بالمكتبة نفسها التي تعرض المواقيت على الشاشة */ }
+  try {
+    const local = anyasLocalAdhanDays(lat, lon, method, school, offsets, today);
+    if (local) anyasAlignAdhanToday(local, today, zone);
+    if (local) {
+      window.anyasAdhanTimes = local;
+      window.anyasAdhanTimesKey = key;
+      anyasAdhanDaysBusy = false;
+      syncAndroidNotificationSettings();
+      return;
+    }
+  } catch (e) { /* يبقى آخر جدول محفوظ في التطبيق الأصلي */ }
   anyasAdhanDaysBusy = false;
+}
+
+// وقت اليوم في جدول المنبّهات يأخذ قيمة الشاشة نفسها بالضبط، فلا يختلف الأذان دقيقة عن المعروض.
+function anyasAlignAdhanToday(out, today, zone) {
+  const timings = window.todayTimings;
+  if (!out || !timings || !today) return out;
+  const dateKey = `${today.year}-${String(today.month).padStart(2, "0")}-${String(today.day).padStart(2, "0")}`;
+  if (!String(window.anyasPrayerDateKey || "").startsWith(dateKey)) return out;
+  const now = Date.now();
+  ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach(name => {
+    const match = String(timings[name] || "").match(/(\d{1,2}):(\d{2})/);
+    if (!match || !Array.isArray(out[name])) return;
+    const base = zone && typeof zonedTimeToDate === "function"
+      ? zonedTimeToDate(today.year, today.month, today.day, +match[1], +match[2], zone)
+      : new Date(today.year, today.month - 1, today.day, +match[1], +match[2]);
+    const shown = base.getTime();
+    if (!(shown > now)) return;
+    out[name] = [...new Set([...out[name].filter(t => Math.abs(t - shown) > 90000), shown])].sort((a, b) => a - b);
+  });
+  return out;
+}
+
+// 7 أيام من أوقات الأذان محسوبة محليًا بمكتبة adhan نفسها (تقريب الدقيقة نفسه المستخدم لعرض المواقيت)، مع التعديلات اليدوية.
+function anyasLocalAdhanDays(lat, lon, method, school, offsets, today) {
+  if (!window.adhan || !today) return null;
+  const factory = (typeof ADHAN_METHOD_FACTORIES !== "undefined" && ADHAN_METHOD_FACTORIES[method]) || "Egyptian";
+  const keys = { Fajr: "fajr", Dhuhr: "dhuhr", Asr: "asr", Maghrib: "maghrib", Isha: "isha" };
+  const out = { Fajr: [], Dhuhr: [], Asr: [], Maghrib: [], Isha: [] };
+  const now = Date.now();
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
+    const params = (window.adhan.CalculationMethod[factory] || window.adhan.CalculationMethod.Egyptian)();
+    params.madhab = school === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
+    const times = new window.adhan.PrayerTimes(new window.adhan.Coordinates(lat, lon), new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12), params);
+    Object.keys(keys).forEach(name => {
+      const t = times[keys[name]].getTime() + (parseInt(offsets[name] || 0, 10) || 0) * 60000;
+      if (t > now) out[name].push(t);
+    });
+  }
+  return out.Fajr.length || out.Dhuhr.length ? out : null;
 }
 
 // محتوى ويدجتات الشاشة الرئيسية (آية، حديث، ذكر) لمدة ١٤ يومًا: النص كما هو في بيانات التطبيق دون تعديل.

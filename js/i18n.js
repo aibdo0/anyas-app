@@ -156,6 +156,7 @@
     "الموقع اختياري": "Location is optional",
     "لن نطلب إذن الموقع إلا عند اختيار استخدام موقعي الحالي. يمكنك اختيار المدينة يدويًا.": "We won't ask for location permission unless you choose to use your current location. You can choose a city manually.",
     "اختيار المدينة": "Choose a city", "استخدم القاهرة مؤقتًا": "Use Cairo for now", "رجوع": "Back", "تخطي": "Skip", "استخدام موقعي الحالي": "Use my current location", "اختيار مدينة أخرى": "Choose another city",
+    "الأذان قد يتأخر عن وقته": "The adhan may be late", "لم يُسمح لأنياس بـ«المنبهات والتذكيرات»، فقد يتأخر الأذان بضع دقائق. اضغط الزر واسمح بالإذن.": "Anyas is not allowed to use Alarms & reminders, so the adhan may be a few minutes late. Tap the button and allow it.", "السماح بالمنبهات الدقيقة": "Allow exact alarms",
     "وقت الهدوء": "Quiet hours",
     "لا تظهر التذكيرات ولا تُشغّل أصواتها خلال الفترة التي تختارها.": "Notifications won't appear or play sounds during the period you choose.",
     "تفعيل وقت الهدوء": "Enable quiet hours",

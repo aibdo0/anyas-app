@@ -99,7 +99,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/tasks-structure.css?v=20261125-1">
 <link rel="stylesheet" href="css/home-structure.css?v=20260930-5">
 <link rel="stylesheet" href="css/friday.css?v=20261003-2">
-<link rel="stylesheet" href="css/notification-settings.css?v=20261014-1">
+<link rel="stylesheet" href="css/notification-settings.css?v=20261202-1">
 <link rel="stylesheet" href="css/more-page.css?v=20261007-2">
 <link rel="stylesheet" href="css/app-design-system.css?v=20261201-1">
 <link rel="stylesheet" href="css/first-run-onboarding.css?v=20261007-1">
@@ -1877,6 +1877,14 @@ data-audio="fajrAudio"
 
 </div>
 
+<div class="setting-row adhan-exact-warning" id="adhanExactWarning" hidden role="alert">
+<div class="setting-info">
+<div class="setting-title">الأذان قد يتأخر عن وقته</div>
+<div class="setting-description">لم يُسمح لأنياس بـ«المنبهات والتذكيرات»، فقد يتأخر الأذان بضع دقائق. اضغط الزر واسمح بالإذن.</div>
+</div>
+<button class="secondary-action" id="adhanExactButton" type="button">السماح بالمنبهات الدقيقة</button>
+</div>
+
 <div class="setting-row">
 <div class="setting-info">
 <div class="setting-title">إظهار شاشة الأذان</div>
@@ -2533,6 +2541,7 @@ type="button"
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/quran.js?v=20261129-2"></script>
+<script src="js/adhan-guard.js?v=20261202-1"></script>
 <script src="js/tz-city.js?v=20261201-1"></script>
 <script src="js/app.js?v=20261201-2"></script>
 <script src="js/about.js?v=20261130-1"></script>
