@@ -190,6 +190,7 @@ function setupFirstRunOnboarding() {
           goToPage("city-picker");
           break;
         case "start":
+        case "skip":
           finish("later");
           goToPage("home");
           break;
