@@ -155,7 +155,7 @@
     "تُستخدم مدينتك لحساب مواقيت الصلاة بدقة.": "Your city is used to calculate accurate prayer times.",
     "الموقع اختياري": "Location is optional",
     "لن نطلب إذن الموقع إلا عند اختيار استخدام موقعي الحالي. يمكنك اختيار المدينة يدويًا.": "We won't ask for location permission unless you choose to use your current location. You can choose a city manually.",
-    "اختيار المدينة": "Choose a city", "استخدم القاهرة مؤقتًا": "Use Cairo for now", "رجوع": "Back", "تخطي": "Skip",
+    "اختيار المدينة": "Choose a city", "استخدم القاهرة مؤقتًا": "Use Cairo for now", "رجوع": "Back", "تخطي": "Skip", "استخدام موقعي الحالي": "Use my current location", "اختيار مدينة أخرى": "Choose another city",
     "وقت الهدوء": "Quiet hours",
     "لا تظهر التذكيرات ولا تُشغّل أصواتها خلال الفترة التي تختارها.": "Notifications won't appear or play sounds during the period you choose.",
     "تفعيل وقت الهدوء": "Enable quiet hours",

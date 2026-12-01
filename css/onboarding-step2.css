@@ -52,3 +52,6 @@ html:root[data-theme] body .first-run-card button:focus-visible { outline: 2px s
   html:root[data-theme] body .first-run-step[data-onboarding-step="2"] .first-run-privacy { margin-bottom: 14px !important; padding: 10px 14px !important; }
   html:root[data-theme] body .first-run-step[data-onboarding-step="2"] .first-run-primary { min-height: 50px !important; }
 }
+/* detected-city line: what we auto-picked from the device time zone, before the actions */
+html:root[data-theme] body .first-run-step[data-onboarding-step="2"] .first-run-detected { width: 100%; max-width: 320px; margin: 0 auto 18px; padding: 12px 14px; border: 1px solid var(--ob-line); border-radius: 14px; background: var(--ob-soft); color: var(--ob-ink); font-family: Tajawal, sans-serif; font-size: 13px; font-weight: 600; line-height: 1.8; }
+html:root[data-theme] body .first-run-step[data-onboarding-step="2"] .first-run-detected[hidden] { display: none !important; }

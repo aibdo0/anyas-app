@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.provider.MediaStore;
 import java.io.OutputStream;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,7 +17,6 @@ import android.os.Message;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
-import android.widget.TextView;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -32,7 +30,6 @@ import android.util.Base64;
 import java.io.File;
 import java.io.FileOutputStream;
 import org.json.JSONObject;
-import java.util.Calendar;
 
 public class MainActivity extends Activity {
     static volatile boolean appInForeground = false;
@@ -48,38 +45,13 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         pendingShortcutPage = shortcutPage(getIntent());
         pendingInvite = inviteFragment(getIntent());
-        View splash = getLayoutInflater().inflate(R.layout.activity_splash, null);
-        View splashTint = splash.findViewById(R.id.splashTint);
-        TextView splashQuote = splash.findViewById(R.id.splashQuote);
-        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        if (hour >= 5 && hour < 12) {
-            splashQuote.setText("وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ");
-            splashTint.setBackgroundColor(0x120B4F3F);
-        } else if (hour >= 12 && hour < 18) {
-            splashQuote.setText("ألا بذكر الله تطمئن القلوب");
-            splashTint.setBackgroundColor(0x08B18A43);
-        } else {
-            splashQuote.setText("رفيقك اليومي للصلاة والأذكار");
-            splashTint.setBackgroundColor(0x300D1B18);
-            splashQuote.setTextColor(Color.WHITE);
-        }
-        splash.setAlpha(0f);
-        splash.setScaleX(0.985f);
-        splash.setScaleY(0.985f);
-        setContentView(splash);
-        splash.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(420).start();
-        splashQuote.setAlpha(0f);
-        splashQuote.animate().alpha(1f).setStartDelay(220).setDuration(520).start();
         Handler mainHandler = new Handler(Looper.getMainLooper());
-        final boolean[] appShown = { false };
-        Runnable showApp = () -> {
-            if (appShown[0]) return;
-            appShown[0] = true;
-            splash.animate().alpha(0f).setDuration(220).withEndAction(() -> {
-                setContentView(web);
-                openPendingShortcut();
-                openPendingInvite();
-            }).start();
+        final boolean[] pendingOpened = { false };
+        Runnable openPending = () -> {
+            if (pendingOpened[0]) return;
+            pendingOpened[0] = true;
+            openPendingShortcut();
+            openPendingInvite();
         };
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -99,7 +71,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new NativeBridge(), "AnyasAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                mainHandler.postDelayed(showApp, 650);
+                mainHandler.post(openPending);
             }
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
@@ -138,11 +110,10 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        if (state == null) web.loadUrl("https://" + HOST + "/assets/index.html"); else {
-            web.restoreState(state);
-            mainHandler.postDelayed(showApp, 650);
-        }
-        mainHandler.postDelayed(showApp, 2200);
+        setContentView(web);
+        if (state == null) web.loadUrl("https://" + HOST + "/assets/index.html");
+        else web.restoreState(state);
+        mainHandler.postDelayed(openPending, 2500);
     }
 
     private String shortcutPage(Intent intent) {

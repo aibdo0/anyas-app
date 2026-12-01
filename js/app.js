@@ -153,6 +153,34 @@ function setupFirstRunOnboarding() {
     });
     requestAnimationFrame(() => focusable()[0]?.focus());
   };
+  const english = () => document.documentElement.lang === "en";
+  const detectedLine = overlay.querySelector("#firstRunDetectedCity");
+  const confirmButton = overlay.querySelector('[data-onboarding-action="confirm"]');
+  const DEFAULT_CITY = { city: "القاهرة", country: "مصر", latitude: 30.0444, longitude: 31.2357, timezone: "Africa/Cairo" };
+  let preselectedCity = null;
+  const renderPreselected = autoDetected => {
+    const location = preselectedCity || DEFAULT_CITY;
+    if (detectedLine) {
+      detectedLine.hidden = false;
+      const label = location.country ? (english() ? `${location.city}, ${location.country}` : `${location.city}، ${location.country}`) : location.city;
+      detectedLine.textContent = english()
+        ? (autoDetected ? `Your city: ${label}. Detected from your device time zone, without location permission.` : "We could not detect your city automatically, so we will use Cairo for now.")
+        : (autoDetected ? `مدينتك: ${label}. حددناها من المنطقة الزمنية لجهازك دون إذن الموقع.` : "لم نتعرف على مدينتك تلقائيًا، سنستخدم القاهرة مؤقتًا.");
+    }
+    if (confirmButton && english()) confirmButton.textContent = "Continue";
+  };
+  try {
+    fetch("data/places-index.json?v=20261128-1")
+      .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .then(index => {
+        const api = window.ANYAS_TZ_CITY;
+        const row = api ? api.pickRow(index, api.deviceTimeZone()) : null;
+        preselectedCity = row ? api.toLocation(index, row, english()) : null;
+        renderPreselected(Boolean(row));
+      })
+      .catch(() => renderPreselected(false));
+  } catch (error) { renderPreselected(false); }
+
   const trapKeys = event => {
     if (overlay.hidden) return;
     if (event.key === "Escape") {
@@ -188,6 +216,32 @@ function setupFirstRunOnboarding() {
         case "choose-city":
           finish("later");
           goToPage("city-picker");
+          break;
+        case "confirm": {
+          const location = preselectedCity || DEFAULT_CITY;
+          const safeLocation = { latitude: Number(location.latitude), longitude: Number(location.longitude), city: location.city || DEFAULT_CITY.city, country: location.country || "" };
+          if (location.timezone) safeLocation.timezone = location.timezone;
+          const label = safeLocation.country ? `${safeLocation.city}، ${safeLocation.country}` : safeLocation.city;
+          try {
+            localStorage.setItem("anyas_manual_location", JSON.stringify(safeLocation));
+            localStorage.setItem("anyas_city_name", label);
+          } catch (error) { /* onboarding remains usable without storage */ }
+          window.currentLatitude = safeLocation.latitude;
+          window.currentLongitude = safeLocation.longitude;
+          window.lastKnownLocation = safeLocation;
+          const heroCity = document.getElementById("prayerHeroCity");
+          if (heroCity) heroCity.textContent = label;
+          window.loadPrayerTimes?.(safeLocation.latitude, safeLocation.longitude);
+          window.dispatchEvent(new CustomEvent("anyas:location-updated", { detail: safeLocation }));
+          finish("manual");
+          goToPage("home");
+          break;
+        }
+        case "current-location":
+          try { localStorage.removeItem("anyas_manual_location"); } catch (error) { /* optional */ }
+          window.detectLocationAndLoadTimes?.();
+          finish("current");
+          goToPage("home");
           break;
         case "start":
         case "skip":

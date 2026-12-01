@@ -135,7 +135,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/adhkar-reference-look.css?v=1">
 <link rel="stylesheet" href="css/welcome-pro.css?v=1">
 <link rel="stylesheet" href="css/welcome-v2.css?v=1">
-<link rel="stylesheet" href="css/onboarding-step2.css?v=1">
+<link rel="stylesheet" href="css/onboarding-step2.css?v=2">
 <link rel="stylesheet" href="css/khatma.css?v=2">
 <link rel="stylesheet" href="css/fajr40.css?v=1">
 <link rel="stylesheet" href="css/names.css?v=1">
@@ -210,9 +210,11 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
       <h2 class="first-run-title" id="firstRunCityTitle">اختر مدينتك</h2>
       <p class="first-run-description">تُستخدم مدينتك لحساب مواقيت الصلاة بدقة.</p>
       <div class="first-run-privacy"><strong>الموقع اختياري</strong><p>لن نطلب إذن الموقع إلا عند اختيار استخدام موقعي الحالي. يمكنك اختيار المدينة يدويًا.</p></div>
+      <p class="first-run-detected" id="firstRunDetectedCity" hidden></p>
       <div class="first-run-actions">
-        <button class="first-run-primary" type="button" data-onboarding-action="choose-city">اختيار المدينة</button>
-        <button class="first-run-secondary" type="button" data-onboarding-action="start">استخدم القاهرة مؤقتًا</button>
+        <button class="first-run-primary" type="button" data-onboarding-action="confirm">متابعة</button>
+        <button class="first-run-secondary" type="button" data-onboarding-action="current-location">استخدام موقعي الحالي</button>
+        <button class="first-run-secondary" type="button" data-onboarding-action="choose-city">اختيار مدينة أخرى</button>
         <button class="first-run-tertiary" type="button" data-onboarding-action="skip">تخطي</button>
       </div>
       <p class="first-run-note">يمكنك تغيير المدينة لاحقًا من أعلى مواقيت الصلاة.</p>
@@ -2494,7 +2496,7 @@ type="button"
      ملفات JavaScript
 ===================================================== -->
 <script src="data/app-version.js?v=20261129-3"></script>
-<script src="js/i18n.js?v=20261201-1"></script>
+<script src="js/i18n.js?v=20261201-2"></script>
 <script src="data/azkar-topics.js?v=20260926-3"></script>
 <script src="data/azkar-groups.js?v=20261124-1"></script>
 <script src="data/azkar-benefits.js?v=20261001-1"></script>
@@ -2531,7 +2533,8 @@ type="button"
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/quran.js?v=20261129-2"></script>
-<script src="js/app.js?v=20261201-1"></script>
+<script src="js/tz-city.js?v=20261201-1"></script>
+<script src="js/app.js?v=20261201-2"></script>
 <script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>
