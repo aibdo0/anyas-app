@@ -2232,9 +2232,20 @@ function setupDataManagement() {
   const passwordInput = document.getElementById("backupPasswordInput");
   const importButton = document.getElementById("importDataButton");
   const importInput = document.getElementById("importDataInput");
+  const copyButton = document.getElementById("copyBackupButton");
+  const restoreInput = document.getElementById("restoreTextInput");
+  const restoreButton = document.getElementById("restoreFromTextButton");
   const deleteButton = document.getElementById("deleteDataButton");
   const status = document.getElementById("dataManagementStatus");
   if (!exportButton || !importButton || !importInput || !deleteButton) return;
+
+  // داخل تطبيق أندرويد لا يفتح حقل الملفات (الغلاف لا يوفّر منتقي ملفات ولا مسار تنزيل)،
+  // فالتصدير يمرّ عبر قائمة المشاركة أو الحافظة، والاستعادة بلصق النص.
+  const nativeShare = !!(window.AnyasAndroid && typeof window.AnyasAndroid.shareText === "function");
+  if (nativeShare) {
+    importButton.hidden = true;
+    if (importButton.parentElement) importButton.parentElement.classList.add("is-single");
+  }
 
   const setStatus = message => {
     if (status) status.textContent = window.anyasTranslate ? window.anyasTranslate(message) : message;
@@ -2296,44 +2307,96 @@ function setupDataManagement() {
   };
 
   const createPayload = () => ({ schema: 1, app: "anyas", appVersion: window.ANIAS_APP_VERSION || "1.1.5", exportedAt: new Date().toISOString(), data: collectData() });
-  exportButton.addEventListener("click", () => {
-    try { downloadJson(createPayload()); setStatus("تم تصدير نسخة بياناتك."); }
+  const backupText = payload => JSON.stringify(payload, null, 2);
+
+  const copyText = async text => {
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch (error) { /* نجرّب الطريقة القديمة */ }
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      return copied;
+    } catch (error) { return false; }
+  };
+
+  // التصدير داخل التطبيق: نسخ إلى الحافظة ثم قائمة المشاركة. الرسالة تصف ما حدث فعلًا.
+  const handOffBackup = async (payload, encrypted) => {
+    if (!nativeShare) {
+      downloadJson(payload, encrypted);
+      setStatus(encrypted ? "تم تنزيل ملف النسخة المشفّرة. احتفظ بكلمة المرور، فلا استعادة بدونها." : "تم تنزيل ملف النسخة على جهازك.");
+      return;
+    }
+    const text = backupText(payload);
+    const copied = await copyText(text);
+    try { window.AnyasAndroid.shareText(text, "نسخة بيانات أنياس"); }
+    catch (error) { console.error("تعذر فتح قائمة المشاركة:", error); }
+    const tail = encrypted ? "ومعها كلمة المرور، فلا استعادة بدونها." : "ومنها تستعيد بياناتك.";
+    setStatus(copied
+      ? `نسخت النسخة إلى الحافظة وفتحت قائمة المشاركة. احفظها في ملاحظات أو أرسلها لنفسك، ${tail}`
+      : `فتحت قائمة المشاركة. احفظ النسخة في ملاحظات أو أرسلها لنفسك، ${tail}`);
+  };
+
+  exportButton.addEventListener("click", async () => {
+    try { await handOffBackup(createPayload(), false); }
     catch (error) { console.error("تعذر تصدير بيانات أنياس:", error); setStatus("تعذر تصدير البيانات على هذا الجهاز."); }
   });
   encryptedExportButton?.addEventListener("click", async () => {
     try {
       const payload = await encryptBackup(createPayload());
-      downloadJson(payload, true);
-      setStatus("تم تصدير نسخة مشفّرة. احتفظ بكلمة المرور، فلا يمكن استعادتها دونها.");
+      await handOffBackup(payload, true);
     } catch (error) {
       console.error("تعذر تشفير نسخة أنياس:", error);
       setStatus(error.message === "short password" ? "استخدم كلمة مرور من ٨ أحرف على الأقل." : "تعذر إنشاء النسخة المشفّرة على هذا الجهاز.");
     }
   });
+  copyButton?.addEventListener("click", async () => {
+    const copied = await copyText(backupText(createPayload()));
+    setStatus(copied ? "تم نسخ النسخة إلى الحافظة. الصقها في ملاحظات أو في خانة الاستعادة." : "تعذر النسخ على هذا الجهاز. استخدم زر التصدير.");
+  });
+
+  const applyBackup = async text => {
+    let payload = JSON.parse(text);
+    if (payload?.encrypted === true && payload?.schema === 2) payload = await decryptBackup(payload);
+    const importedData = payload?.data;
+    if (payload?.schema !== 1 || payload?.app !== "anyas" || !importedData || typeof importedData !== "object" || Array.isArray(importedData)) {
+      throw new Error("invalid backup");
+    }
+    const entries = Object.entries(importedData).filter(([key, value]) => key.startsWith("anyas_") && typeof value === "string");
+    if (!entries.length) throw new Error("empty backup");
+    const importConfirmation = "سيستبدل الاستيراد بيانات أنياس الحالية على هذا الجهاز. هل تريد المتابعة؟";
+    if (!window.confirm(window.anyasTranslate ? window.anyasTranslate(importConfirmation) : importConfirmation)) return;
+    Object.keys(localStorage).filter(key => key.startsWith("anyas_")).forEach(key => localStorage.removeItem(key));
+    entries.forEach(([key, value]) => localStorage.setItem(key, value));
+    setStatus("تم استيراد بياناتك. سيُعاد تشغيل أنياس الآن.");
+    window.setTimeout(() => window.location.reload(), 700);
+  };
 
   importButton.addEventListener("click", () => importInput.click());
   importInput.addEventListener("change", async () => {
     const file = importInput.files?.[0];
     importInput.value = "";
     if (!file) return;
-    try {
-      let payload = JSON.parse(await file.text());
-      if (payload?.encrypted === true && payload?.schema === 2) payload = await decryptBackup(payload);
-      const importedData = payload?.data;
-      if (payload?.schema !== 1 || payload?.app !== "anyas" || !importedData || typeof importedData !== "object" || Array.isArray(importedData)) {
-        throw new Error("invalid backup");
-      }
-      const entries = Object.entries(importedData).filter(([key, value]) => key.startsWith("anyas_") && typeof value === "string");
-      if (!entries.length) throw new Error("empty backup");
-      const importConfirmation = "سيستبدل الاستيراد بيانات أنياس الحالية على هذا الجهاز. هل تريد المتابعة؟";
-      if (!window.confirm(window.anyasTranslate ? window.anyasTranslate(importConfirmation) : importConfirmation)) return;
-      Object.keys(localStorage).filter(key => key.startsWith("anyas_")).forEach(key => localStorage.removeItem(key));
-      entries.forEach(([key, value]) => localStorage.setItem(key, value));
-      setStatus("تم استيراد بياناتك. سيُعاد تشغيل أنياس الآن.");
-      window.setTimeout(() => window.location.reload(), 700);
-    } catch (error) {
+    try { await applyBackup(await file.text()); }
+    catch (error) {
       console.error("تعذر استيراد نسخة أنياس:", error);
       setStatus(error.message === "short password" ? "كلمة المرور قصيرة أو مفقودة." : "الملف غير صالح أو كلمة المرور غير صحيحة.");
+    }
+  });
+  restoreButton?.addEventListener("click", async () => {
+    const text = (restoreInput?.value || "").trim();
+    if (!text) { setStatus("الصق نص النسخة أولًا."); restoreInput?.focus(); return; }
+    try { await applyBackup(text); }
+    catch (error) {
+      console.error("تعذر استعادة نسخة أنياس من النص:", error);
+      setStatus(error.message === "short password" ? "كلمة المرور قصيرة أو مفقودة." : "النص ليس نسخة أنياس صالحة أو كلمة المرور غير صحيحة.");
     }
   });
 

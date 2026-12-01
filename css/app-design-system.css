@@ -347,6 +347,12 @@ html[lang="en"] #page-settings .settings-section-toggle { text-align: left; }
   #page-notifications .notification-filter-button { transition: none; }
 }
 .backup-card .backup-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.backup-card .backup-rows.is-single { grid-template-columns: 1fr; }
+.backup-card .backup-copy-row { margin-top: 8px; }
+.backup-card .backup-copy-row .setting-action-button { width: 100%; }
+.backup-card .backup-restore { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(160,130,90,.2); }
+.backup-card .backup-restore-label { color: var(--muted); font-size: 11px; }
+.backup-card .backup-restore textarea { width: 100%; box-sizing: border-box; min-height: 62px; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; color: var(--text); background: var(--card); font: inherit; font-size: 11px; line-height: 1.6; resize: vertical; }
 .backup-card .backup-encrypted { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(160,130,90,.2); }
 .backup-card .backup-danger { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(155,76,76,.28); }
 .backup-card .backup-danger-note { color: var(--muted); font-size: 11px; line-height: 1.7; }

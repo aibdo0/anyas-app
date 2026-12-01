@@ -101,7 +101,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/friday.css?v=20261003-2">
 <link rel="stylesheet" href="css/notification-settings.css?v=20261014-1">
 <link rel="stylesheet" href="css/more-page.css?v=20261007-2">
-<link rel="stylesheet" href="css/app-design-system.css?v=20261013-1">
+<link rel="stylesheet" href="css/app-design-system.css?v=20261201-1">
 <link rel="stylesheet" href="css/first-run-onboarding.css?v=20261007-1">
 <link rel="stylesheet" href="css/welcome.css?v=20261124-2">
 <link rel="stylesheet" href="css/quran.css?v=20261129-3">
@@ -1974,15 +1974,23 @@ data-audio="fajrAudio"
 <div class="settings-card data-management-card backup-card">
   <div class="setting-info">
     <div class="setting-title">نسخة احتياطية من بياناتك</div>
-    <div class="setting-description">يخزّن أنياس بياناتك على جهازك ولا يرفعها تلقائيًا إلى خادم. صدّر نسخة لتحتفظ بها، واستوردها عند تغيير هاتفك. قد يحتفظ نسخ الهاتف الاحتياطي بنسخة منفصلة.</div>
+    <div class="setting-description">بياناتك محفوظة على جهازك ولا تُرفع إلى خادم. التصدير يفتح قائمة المشاركة لتحفظ النسخة في ملاحظات أو ترسلها لنفسك، والاستعادة بلصق النص في الخانة أدناه. قد يحتفظ نسخ الهاتف الاحتياطي بنسخة منفصلة.</div>
   </div>
   <div class="backup-rows">
     <button class="setting-action-button" id="exportDataButton" type="button">تصدير نسخة</button>
-    <button class="setting-action-button" id="importDataButton" type="button">استيراد نسخة</button>
+    <button class="setting-action-button" id="importDataButton" type="button">استيراد ملف</button>
+  </div>
+  <div class="backup-copy-row">
+    <button class="setting-action-button" id="copyBackupButton" type="button">نسخ النسخة كنص</button>
   </div>
   <div class="backup-encrypted">
     <label class="backup-password-field" for="backupPasswordInput"><span>كلمة مرور النسخة المشفّرة</span><input id="backupPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="٨ أحرف على الأقل"></label>
     <button class="setting-action-button" id="exportEncryptedDataButton" type="button">تصدير نسخة مشفّرة</button>
+  </div>
+  <div class="backup-restore">
+    <label class="backup-restore-label" for="restoreTextInput">الاستعادة: الصق نص النسخة هنا</label>
+    <textarea id="restoreTextInput" rows="3" spellcheck="false" placeholder="الصق نص النسخة الاحتياطية ثم اضغط استعادة"></textarea>
+    <button class="setting-action-button" id="restoreFromTextButton" type="button">استعادة من النص</button>
   </div>
   <input id="importDataInput" type="file" accept="application/json,.json" hidden>
   <p class="data-management-status" id="dataManagementStatus" role="status" aria-live="polite"></p>
@@ -2350,7 +2358,7 @@ data-audio="fajrAudio"
       <details><summary>هل يعمل أنياس بدون إنترنت؟</summary><p>نعم. مواقيت الصلاة تُحسب محليًا، والمدن الشائعة والمحتوى المحفوظ يظلان متاحين. تحتاج خدمات البحث والحديث وبعض التحديثات إلى اتصال.</p></details>
       <details><summary>لماذا تأخر التذكير؟</summary><p>تأكد من إذن الإشعارات، ثم افتح إعدادات البطارية واسمح لأنياس بالعمل دون تقييد. يمكنك استخدام زر اختبار الإشعار من إعدادات التطبيق.</p></details>
       <details><summary>هل يرسل التطبيق بياناتي؟</summary><p>لا يحتاج أنياس إلى حساب. إعداداتك وتقدمك محفوظة محليًا. تُرسل الإحداثيات أو اسم المدينة فقط عند طلب خدمات مثل المواقيت أو البحث، وبإمكانك اختيار المدينة يدويًا.</p></details>
-      <details><summary>كيف أحذف بياناتي؟</summary><p>بياناتك محفوظة على جهازك. من الإعدادات ثم «النسخ الاحتياطي» يمكنك تصدير نسخة، ثم مسح بيانات أنياس من هذا الجهاز بعد تأكيد. وبطريقة أخرى، في تطبيق أندرويد امسحها من إعدادات الهاتف ثم التطبيقات ثم أنياس ثم التخزين. حذف التطبيق وحده قد لا يكفي إذا كان النسخ الاحتياطي في هاتفك مفعّلًا، لأن نظام أندرويد قد يحتفظ بنسخة ويستعيدها عند إعادة التثبيت.</p></details>
+      <details><summary>كيف أحذف بياناتي؟</summary><p>بياناتك محفوظة على جهازك. من الإعدادات ثم «النسخ الاحتياطي» يمكنك تصدير نسخة (تفتح قائمة المشاركة، فاحفظ النص في ملاحظات أو أرسله لنفسك)، ثم مسح بيانات أنياس من هذا الجهاز بعد تأكيد. وللاستعادة الصق النص في خانة الاستعادة. وبطريقة أخرى، في تطبيق أندرويد امسحها من إعدادات الهاتف ثم التطبيقات ثم أنياس ثم التخزين. حذف التطبيق وحده قد لا يكفي إذا كان النسخ الاحتياطي في هاتفك مفعّلًا، لأن نظام أندرويد قد يحتفظ بنسخة ويستعيدها عند إعادة التثبيت.</p></details>
     </div>
   </section>
   <section class="about-card about-policy-card" aria-labelledby="aboutPrivacyHeading">
@@ -2486,7 +2494,7 @@ type="button"
      ملفات JavaScript
 ===================================================== -->
 <script src="data/app-version.js?v=20261129-3"></script>
-<script src="js/i18n.js?v=20261014-1"></script>
+<script src="js/i18n.js?v=20261201-1"></script>
 <script src="data/azkar-topics.js?v=20260926-3"></script>
 <script src="data/azkar-groups.js?v=20261124-1"></script>
 <script src="data/azkar-benefits.js?v=20261001-1"></script>
@@ -2523,7 +2531,7 @@ type="button"
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/quran.js?v=20261129-2"></script>
-<script src="js/app.js?v=20261129-2"></script>
+<script src="js/app.js?v=20261201-1"></script>
 <script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>

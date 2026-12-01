@@ -277,6 +277,20 @@ check("encrypted backups use local AES-GCM with password-protected import", () =
   assert.match(appjs, /schema: 2/);
 });
 
+check("backup export reports what really happened and restore accepts pasted text", () => {
+  assert.match(index, /id="copyBackupButton"/);
+  assert.match(index, /id="restoreTextInput"/);
+  assert.match(index, /id="restoreFromTextButton"/);
+  assert.match(appjs, /const nativeShare = !!\(window\.AnyasAndroid/);
+  assert.match(appjs, /AnyasAndroid\.shareText\(text, "نسخة بيانات أنياس"\)/);
+  assert.match(appjs, /if \(nativeShare\) \{\n    importButton\.hidden = true;/);
+  assert.match(appjs, /restoreButton\?\.addEventListener\("click"/);
+  assert.match(appjs, /تم تنزيل ملف النسخة على جهازك\./);
+  assert.match(appjs, /فتحت قائمة المشاركة\./);
+  // لا رسالة نجاح كاذبة: التصدير في التطبيق لا يعلن حفظ ملف
+  assert.doesNotMatch(appjs, /setStatus\("تم تصدير نسخة بياناتك\."\)/);
+});
+
 check("English and accessibility states cover the new audio and mosque controls", () => {
   const optionalAudio = read("js/optional-audio.js");
   assert.match(optionalAudio, /document\.documentElement\.lang === "en"/);
