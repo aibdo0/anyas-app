@@ -309,15 +309,22 @@ check("optional audio manager shows sizes and can clear all downloads", () => {
   assert.match(optionalAudio, /caches\.delete\(CACHE_NAME\)/);
 });
 
-check("optional audio downloads are cached and excluded from Android web assets", () => {
+check("optional audio downloads are cached, and audio ships once in the app", () => {
   const optionalAudio = read("js/optional-audio.js");
   const gradle = read("android/app/build.gradle");
+  const player = read("android/app/src/main/java/com/anyas/app/ReminderPlayerService.java");
   assert.match(index, /id="optionalAudioManager"/);
   assert.match(index, /data-download-audio=/);
   assert.match(index, /js\/optional-audio\.js/);
   assert.match(optionalAudio, /caches\.open\(CACHE_NAME\)/);
   assert.match(optionalAudio, /raw\.githubusercontent\.com/);
-  assert.doesNotMatch(gradle, /include 'audio\/\*\*'/);
+  // الصوت يُحزَّم مرة واحدة في assets، ويشغّله أندرويد من نفس الملفات بدل نسخة ثانية في res/raw.
+  assert.match(gradle, /include 'index\.html', 'css\/\*\*', 'js\/\*\*', 'data\/\*\*', 'assets\/\*\*', 'audio\/\*\*'/);
+  assert.doesNotMatch(gradle, /syncReminderAudio/);
+  assert.doesNotMatch(gradle, /res\/raw/);
+  assert.match(player, /getAssets\(\)\.openFd\(/);
+  assert.match(player, /setDataSource\(descriptor\.getFileDescriptor\(\)/);
+  assert.doesNotMatch(player, /getIdentifier\(/);
 });
 
 check("compressed audio stays playable and within the app size budget", () => {
@@ -328,6 +335,14 @@ check("compressed audio stays playable and within the app size budget", () => {
     assert.ok(fs.statSync(path.join(audioDir, file)).size <= 16_000_000, `${file} exceeds audio size budget`);
   }
   assert.match(index, /audio\/(?:[^"' ]+\.(?:mp3|m4a))/);
+  assert.deepEqual(audioFiles.filter(file => /\.m4a$/i.test(file)), [], "unused m4a duplicates are back");
+});
+
+check("hero background images stay inside the image budget", () => {
+  for (const name of ["anyas-more-hero.jpg", "anyas-hisn-hero.jpg", "anyas-more-tools-hero.jpg", "anyas-tasks-hero.jpg"]) {
+    const size = fs.statSync(path.join(root, "assets", name)).size;
+    assert.ok(size <= 400_000, `${name} is ${size} bytes, over the 400 KB budget`);
+  }
 });
 
 check("mosque search supports local favorites and contact actions", () => {

@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
@@ -57,13 +58,12 @@ public class ReminderPlayerService extends Service {
         startForeground(ReminderScheduler.requestCode(notificationKey),
                 ReminderReceiver.buildNotification(this, notificationKey, notificationTitle, notificationBody, true, snoozeAvailable));
         releasePlayer();
-        int resource = getResources().getIdentifier(rawName(file), "raw", getPackageName());
-        if (resource == 0) { finishPlayback(startId); return START_NOT_STICKY; }
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
-        player = MediaPlayer.create(this, resource, audioAttributes, 0);
+        // الصوت يُشغَّل من assets/audio مباشرة، فنسخة واحدة من الملفات تكفي التطبيق والتنبيهات معًا.
+        player = openBundledSound(assetPath(file), audioAttributes);
         if (player == null) { finishPlayback(startId); return START_NOT_STICKY; }
         player.setVolume(volume, volume);
         player.setOnCompletionListener(done -> finishPlayback(startId));
@@ -163,10 +163,32 @@ public class ReminderPlayerService extends Service {
         stopSelfResult(startId);
     }
 
-    private static String rawName(String file) {
+    // اسم الملف يأتي بصيغة adhkar-morning.mp3 أو audio/adhkar-morning.mp3؛ نأخذ اسم الملف فقط ونمنع أي مسار.
+    static String assetPath(String file) {
         if (file == null) return "";
-        String name = file.toLowerCase(java.util.Locale.US).replaceFirst("\\.[^.]+$", "");
-        return name.replaceAll("[^a-z0-9_]", "_");
+        String name = file.trim();
+        int query = name.indexOf('?');
+        if (query >= 0) name = name.substring(0, query);
+        int slash = name.lastIndexOf('/');
+        if (slash >= 0) name = name.substring(slash + 1);
+        if (name.isEmpty()) return "";
+        String lower = name.toLowerCase(java.util.Locale.US);
+        if (!lower.endsWith(".mp3") && !lower.endsWith(".m4a")) name = name + ".mp3";
+        return "audio/" + name;
+    }
+
+    private MediaPlayer openBundledSound(String asset, AudioAttributes audioAttributes) {
+        if (asset.isEmpty()) return null;
+        MediaPlayer media = new MediaPlayer();
+        try (AssetFileDescriptor descriptor = getAssets().openFd(asset)) {
+            media.setAudioAttributes(audioAttributes);
+            media.setDataSource(descriptor.getFileDescriptor(), descriptor.getStartOffset(), descriptor.getLength());
+            media.prepare();
+            return media;
+        } catch (Exception error) {
+            media.release();
+            return null;
+        }
     }
 
     private void releasePlayer() {
