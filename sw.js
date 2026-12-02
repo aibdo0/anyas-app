@@ -89,7 +89,7 @@ const CORE_ASSETS = [
   "./js/wird.js",
   "./js/tasks-fold.js",
   "./js/week-summary.js",
-  "./js/settings.js?v=20261125-1",
+  "./js/settings.js?v=20261202-2",
   "./js/qibla.js",
   "./js/app-enhancements.js",
   "./js/khatma.js",

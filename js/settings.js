@@ -1686,7 +1686,7 @@ function anyasDailyAyahPayload() {
   return out;
 }
 
-// أوقات الأذان بتواريخها لـ 7 أيام قادمة (من تقويم Aladhan الشهري، مع تعديلات الدقائق اليدوية)،
+// أوقات الأذان بتواريخها لـ 30 يومًا قادمة (من تقويم Aladhan الشهري، مع تعديلات الدقائق اليدوية)،
 // ليجدول التطبيق الأصلي أذان كل يوم بوقته الفعلي بدل تكرار وقت واحد.
 let anyasAdhanDaysBusy = false;
 async function anyasRefreshAdhanTimes() {
@@ -1721,7 +1721,7 @@ async function anyasRefreshAdhanTimes() {
         if (!parts || parts.length !== 3) continue;
         const [d, mo, yr] = parts;
         const dayIndex = Math.round((Date.UTC(yr, mo - 1, d) - startDay) / 86400000);
-        if (dayIndex < 0 || dayIndex > 6) continue;
+        if (dayIndex < 0 || dayIndex > 29) continue;
         for (const name of Object.keys(out)) {
           const match = String(entry.timings?.[name] || "").match(/(\d{1,2}):(\d{2})/);
           if (!match) continue;
@@ -1776,14 +1776,14 @@ function anyasAlignAdhanToday(out, today, zone) {
   return out;
 }
 
-// 7 أيام من أوقات الأذان محسوبة محليًا بمكتبة adhan نفسها (تقريب الدقيقة نفسه المستخدم لعرض المواقيت)، مع التعديلات اليدوية.
+// 30 يومًا من أوقات الأذان محسوبة محليًا بمكتبة adhan نفسها (تقريب الدقيقة نفسه المستخدم لعرض المواقيت)، مع التعديلات اليدوية.
 function anyasLocalAdhanDays(lat, lon, method, school, offsets, today) {
   if (!window.adhan || !today) return null;
   const factory = (typeof ADHAN_METHOD_FACTORIES !== "undefined" && ADHAN_METHOD_FACTORIES[method]) || "Egyptian";
   const keys = { Fajr: "fajr", Dhuhr: "dhuhr", Asr: "asr", Maghrib: "maghrib", Isha: "isha" };
   const out = { Fajr: [], Dhuhr: [], Asr: [], Maghrib: [], Isha: [] };
   const now = Date.now();
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 30; i++) {
     const day = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
     const params = (window.adhan.CalculationMethod[factory] || window.adhan.CalculationMethod.Egyptian)();
     params.madhab = school === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
