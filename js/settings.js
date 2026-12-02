@@ -1669,6 +1669,83 @@ function setupReminderScheduleSettings() {
   });
 }
 
+// قُرّاء آية اليوم: قائمة التحقق منها أن لكل قارئ تسجيلًا لكل آية على شبكة Al Quran Cloud
+// (6236 ملفًا لكل قارئ، تحقّقنا من فهرس الشبكة نفسه). الستة الأولى هي الافتراضية في أعلى القائمة.
+// لا يُضمَّن أي ملف صوتي في التطبيق؛ يُنزَّل على الجهاز عند الاختيار.
+const ANYAS_DAILY_AYAH_RECITERS = [
+  { id: "ar.alafasy", name: "مشاري العفاسي", bitrate: 128 },
+  { id: "ar.minshawi", name: "محمد صديق المنشاوي", bitrate: 128 },
+  { id: "ar.husary", name: "محمود خليل الحصري", bitrate: 64 },
+  { id: "ar.shaatree", name: "أبو بكر الشاطري", bitrate: 128 },
+  { id: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد", bitrate: 64 },
+  { id: "ar.mahermuaiqly", name: "ماهر المعيقلي", bitrate: 128 },
+  { id: "ar.muhammadayyoub", name: "محمد أيوب", bitrate: 128 },
+  { id: "ar.muhammadjibreel", name: "محمد جبريل", bitrate: 128 },
+  { id: "ar.ahmedajamy", name: "أحمد بن علي العجمي", bitrate: 128 },
+  { id: "ar.hudhaify", name: "علي الحذيفي", bitrate: 128 },
+  { id: "ar.saoodshuraym", name: "سعود الشريم", bitrate: 64 },
+  { id: "ar.hanirifai", name: "هاني الرفاعي", bitrate: 64 },
+  { id: "ar.abdullahbasfar", name: "عبد الله بصفر", bitrate: 64 },
+  { id: "ar.aymanswoaid", name: "أيمن سويد", bitrate: 64 },
+  { id: "ar.ibrahimakhbar", name: "إبراهيم الأخضر", bitrate: 32 }
+];
+
+// عدد آيات كل سورة، لتحويل (سورة، آية) إلى رقم الآية في المصحف كله، وهو ما تستخدمه الشبكة في أسماء الملفات.
+const ANYAS_SURAH_AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+
+function anyasAyahGlobalNumber(surah, ayah) {
+  if (!(surah >= 1 && surah <= 114) || !(ayah >= 1)) return 0;
+  let total = 0;
+  for (let i = 0; i < surah - 1; i += 1) total += ANYAS_SURAH_AYAH_COUNTS[i] || 0;
+  const inSurah = ANYAS_SURAH_AYAH_COUNTS[surah - 1] || 0;
+  return ayah <= inSurah ? total + ayah : 0;
+}
+
+function anyasDailyAyahReciter() {
+  const saved = localStorage.getItem("anyas_dailyAyahReciter");
+  if (saved === "") return null; // بلا تلاوة
+  return ANYAS_DAILY_AYAH_RECITERS.find(r => r.id === saved) || ANYAS_DAILY_AYAH_RECITERS[0];
+}
+
+function anyasDailyAyahTime() {
+  const saved = localStorage.getItem("anyas_dailyAyahTime") || "";
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(saved) ? saved : "08:00";
+}
+
+function anyasDailyAyahWifiOnly() {
+  return localStorage.getItem("anyas_dailyAyahWifiOnly") !== "false";
+}
+
+function setupDailyAyahAudioOptions() {
+  const select = document.getElementById("dailyAyahReciter");
+  const timeInput = document.getElementById("dailyAyahTime");
+  const wifiToggle = document.getElementById("dailyAyahWifiOnly");
+  if (select) {
+    const saved = localStorage.getItem("anyas_dailyAyahReciter");
+    select.innerHTML = ANYAS_DAILY_AYAH_RECITERS.map(r => `<option value="${r.id}">${r.name}</option>`).join("") + '<option value="">بلا تلاوة (صوت الإشعار الافتراضي)</option>';
+    select.value = ANYAS_DAILY_AYAH_RECITERS.some(r => r.id === saved) ? saved : (saved === "" ? "" : ANYAS_DAILY_AYAH_RECITERS[0].id);
+    select.addEventListener("change", () => {
+      localStorage.setItem("anyas_dailyAyahReciter", select.value);
+      try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) { }
+    });
+  }
+  if (timeInput) {
+    timeInput.value = anyasDailyAyahTime();
+    timeInput.addEventListener("change", () => {
+      const value = /^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value) ? timeInput.value : "08:00";
+      localStorage.setItem("anyas_dailyAyahTime", value);
+      try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) { }
+    });
+  }
+  if (wifiToggle) {
+    wifiToggle.checked = anyasDailyAyahWifiOnly();
+    wifiToggle.addEventListener("change", () => {
+      localStorage.setItem("anyas_dailyAyahWifiOnly", wifiToggle.checked ? "true" : "false");
+      try { if (typeof syncAndroidNotificationSettings === "function") syncAndroidNotificationSettings(); } catch (_) { }
+    });
+  }
+}
+
 let anyasTafsirSyncTried = false;
 // آية الإشعار = آية اليوم نفسها المعروضة في التطبيق: اختيار اليوم الهجري من dailyQuranSelection،
 // لا قائمة صوتية منفصلة. تُبنى ٣٠ يومًا قادمة حتى لا تتوقف إن لم يُفتح التطبيق.
@@ -1686,7 +1763,7 @@ function anyasDailyAyahPayload() {
     if (!v) continue;
     const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const tafsir = tf && tf[v.surah - 1] ? String(tf[v.surah - 1][v.ayah - 1] || "") : "";
-    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tafsir, s: "", u: v.surah, a: v.ayah });
+    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tafsir, s: "", u: v.surah, a: v.ayah, g: anyasAyahGlobalNumber(v.surah, v.ayah) });
   }
   return out;
 }
@@ -1972,6 +2049,9 @@ function syncAndroidNotificationSettings() {
   } catch (e) { /* يبقى الجدول الزمني الأصلي في التطبيق */ }
   window.AnyasAndroid.syncSettings(JSON.stringify({
     dailyAyahs: enabled.notifyDailyAyah ? anyasDailyAyahPayload() : [],
+    dailyAyahReciter: anyasDailyAyahReciter() || { id: "", bitrate: 128 },
+    dailyAyahTime: anyasDailyAyahTime(),
+    dailyAyahWifiOnly: anyasDailyAyahWifiOnly(),
     khatmaWird: enabled.notifyKhatmaWird && window.AnyasKhatma && window.AnyasKhatma.reminderPayload ? window.AnyasKhatma.reminderPayload() : [],
     widgetContent: anyasWidgetContent(),
     enabled,

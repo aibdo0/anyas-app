@@ -65,7 +65,8 @@ public class ReminderPlayerService extends Service {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
         // الصوت يُشغَّل من assets/audio مباشرة، فنسخة واحدة من الملفات تكفي التطبيق والتنبيهات معًا.
-        player = openBundledSound(assetPath(file), audioAttributes);
+        java.io.File local = DailyAyahAudio.resolve(this, file);
+        player = local != null ? openLocalSound(local, audioAttributes) : openBundledSound(assetPath(file), audioAttributes);
         if (player == null) { finishPlayback(startId); return START_NOT_STICKY; }
         player.setVolume(volume, volume);
         player.setOnCompletionListener(done -> finishPlayback(startId));
@@ -188,8 +189,9 @@ public class ReminderPlayerService extends Service {
     private static android.os.PowerManager.WakeLock fallbackLock;
 
     static boolean playBundledSoundBestEffort(Context context, String file, float volume) {
-        String asset = assetPath(file);
-        if (asset.isEmpty()) return false;
+        java.io.File local = DailyAyahAudio.resolve(context, file);
+        String asset = local == null ? assetPath(file) : "";
+        if (asset.isEmpty() && local == null) return false;
         try {
             releaseFallbackPlayback();
             AudioAttributes attributes = new AudioAttributes.Builder()
@@ -197,7 +199,12 @@ public class ReminderPlayerService extends Service {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             MediaPlayer media = new MediaPlayer();
-            try (AssetFileDescriptor descriptor = context.getAssets().openFd(asset)) {
+            if (local != null) {
+                media.setAudioAttributes(attributes);
+                try { media.setWakeMode(context, android.os.PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
+                media.setDataSource(local.getAbsolutePath());
+                media.prepare();
+            } else try (AssetFileDescriptor descriptor = context.getAssets().openFd(asset)) {
                 media.setAudioAttributes(attributes);
                 try { media.setWakeMode(context, android.os.PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
                 media.setDataSource(descriptor.getFileDescriptor(), descriptor.getStartOffset(), descriptor.getLength());
@@ -232,6 +239,21 @@ public class ReminderPlayerService extends Service {
         fallbackLock = null;
         if (lock != null) {
             try { if (lock.isHeld()) lock.release(); } catch (Exception ignored) { }
+        }
+    }
+
+    // تلاوة منزَّلة على الجهاز (آية اليوم): تُقرأ من مساحة التطبيق الخاصة لا من الحزمة.
+    private MediaPlayer openLocalSound(java.io.File file, AudioAttributes audioAttributes) {
+        MediaPlayer media = new MediaPlayer();
+        try {
+            media.setAudioAttributes(audioAttributes);
+            try { media.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
+            media.setDataSource(file.getAbsolutePath());
+            media.prepare();
+            return media;
+        } catch (Exception error) {
+            media.release();
+            return null;
         }
     }
 

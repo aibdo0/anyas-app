@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupThemeAndLanguage();
   setupHomeThemeToggle();
   setupNotifications();
+  if (typeof setupDailyAyahAudioOptions === "function") setupDailyAyahAudioOptions();
   checkDailyAdhkarNotifications();
   checkPrayerReminderNotifications();
   checkLastThirdNotification();

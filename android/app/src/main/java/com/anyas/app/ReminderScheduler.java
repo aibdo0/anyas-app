@@ -45,7 +45,7 @@ final class ReminderScheduler {
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardSleep", "أذكار النوم", "20:00", "18:00", "23:59", "adhkar-sleep-mishary-alafasy.mp3");
             addDaily(reminders, enabled, "notifyWardSahar", "استغفار السحر", "02:00", "sahar-istighfar-shatri-317.mp3");
             addDaily(reminders, enabled, "notifyHadith", "حديث اليوم", "12:30", "hadith-reminder.mp3");
-            addDailyAyah(reminders, enabled, data);
+            addDailyAyah(context, reminders, enabled, data);
             addKhatmaWird(reminders, enabled, data);
             addDaily(reminders, enabled, "notifyBaqiyat", "الباقيات الصالحات", "14:00", "baqiyat-as-salihat-reminder.mp3");
             addDaily(reminders, enabled, "notifySalawat_1", "الصلاة على النبي ﷺ", "10:00", "salawat-reminder-1.mp3");
@@ -269,18 +269,22 @@ final class ReminderScheduler {
 
     private static final String[] AYAH_DAY_SOUNDS = {"ayah-long-01.mp3", "ayah-long-02.mp3", "ayah-long-03.mp3", "ayah-long-04.mp3", "ayah-long-05.mp3", "ayah-long-06.mp3", "ayah-long-07.mp3", "ayah-long-08.mp3", "ayah-long-09.mp3", "ayah-long-10.mp3", "ayah-long-11.mp3", "ayah-long-12.mp3", "ayah-long-13.mp3", "ayah-long-14.mp3", "ayah-long-15.mp3", "ayah-long-16.mp3", "ayah-long-17.mp3", "ayah-long-18.mp3", "ayah-long-19.mp3", "ayah-long-20.mp3", "ayah-long-21.mp3", "ayah-long-22.mp3", "ayah-long-23.mp3", "ayah-long-24.mp3", "ayah-long-25.mp3", "ayah-long-26.mp3", "ayah-long-27.mp3", "ayah-long-28.mp3", "ayah-long-29.mp3", "ayah-long-30.mp3"};
 
-    private static void addDailyAyah(List<Reminder> list, JSONObject enabled, JSONObject data) {
+    private static void addDailyAyah(Context context, List<Reminder> list, JSONObject enabled, JSONObject data) {
         if (!enabled(enabled, "notifyDailyAyah")) return;
+        String time = normalizeClockTime(data.optString("dailyAyahTime", "08:00"));
+        String[] parts = time.split(":");
         Calendar target = Calendar.getInstance();
-        target.set(Calendar.HOUR_OF_DAY, 8);
-        target.set(Calendar.MINUTE, 0);
+        target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
+        target.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
         target.set(Calendar.SECOND, 0);
         target.set(Calendar.MILLISECOND, 0);
         if (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.DAY_OF_YEAR, 1);
         String day = String.format(Locale.US, "%04d-%02d-%02d", target.get(Calendar.YEAR), target.get(Calendar.MONTH) + 1, target.get(Calendar.DAY_OF_MONTH));
         String body = "افتح أنياس لتقرأ آية اليوم.";
         String ayahSound = null;
-        int surah = 0, ayah = 0;
+        int surah = 0, ayah = 0, global = 0;
+        JSONObject reciter = data.optJSONObject("dailyAyahReciter");
+        String reciterId = reciter == null ? "" : reciter.optString("id", "");
         JSONArray items = data.optJSONArray("dailyAyahs");
         if (items != null) {
             for (int i = 0; i < items.length(); i++) {
@@ -298,10 +302,13 @@ final class ReminderScheduler {
                 body = sb.toString();
                 surah = item.optInt("u", 0);
                 ayah = item.optInt("a", 0);
+                global = item.optInt("g", 0);
                 break;
             }
         }
-        list.add(new Reminder("notifyDailyAyah", "آية اليوم", "08:00", body, ayahSound, DAILY, surah, ayah));
+        // تلاوة الآية من الملف المنزَّل إن وُجد؛ وإلا يبقى الصوت لصوت النظام بدل إشعار صامت.
+        String localSound = DailyAyahAudio.markerFor(context, reciterId, global);
+        list.add(new Reminder("notifyDailyAyah", "آية اليوم", time, body, localSound.isEmpty() ? ayahSound : localSound, DAILY, surah, ayah));
     }
 
     private static void addWeekly(List<Reminder> list, String key, String title, String time, String soundFile, int weekday) {
