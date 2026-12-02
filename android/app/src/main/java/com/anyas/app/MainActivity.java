@@ -39,11 +39,15 @@ public class MainActivity extends Activity {
     GeolocationPermissions.Callback geoCallback;
     String geoOrigin;
     String pendingShortcutPage;
+    int pendingVerseSurah;
+    int pendingVerseAyah;
     String pendingInvite;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         pendingShortcutPage = shortcutPage(getIntent());
+        pendingVerseSurah = versePart(getIntent(), "anyas_surah");
+        pendingVerseAyah = versePart(getIntent(), "anyas_ayah");
         pendingInvite = inviteFragment(getIntent());
         Handler mainHandler = new Handler(Looper.getMainLooper());
         final boolean[] pendingOpened = { false };
@@ -119,14 +123,28 @@ public class MainActivity extends Activity {
     private String shortcutPage(Intent intent) {
         if (intent == null) return null;
         String page = intent.getStringExtra("anyas_page");
-        return "qibla".equals(page) || "tasbeeh".equals(page) || "azkar".equals(page) || "tasks".equals(page) || "home".equals(page) ? page : null;
+        return "qibla".equals(page) || "tasbeeh".equals(page) || "azkar".equals(page) || "tasks".equals(page) || "quran".equals(page) || "home".equals(page) ? page : null;
+    }
+
+    // رقم سورة/آية صالح فقط داخل حدود المصحف، وأي قيمة أخرى تُهمل.
+    private static int versePart(Intent intent, String key) {
+        if (intent == null) return 0;
+        int value = intent.getIntExtra(key, 0);
+        return value > 0 && value <= 7000 ? value : 0;
     }
 
     private void openPendingShortcut() {
         if (web == null || pendingShortcutPage == null) return;
         final String page = pendingShortcutPage;
+        final int surah = pendingVerseSurah;
+        final int ayah = pendingVerseAyah;
         pendingShortcutPage = null;
-        web.postDelayed(() -> web.evaluateJavascript("if (window.goToPage) window.goToPage('" + page + "');", null), 120);
+        pendingVerseSurah = 0;
+        pendingVerseAyah = 0;
+        final String js = surah > 0 && ayah > 0
+                ? "if (window.anyasQuranOpenVerse) window.anyasQuranOpenVerse(" + surah + "," + ayah + "); else if (window.goToPage) window.goToPage('quran');"
+                : "if (window.goToPage) window.goToPage('" + page + "');";
+        web.postDelayed(() -> web.evaluateJavascript(js, null), 120);
     }
 
     // رابط دعوة ختمة: https://anyasapp.github.io/c/#k=30&s=2026-12-01&n=... ؛ نمرّر الجزء بعد # فقط وبعد تنقية الحروف.
@@ -151,6 +169,8 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         pendingShortcutPage = shortcutPage(intent);
+        pendingVerseSurah = versePart(intent, "anyas_surah");
+        pendingVerseAyah = versePart(intent, "anyas_ayah");
         pendingInvite = inviteFragment(intent);
         if (web != null && web.getUrl() != null) { openPendingShortcut(); openPendingInvite(); }
     }

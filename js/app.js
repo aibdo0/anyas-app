@@ -750,6 +750,13 @@ function setupDailyQuran() {
   if (referenceElement) {
     referenceElement.textContent = `سورة ${verse.surahName} — آية ${verse.ayah} · اليوم ${day} هجريًا`;
   }
+  // «اقرأ في المصحف»: يفتح قارئ القرآن على الآية نفسها، فيتاح السياق لمن أراد أكثر من آية.
+  const contextButton = document.getElementById("dailyAyahContext");
+  if (contextButton) {
+    contextButton.onclick = () => {
+      if (typeof window.anyasQuranOpenVerse === "function") window.anyasQuranOpenVerse(verse.surah, verse.ayah);
+    };
+  }
 }
 
 

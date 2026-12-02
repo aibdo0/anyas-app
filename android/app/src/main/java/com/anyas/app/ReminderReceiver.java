@@ -37,7 +37,9 @@ public class ReminderReceiver extends BroadcastReceiver {
         // تذكير بلا تسجيل مرفق (آية اليوم بعد ربطها باختيار التطبيق): يُعرض على قناة بصوت النظام
         // بدل قناة صامتة، حتى لا يصل التنبيه بلا صوت.
         boolean systemSound = sound && !isAdhan && (soundFile == null || soundFile.isEmpty());
-        showNotification(context, id, title, body, snoozeAvailable, true, systemSound);
+        int verseSurah = intent.getIntExtra("verseSurah", 0);
+        int verseAyah = intent.getIntExtra("verseAyah", 0);
+        showNotification(context, id, title, body, snoozeAvailable, true, systemSound, verseSurah, verseAyah);
         if (sound && soundFile != null && !soundFile.isEmpty()) {
             Intent player = new Intent(context, ReminderPlayerService.class)
                     .putExtra("soundFile", soundFile)
@@ -98,6 +100,10 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void showNotification(Context context, String id, String title, String body, boolean snoozeAvailable, boolean recordHistory, boolean systemSound) {
+        showNotification(context, id, title, body, snoozeAvailable, recordHistory, systemSound, 0, 0);
+    }
+
+    private static void showNotification(Context context, String id, String title, String body, boolean snoozeAvailable, boolean recordHistory, boolean systemSound, int verseSurah, int verseAyah) {
         ReminderScheduler.createChannels(context);
         String safeTitle = title == null || title.trim().isEmpty() ? "أنياس" : title.trim();
         String safeBody = body == null || body.trim().isEmpty() ? "حان وقت تذكيرك. افتح أنياس للتفاصيل." : body.trim();
@@ -106,7 +112,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) return;
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         manager.cancel(ReminderScheduler.requestCode(id) ^ 0x1f3);
-        manager.notify(ReminderScheduler.requestCode(id), buildNotification(context, id, safeTitle, safeBody, false, snoozeAvailable, systemSound));
+        manager.notify(ReminderScheduler.requestCode(id), buildNotification(context, id, safeTitle, safeBody, false, snoozeAvailable, systemSound, verseSurah, verseAyah));
         if (recordHistory) NotificationHistory.record(context, id, safeTitle, safeBody);
     }
 
@@ -119,10 +125,16 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     static Notification buildNotification(Context context, String id, String title, String body, boolean ongoing, boolean snoozeAvailable, boolean systemSound) {
+        return buildNotification(context, id, title, body, ongoing, snoozeAvailable, systemSound, 0, 0);
+    }
+
+    static Notification buildNotification(Context context, String id, String title, String body, boolean ongoing, boolean snoozeAvailable, boolean systemSound, int verseSurah, int verseAyah) {
         String destination = destinationPage(id);
         Intent open = new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra("anyas_page", destination);
+                .putExtra("anyas_page", destination)
+                .putExtra("anyas_surah", verseSurah)
+                .putExtra("anyas_ayah", verseAyah);
         PendingIntent pending = PendingIntent.getActivity(context, ReminderScheduler.requestCode(id), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent dismiss = new Intent(context, ReminderPlayerService.class)
                 .setAction(ReminderPlayerService.ACTION_DISMISS)
@@ -167,6 +179,8 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     private static String destinationPage(String id) {
         if (id == null) return "home";
+        // آية اليوم: يفتح المصحف على الآية نفسها لا الصفحة الرئيسية.
+        if ("notifyDailyAyah".equals(id)) return "quran";
         if (id.startsWith("notifyWard") || id.startsWith("notifySalawat")
                 || "notifyAyatKursi".equals(id) || "notifyBaqiyat".equals(id)
                 || "notifyFridayKahf".equals(id) || "notifyLastThird".equals(id)) return "azkar";

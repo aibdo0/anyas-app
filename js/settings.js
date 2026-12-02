@@ -1686,7 +1686,7 @@ function anyasDailyAyahPayload() {
     if (!v) continue;
     const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const tafsir = tf && tf[v.surah - 1] ? String(tf[v.surah - 1][v.ayah - 1] || "") : "";
-    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tafsir, s: "" });
+    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tafsir, s: "", u: v.surah, a: v.ayah });
   }
   return out;
 }

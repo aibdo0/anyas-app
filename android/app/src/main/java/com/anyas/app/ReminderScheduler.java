@@ -196,6 +196,8 @@ final class ReminderScheduler {
                     .putExtra("sound", sound)
                     .putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile)
                     .putExtra("volume", masterVolume)
+                    .putExtra("verseSurah", reminder.surah)
+                    .putExtra("verseAyah", reminder.ayah)
                     .putExtra("time", reminder.time);
             PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             if (canExactAlarms(alarm)) {
@@ -278,6 +280,7 @@ final class ReminderScheduler {
         String day = String.format(Locale.US, "%04d-%02d-%02d", target.get(Calendar.YEAR), target.get(Calendar.MONTH) + 1, target.get(Calendar.DAY_OF_MONTH));
         String body = "افتح أنياس لتقرأ آية اليوم.";
         String ayahSound = null;
+        int surah = 0, ayah = 0;
         JSONArray items = data.optJSONArray("dailyAyahs");
         if (items != null) {
             for (int i = 0; i < items.length(); i++) {
@@ -293,10 +296,12 @@ final class ReminderScheduler {
                 String tafsir = item.optString("f", "").trim();
                 if (!tafsir.isEmpty()) sb.append("\n\nالتفسير الميسر: ").append(tafsir);
                 body = sb.toString();
+                surah = item.optInt("u", 0);
+                ayah = item.optInt("a", 0);
                 break;
             }
         }
-        list.add(new Reminder("notifyDailyAyah", "آية اليوم", "08:00", body, ayahSound, DAILY));
+        list.add(new Reminder("notifyDailyAyah", "آية اليوم", "08:00", body, ayahSound, DAILY, surah, ayah));
     }
 
     private static void addWeekly(List<Reminder> list, String key, String title, String time, String soundFile, int weekday) {
@@ -370,6 +375,8 @@ final class ReminderScheduler {
                     .putExtra("sound", sound)
                     .putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile)
                     .putExtra("volume", masterVolume)
+                    .putExtra("verseSurah", reminder.surah)
+                    .putExtra("verseAyah", reminder.ayah)
                     .putExtra("time", reminder.time);
             PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             // بلا إذن «المنبهات والتذكيرات» يصل التذكير متأخرًا في وضع Doze؛ نستخدم المنبّه الدقيق متى كان الإذن ممنوحًا.
@@ -488,6 +495,12 @@ final class ReminderScheduler {
     static class Reminder {
         final String id, title, time, body, soundFile;
         final int weekday;
-        Reminder(String id, String title, String time, String body, String soundFile, int weekday) { this.id = id; this.title = title; this.time = time; this.body = body; this.soundFile = soundFile; this.weekday = weekday; }
+        // سورة/آية التذكير حين تكون له آية محددة (آية اليوم)، ليفتح الإشعار المصحف عليها.
+        final int surah, ayah;
+        Reminder(String id, String title, String time, String body, String soundFile, int weekday) { this(id, title, time, body, soundFile, weekday, 0, 0); }
+        Reminder(String id, String title, String time, String body, String soundFile, int weekday, int surah, int ayah) {
+            this.id = id; this.title = title; this.time = time; this.body = body; this.soundFile = soundFile; this.weekday = weekday;
+            this.surah = surah; this.ayah = ayah;
+        }
     }
 }
