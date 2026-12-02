@@ -1834,9 +1834,22 @@ function anyasWidgetContent() {
   return out;
 }
 
+// مفاتيح تذكيرات التنبيهات: قائمة واحدة يستخدمها الإرسال إلى أندرويد وتحذير إذن المنبهات الدقيقة.
+const ANYAS_REMINDER_TOGGLE_IDS = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyKhatmaWird", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
+
+// هل هناك أي تنبيه أو أذان تلقائي مفعّل؟ التحذير من تأخر المنبهات يخصها كلها لا الأذان وحده.
+function anyasAnyReminderEnabled() {
+  if (document.getElementById("autoAdhan")?.checked === true) return true;
+  if (document.getElementById("notifySalawat")?.checked === true || localStorage.getItem("anyas_notifySalawat") === "true") return true;
+  return ANYAS_REMINDER_TOGGLE_IDS.some(id => {
+    const element = document.getElementById(id);
+    return element ? element.checked : localStorage.getItem(`anyas_${id}`) === "true";
+  });
+}
+
 function syncAndroidNotificationSettings() {
   if (!window.AnyasAndroid || !window.AnyasAndroid.syncSettings) return;
-  const ids = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyKhatmaWird", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
+  const ids = ANYAS_REMINDER_TOGGLE_IDS;
   const enabled = {};
   ids.forEach(id => {
     const element = document.getElementById(id);

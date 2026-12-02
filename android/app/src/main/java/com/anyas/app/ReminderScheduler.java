@@ -346,7 +346,18 @@ final class ReminderScheduler {
                     .putExtra("volume", masterVolume)
                     .putExtra("time", reminder.time);
             PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target.getTimeInMillis(), pending);
+            long when = target.getTimeInMillis();
+            // بلا إذن «المنبهات والتذكيرات» يصل التذكير متأخرًا في وضع Doze؛ نستخدم المنبّه الدقيق متى كان الإذن ممنوحًا.
+            boolean exact = false;
+            if (canExactAlarms(alarm)) {
+                try {
+                    alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
+                    exact = true;
+                } catch (SecurityException denied) {
+                    exact = false;
+                }
+            }
+            if (!exact) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
         } catch (Exception ignored) {
         }
     }
