@@ -34,7 +34,10 @@ public class ReminderReceiver extends BroadcastReceiver {
         float volume = intent.getFloatExtra("volume", 1f);
         boolean snoozeAvailable = !intent.getBooleanExtra("snoozed", false);
         ReminderPlayerService.rememberReminderForSnooze(context, id, title, body, sound, soundFile, volume);
-        showNotification(context, id, title, body, snoozeAvailable);
+        // تذكير بلا تسجيل مرفق (آية اليوم بعد ربطها باختيار التطبيق): يُعرض على قناة بصوت النظام
+        // بدل قناة صامتة، حتى لا يصل التنبيه بلا صوت.
+        boolean systemSound = sound && !isAdhan && (soundFile == null || soundFile.isEmpty());
+        showNotification(context, id, title, body, snoozeAvailable, true, systemSound);
         if (sound && soundFile != null && !soundFile.isEmpty()) {
             Intent player = new Intent(context, ReminderPlayerService.class)
                     .putExtra("soundFile", soundFile)
@@ -91,6 +94,10 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void showNotification(Context context, String id, String title, String body, boolean snoozeAvailable, boolean recordHistory) {
+        showNotification(context, id, title, body, snoozeAvailable, recordHistory, false);
+    }
+
+    private static void showNotification(Context context, String id, String title, String body, boolean snoozeAvailable, boolean recordHistory, boolean systemSound) {
         ReminderScheduler.createChannels(context);
         String safeTitle = title == null || title.trim().isEmpty() ? "أنياس" : title.trim();
         String safeBody = body == null || body.trim().isEmpty() ? "حان وقت تذكيرك. افتح أنياس للتفاصيل." : body.trim();
@@ -99,7 +106,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) return;
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         manager.cancel(ReminderScheduler.requestCode(id) ^ 0x1f3);
-        manager.notify(ReminderScheduler.requestCode(id), buildNotification(context, id, safeTitle, safeBody, false, snoozeAvailable));
+        manager.notify(ReminderScheduler.requestCode(id), buildNotification(context, id, safeTitle, safeBody, false, snoozeAvailable, systemSound));
         if (recordHistory) NotificationHistory.record(context, id, safeTitle, safeBody);
     }
 
@@ -108,6 +115,10 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     static Notification buildNotification(Context context, String id, String title, String body, boolean ongoing, boolean snoozeAvailable) {
+        return buildNotification(context, id, title, body, ongoing, snoozeAvailable, false);
+    }
+
+    static Notification buildNotification(Context context, String id, String title, String body, boolean ongoing, boolean snoozeAvailable, boolean systemSound) {
         String destination = destinationPage(id);
         Intent open = new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -127,7 +138,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         PendingIntent donePending = PendingIntent.getService(context, ReminderScheduler.requestCode(id) ^ 0x6d21, done, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         boolean adhanScreen = !ongoing && id != null && id.startsWith("adhan_") && ReminderScheduler.adhanScreenEnabled(context);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(context, ongoing ? "reminder_playback" : (adhanScreen ? "adhan_screen" : "reminders"))
+                ? new Notification.Builder(context, ongoing ? "reminder_playback" : (adhanScreen ? "adhan_screen" : (systemSound ? "reminders_fallback" : "reminders")))
                 : new Notification.Builder(context).setDefaults(ongoing ? 0 : Notification.DEFAULT_VIBRATE);
         builder.setSmallIcon(R.drawable.ic_notification)
                 .setColor(Color.rgb(196, 154, 85))

@@ -1670,18 +1670,23 @@ function setupReminderScheduleSettings() {
 }
 
 let anyasTafsirSyncTried = false;
+// آية الإشعار = آية اليوم نفسها المعروضة في التطبيق: اختيار اليوم الهجري من dailyQuranSelection،
+// لا قائمة صوتية منفصلة. تُبنى ٣٠ يومًا قادمة حتى لا تتوقف إن لم يُفتح التطبيق.
 function anyasDailyAyahPayload() {
-  const verses = window.SHATRI_DAILY_AYAHS || [];
-  if (verses.length !== 30) return [];
+  const verses = window.dailyQuranSelection || [];
+  if (verses.length < 354) return [];
+  if (typeof getHijriDayOfYear !== "function") return [];
   const tf = window.ANIAS_TAFSIR && window.ANIAS_TAFSIR.items;
   const out = [];
-  for (let i = 0; i < 14; i += 1) {
+  for (let i = 0; i < 30; i += 1) {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    const v = verses[(d.getDate() - 1) % 30];
+    const day = getHijriDayOfYear(d);
+    const v = verses[Math.max(0, day - 1) % verses.length];
     if (!v) continue;
     const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · ${v.ayahTo ? "الآيات " + v.ayah + "-" + v.ayahTo : "آية " + v.ayah} ﴾`, f: tf && tf[v.surah - 1] ? Array.from({ length: (v.ayahTo || v.ayah) - v.ayah + 1 }, (_, k) => String(tf[v.surah - 1][v.ayah - 1 + k] || "")).filter(Boolean).join(" ") : "", s: v.file });
+    const tafsir = tf && tf[v.surah - 1] ? String(tf[v.surah - 1][v.ayah - 1] || "") : "";
+    out.push({ d: ymd, t: v.text, r: `﴿ سورة ${v.surahName} · آية ${v.ayah} ﴾`, f: tafsir, s: "" });
   }
   return out;
 }
