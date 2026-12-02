@@ -47,8 +47,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(player);
                 else context.startService(player);
             } catch (Exception blocked) {
-                // النظام منع بدء خدمة الصوت: نعرض الإشعار بصوت النظام بدل أن يصل صامتًا.
-                showFallbackNotification(context, id, title, body);
+                // النظام منع بدء خدمة الصوت: نشغّل الصوت من هنا مباشرة، وإن تعذّر نعرض إشعارًا بصوت النظام.
+                if (!ReminderPlayerService.playBundledSoundBestEffort(context, soundFile, volume)) {
+                    showFallbackNotification(context, id, title, body);
+                }
             }
         }
         ReminderScheduler.scheduleSaved(context);
@@ -71,7 +73,8 @@ public class ReminderReceiver extends BroadcastReceiver {
                     .setAutoCancel(true)
                     .setContentIntent(pending)
                     .build();
-            manager.notify(ReminderScheduler.requestCode(id) ^ 0x1f3, n);
+            // بالمعرّف نفسه حتى يستبدل الإشعار الصامت بدل أن يظهر مرتين.
+            manager.notify(ReminderScheduler.requestCode(id), n);
         } catch (Exception ignored) { }
     }
 
@@ -95,6 +98,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (manager == null) return;
         if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) return;
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        manager.cancel(ReminderScheduler.requestCode(id) ^ 0x1f3);
         manager.notify(ReminderScheduler.requestCode(id), buildNotification(context, id, safeTitle, safeBody, false, snoozeAvailable));
         if (recordHistory) NotificationHistory.record(context, id, safeTitle, safeBody);
     }

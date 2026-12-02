@@ -85,7 +85,11 @@ public class ReminderPlayerService extends Service {
             return;
         }
         android.app.NotificationManager manager = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (manager != null) manager.cancel(ReminderScheduler.requestCode(key));
+        if (manager != null) {
+            manager.cancel(ReminderScheduler.requestCode(key));
+            manager.cancel(ReminderScheduler.requestCode(key) ^ 0x1f3);
+        }
+        releaseFallbackPlayback();
         getSharedPreferences(SNOOZE_PREFS, MODE_PRIVATE).edit().remove(key).apply();
         boolean otherReminderPlaying = notificationKey != null && !key.equals(notificationKey) && player != null;
         if (key.equals(notificationKey)) {
@@ -177,6 +181,58 @@ public class ReminderPlayerService extends Service {
         String lower = name.toLowerCase(java.util.Locale.US);
         if (!lower.endsWith(".mp3") && !lower.endsWith(".m4a")) name = name + ".mp3";
         return "audio/" + name;
+    }
+
+    // احتياطي: إن منع النظام خدمة التشغيل في الخلفية نشغّل الصوت من مستقبل التنبيه نفسه مع إبقاء المعالج مستيقظًا.
+    private static MediaPlayer fallbackPlayer;
+    private static android.os.PowerManager.WakeLock fallbackLock;
+
+    static boolean playBundledSoundBestEffort(Context context, String file, float volume) {
+        String asset = assetPath(file);
+        if (asset.isEmpty()) return false;
+        try {
+            releaseFallbackPlayback();
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            MediaPlayer media = new MediaPlayer();
+            try (AssetFileDescriptor descriptor = context.getAssets().openFd(asset)) {
+                media.setAudioAttributes(attributes);
+                try { media.setWakeMode(context, android.os.PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
+                media.setDataSource(descriptor.getFileDescriptor(), descriptor.getStartOffset(), descriptor.getLength());
+                media.prepare();
+            }
+            media.setVolume(Math.max(0f, Math.min(1f, volume)), Math.max(0f, Math.min(1f, volume)));
+            media.setOnCompletionListener(done -> releaseFallbackPlayback());
+            media.setOnErrorListener((mp, what, extra) -> { releaseFallbackPlayback(); return true; });
+            android.os.PowerManager power = (android.os.PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (power != null) {
+                fallbackLock = power.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "anyas:reminder-sound");
+                fallbackLock.setReferenceCounted(false);
+                fallbackLock.acquire(180000L);
+            }
+            fallbackPlayer = media;
+            media.start();
+            return true;
+        } catch (Exception failed) {
+            releaseFallbackPlayback();
+            return false;
+        }
+    }
+
+    static void releaseFallbackPlayback() {
+        MediaPlayer media = fallbackPlayer;
+        fallbackPlayer = null;
+        if (media != null) {
+            try { if (media.isPlaying()) media.stop(); } catch (Exception ignored) { }
+            try { media.release(); } catch (Exception ignored) { }
+        }
+        android.os.PowerManager.WakeLock lock = fallbackLock;
+        fallbackLock = null;
+        if (lock != null) {
+            try { if (lock.isHeld()) lock.release(); } catch (Exception ignored) { }
+        }
     }
 
     private MediaPlayer openBundledSound(String asset, AudioAttributes audioAttributes) {
