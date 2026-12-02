@@ -1686,9 +1686,68 @@ function anyasDailyAyahPayload() {
   return out;
 }
 
-// أوقات الأذان بتواريخها لـ 30 يومًا قادمة (من تقويم Aladhan الشهري، مع تعديلات الدقائق اليدوية)،
-// ليجدول التطبيق الأصلي أذان كل يوم بوقته الفعلي بدل تكرار وقت واحد.
+// 30 يومًا من مواقيت الصلوات: من تقويم Aladhan إن أمكن، وإلا حساب محلي بالمكتبة نفسها المستخدمة في العرض.
+// عليها يُبنى جدول الأذان وجدول التذكيرات المرتبطة بالصلاة، فلا تتزحزح إن لم يُفتح التطبيق.
 let anyasAdhanDaysBusy = false;
+
+async function anyasPrayerDays(lat, lon, method, school, zone, today) {
+  const startDay = Date.UTC(today.year, today.month - 1, today.day);
+  const days = [];
+  const addDay = (y, m, d, timings) => {
+    const index = Math.round((Date.UTC(y, m - 1, d) - startDay) / 86400000);
+    if (index < 0 || index > 29) return;
+    const entry = { y, m, d, index, times: {} };
+    ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach(name => {
+      const match = String(timings[name] || "").match(/(\d{1,2}):(\d{2})/);
+      if (match) entry.times[name] = [+match[1], +match[2]];
+    });
+    if (entry.times.Fajr && entry.times.Maghrib) days.push(entry);
+  };
+  try {
+    const months = [[today.year, today.month]];
+    const nextMonth = new Date(Date.UTC(today.year, today.month, 1));
+    months.push([nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1]);
+    for (const [y, m] of months) {
+      const response = await window.anyasFetch(`https://api.aladhan.com/v1/calendar/${y}/${String(m).padStart(2, "0")}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`, {}, { timeoutMs: 9000, retries: 1 });
+      if (!response.ok) throw new Error("calendar failed");
+      const body = await response.json();
+      for (const entry of body.data || []) {
+        const parts = entry?.date?.gregorian?.date?.split("-").map(Number);
+        if (!parts || parts.length !== 3) continue;
+        addDay(parts[2], parts[1], parts[0], entry.timings || {});
+      }
+    }
+  } catch (e) { days.length = 0; }
+  if (!days.length) {
+    if (!window.adhan) return [];
+    const factory = (typeof ADHAN_METHOD_FACTORIES !== "undefined" && ADHAN_METHOD_FACTORIES[method]) || "Egyptian";
+    const clock = value => value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(zone ? { timeZone: zone } : {}) });
+    for (let i = 0; i < 30; i++) {
+      const day = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
+      const params = (window.adhan.CalculationMethod[factory] || window.adhan.CalculationMethod.Egyptian)();
+      params.madhab = school === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
+      const times = new window.adhan.PrayerTimes(new window.adhan.Coordinates(lat, lon), new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12), params);
+      addDay(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), {
+        Fajr: clock(times.fajr), Sunrise: clock(times.sunrise), Dhuhr: clock(times.dhuhr), Asr: clock(times.asr), Maghrib: clock(times.maghrib), Isha: clock(times.isha)
+      });
+    }
+  }
+  days.sort((a, b) => a.index - b.index);
+  return days;
+}
+
+// وقت صلاة معيّنة في يوم من الجدول، بمنطقة المدينة إن كانت معروفة.
+function anyasDayMs(entry, name, zone) {
+  const parts = entry && entry.times ? entry.times[name] : null;
+  if (!parts) return null;
+  const base = zone && typeof zonedTimeToDate === "function"
+    ? zonedTimeToDate(entry.y, entry.m, entry.d, parts[0], parts[1], zone)
+    : new Date(entry.y, entry.m - 1, entry.d, parts[0], parts[1]);
+  const value = base.getTime();
+  return Number.isFinite(value) ? value : null;
+}
+
+// جدول الأذان: أوقات الصلوات الخمس لـ30 يومًا قادمة مع تعديلات الدقائق اليدوية.
 async function anyasRefreshAdhanTimes() {
   if (anyasAdhanDaysBusy) return;
   const lat = Number(window.currentLatitude), lon = Number(window.currentLongitude);
@@ -1701,52 +1760,23 @@ async function anyasRefreshAdhanTimes() {
   const today = typeof getPrayerDay === "function" ? getPrayerDay(0) : null;
   if (!today) return;
   const key = JSON.stringify([today.year, today.month, today.day, lat.toFixed(2), lon.toFixed(2), method, school, offsets, zone]);
-  if (window.anyasAdhanTimes && window.anyasAdhanTimesKey === key) return;
+  if (window.anyasAdhanTimes && window.anyasAdhanTimesKey === key && window.anyasPrayerDays) return;
   anyasAdhanDaysBusy = true;
   try {
-    const months = [[today.year, today.month]];
-    const nextMonth = new Date(Date.UTC(today.year, today.month, 1));
-    months.push([nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1]);
-    const out = { Fajr: [], Dhuhr: [], Asr: [], Maghrib: [], Isha: [] };
-    const startDay = Date.UTC(today.year, today.month - 1, today.day);
-    const now = Date.now();
-    for (const [y, m] of months) {
-      const response = await window.anyasFetch(`https://api.aladhan.com/v1/calendar/${y}/${String(m).padStart(2, "0")}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`, {}, { timeoutMs: 9000, retries: 1 });
-      if (!response.ok) throw new Error("calendar failed");
-      const body = await response.json();
-      const metaZone = body?.data?.[0]?.meta?.timezone || null;
-      for (const entry of body.data || []) {
-        const g = entry?.date?.gregorian?.date;
-        const parts = g && g.split("-").map(Number);
-        if (!parts || parts.length !== 3) continue;
-        const [d, mo, yr] = parts;
-        const dayIndex = Math.round((Date.UTC(yr, mo - 1, d) - startDay) / 86400000);
-        if (dayIndex < 0 || dayIndex > 29) continue;
-        for (const name of Object.keys(out)) {
-          const match = String(entry.timings?.[name] || "").match(/(\d{1,2}):(\d{2})/);
-          if (!match) continue;
-          const z = zone || metaZone;
-          const base = z && typeof zonedTimeToDate === "function" ? zonedTimeToDate(yr, mo, d, +match[1], +match[2], z) : new Date(yr, mo - 1, d, +match[1], +match[2]);
-          const t = base.getTime() + (parseInt(offsets[name] || 0, 10) || 0) * 60000;
-          if (t > now) out[name].push(t);
-        }
-      }
-    }
-    Object.keys(out).forEach(k => { out[k] = [...new Set(out[k])].sort((a, b) => a - b); });
-    anyasAlignAdhanToday(out, today, zone);
-    if (out.Fajr.length || out.Dhuhr.length) {
+    const days = await anyasPrayerDays(lat, lon, method, school, zone, today);
+    if (days && days.length) {
+      window.anyasPrayerDays = days;
+      const now = Date.now();
+      const out = { Fajr: [], Dhuhr: [], Asr: [], Maghrib: [], Isha: [] };
+      days.forEach(day => Object.keys(out).forEach(name => {
+        const base = anyasDayMs(day, name, zone);
+        if (base == null) return;
+        const t = base + (parseInt(offsets[name] || 0, 10) || 0) * 60000;
+        if (t > now) out[name].push(t);
+      }));
+      Object.keys(out).forEach(k => { out[k] = [...new Set(out[k])].sort((a, b) => a - b); });
+      anyasAlignAdhanToday(out, today, zone);
       window.anyasAdhanTimes = out;
-      window.anyasAdhanTimesKey = key;
-      anyasAdhanDaysBusy = false;
-      syncAndroidNotificationSettings();
-      return;
-    }
-  } catch (e) { /* بلا إنترنت: نحسب الجدول محليًا بالمكتبة نفسها التي تعرض المواقيت على الشاشة */ }
-  try {
-    const local = anyasLocalAdhanDays(lat, lon, method, school, offsets, today);
-    if (local) anyasAlignAdhanToday(local, today, zone);
-    if (local) {
-      window.anyasAdhanTimes = local;
       window.anyasAdhanTimesKey = key;
       anyasAdhanDaysBusy = false;
       syncAndroidNotificationSettings();
@@ -1776,24 +1806,65 @@ function anyasAlignAdhanToday(out, today, zone) {
   return out;
 }
 
-// 30 يومًا من أوقات الأذان محسوبة محليًا بمكتبة adhan نفسها (تقريب الدقيقة نفسه المستخدم لعرض المواقيت)، مع التعديلات اليدوية.
-function anyasLocalAdhanDays(lat, lon, method, school, offsets, today) {
-  if (!window.adhan || !today) return null;
-  const factory = (typeof ADHAN_METHOD_FACTORIES !== "undefined" && ADHAN_METHOD_FACTORIES[method]) || "Egyptian";
-  const keys = { Fajr: "fajr", Dhuhr: "dhuhr", Asr: "asr", Maghrib: "maghrib", Isha: "isha" };
-  const out = { Fajr: [], Dhuhr: [], Asr: [], Maghrib: [], Isha: [] };
+// كل مفتاح في جدول التذكيرات يتبعه مفتاح تشغيل في الإعدادات (الصلاة الواحدة تشغّل خمسة تذكيرات).
+function anyasReminderTableEnabled(key, enabled) {
+  if (!enabled) return false;
+  if (key.startsWith("prayerlog_")) return enabled.notifyPrayerLog === true;
+  if (key.startsWith("prayer_")) return enabled.notifyPrayerSoon === true;
+  return enabled[key] === true;
+}
+
+// جدول التذكيرات المرتبطة بالصلاة: لكل تذكير أوقاته الحقيقية لـ30 يومًا، بدل وقت ساعة ثابت يتكرر.
+function anyasBuildReminderTimes(days, zone, offsets) {
+  const out = {};
+  if (!Array.isArray(days) || !days.length) return out;
   const now = Date.now();
-  for (let i = 0; i < 30; i++) {
-    const day = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
-    const params = (window.adhan.CalculationMethod[factory] || window.adhan.CalculationMethod.Egyptian)();
-    params.madhab = school === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
-    const times = new window.adhan.PrayerTimes(new window.adhan.Coordinates(lat, lon), new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12), params);
-    Object.keys(keys).forEach(name => {
-      const t = times[keys[name]].getTime() + (parseInt(offsets[name] || 0, 10) || 0) * 60000;
-      if (t > now) out[name].push(t);
-    });
-  }
-  return out.Fajr.length || out.Dhuhr.length ? out : null;
+  const off = name => (parseInt(offsets[name] || 0, 10) || 0) * 60000;
+  const push = (key, value) => {
+    if (!Number.isFinite(value) || value <= now) return;
+    (out[key] = out[key] || []).push(Math.round(value));
+  };
+  days.forEach((day, i) => {
+    const fajr = anyasDayMs(day, "Fajr", zone);
+    const sunrise = anyasDayMs(day, "Sunrise", zone);
+    const dhuhr = anyasDayMs(day, "Dhuhr", zone);
+    const asr = anyasDayMs(day, "Asr", zone);
+    const maghrib = anyasDayMs(day, "Maghrib", zone);
+    const isha = anyasDayMs(day, "Isha", zone);
+    const next = days[i + 1];
+    const nextFajr = next ? anyasDayMs(next, "Fajr", zone) : null;
+    if (fajr != null) push("beforeFajrReminder", fajr - 30 * 60000 + off("Fajr"));
+    if (dhuhr != null) push("prayer_Dhuhr", dhuhr - 15 * 60000 + off("Dhuhr"));
+    if (asr != null) push("prayer_Asr", asr - 15 * 60000 + off("Asr"));
+    if (maghrib != null) push("prayer_Maghrib", maghrib - 15 * 60000 + off("Maghrib"));
+    if (isha != null) push("prayer_Isha", isha - 15 * 60000 + off("Isha"));
+    if (sunrise != null) {
+      push("prayer_Fajr", fajr == null ? null : fajr - 15 * 60000 + off("Fajr"));
+      push("notifySunrise", sunrise + off("Sunrise"));
+      push("notifyDuha", sunrise + 30 * 60000 + off("Sunrise"));
+      push("prayerlog_Fajr", sunrise - 10 * 60000 + off("Sunrise"));
+    }
+    if (asr != null) push("prayerlog_Dhuhr", asr - 10 * 60000 + off("Asr"));
+    if (maghrib != null) {
+      push("prayerlog_Asr", maghrib - 10 * 60000 + off("Maghrib"));
+      push("notifyAyatKursi", maghrib - 30 * 60000 + off("Maghrib"));
+    }
+    if (isha != null) {
+      push("prayerlog_Maghrib", isha - 10 * 60000 + off("Isha"));
+      push("prayerlog_Isha", isha + 60 * 60000 + off("Isha"));
+    }
+    if (maghrib != null && nextFajr != null) push("notifyLastThird", maghrib + (nextFajr - maghrib) * 2 / 3);
+    const weekday = new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay();
+    if (weekday === 5) {
+      if (fajr != null) push("notifyFridayKahf", fajr + off("Fajr"));
+      if (dhuhr != null) push("notifyFridayPrayer", dhuhr - 45 * 60000 + off("Dhuhr"));
+      if (asr != null) push("notifyFridayHour", asr + off("Asr"));
+    }
+    if (weekday === 4 && maghrib != null) push("notifyFridaySalawat", maghrib + off("Maghrib"));
+    if (weekday === 3 && maghrib != null) push("notifyFastingThursday2", maghrib + 30 * 60000 + off("Maghrib"));
+  });
+  Object.keys(out).forEach(key => { out[key] = [...new Set(out[key])].sort((a, b) => a - b); });
+  return out;
 }
 
 // محتوى ويدجتات الشاشة الرئيسية (آية، حديث، ذكر) لمدة ١٤ يومًا: النص كما هو في بيانات التطبيق دون تعديل.
@@ -1881,7 +1952,19 @@ function syncAndroidNotificationSettings() {
     sc.onload = () => syncAndroidNotificationSettings();
     document.head.appendChild(sc);
   }
-  if (document.getElementById("autoAdhan")?.checked === true) anyasRefreshAdhanTimes();
+  if (anyasAnyReminderEnabled()) anyasRefreshAdhanTimes();
+  const reminderTimes = {};
+  try {
+    if (window.anyasPrayerDays && window.anyasPrayerDays.length) {
+      const zone = typeof getActiveTimeZone === "function" ? getActiveTimeZone() : null;
+      const offsets = typeof getPrayerOffsets === "function" ? getPrayerOffsets() : {};
+      const table = anyasBuildReminderTimes(window.anyasPrayerDays, zone, offsets);
+      Object.keys(table).forEach(key => { if (anyasReminderTableEnabled(key, enabled)) reminderTimes[key] = table[key]; });
+      // آية الكرسي بوقت مخصص يبقى على ساعة ثابتة يختارها المستخدم.
+      const ayatSchedule = typeof anyasGetReminderSchedule === "function" ? anyasGetReminderSchedule("notifyAyatKursi") : null;
+      if (ayatSchedule && ayatSchedule.mode === "custom") delete reminderTimes.notifyAyatKursi;
+    }
+  } catch (e) { /* يبقى الجدول الزمني الأصلي في التطبيق */ }
   window.AnyasAndroid.syncSettings(JSON.stringify({
     dailyAyahs: enabled.notifyDailyAyah ? anyasDailyAyahPayload() : [],
     khatmaWird: enabled.notifyKhatmaWird && window.AnyasKhatma && window.AnyasKhatma.reminderPayload ? window.AnyasKhatma.reminderPayload() : [],
@@ -1899,6 +1982,7 @@ function syncAndroidNotificationSettings() {
     volume: masterVolume,
     prayersSyncedAt: Date.now(),
     adhanTimes: window.anyasAdhanTimes || null,
+    reminderTimes,
     autoAdhan: document.getElementById("autoAdhan")?.checked === true,
     showAdhanScreen: localStorage.getItem("anyas_adhanScreen") === "true",
     adhanSound: !window.anyasAudioMuted,

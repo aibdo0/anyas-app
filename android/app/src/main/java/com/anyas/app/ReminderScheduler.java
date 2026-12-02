@@ -27,6 +27,8 @@ final class ReminderScheduler {
             JSONObject enabled = data.optJSONObject("enabled");
             JSONObject prayers = data.optJSONObject("prayers");
             JSONObject schedules = data.optJSONObject("schedules");
+            // جدول التذكيرات المرتبطة بالصلاة: أوقاتها الحقيقية لثلاثين يومًا كما حسبها التطبيق.
+            JSONObject reminderTimes = data.optJSONObject("reminderTimes");
             boolean sound = data.optBoolean("sound", true);
             float masterVolume = (float) Math.max(0d, Math.min(100d, data.optDouble("volume", 100d))) / 100f;
             String morningVoice = data.optString("morningVoice", "mishary");
@@ -110,7 +112,7 @@ final class ReminderScheduler {
                 String target = lastThirdStart(time(prayers, "Maghrib"), time(prayers, "Fajr"));
                 if (target != null) addDaily(reminders, "notifyLastThird", "الثلث الأخير من الليل", target, "qiyam-al-layl-reminder.mp3");
             }
-            for (Reminder reminder : reminders) scheduleOne(context, alarm, reminder, sound, masterVolume);
+            for (Reminder reminder : reminders) scheduleOne(context, alarm, reminder, sound, masterVolume, tableTimes(reminderTimes, reminder.id));
             scheduleAdhans(context, alarm, data, prayers, masterVolume);
             if (enabled(enabled, "notifyRainSunnah")) RainReceiver.schedule(context);
             else RainReceiver.cancel(context);
@@ -324,18 +326,42 @@ final class ReminderScheduler {
     }
 
     static void scheduleOne(Context context, AlarmManager alarm, Reminder reminder, boolean sound, float masterVolume) {
+        scheduleOne(context, alarm, reminder, sound, masterVolume, null);
+    }
+
+    private static long[] tableTimes(JSONObject table, String id) {
+        if (table == null || id == null) return null;
+        JSONArray list = table.optJSONArray(id);
+        if (list == null || list.length() == 0) return null;
+        long[] out = new long[list.length()];
+        for (int i = 0; i < list.length(); i++) out[i] = list.optLong(i, 0L);
+        return out;
+    }
+
+    static void scheduleOne(Context context, AlarmManager alarm, Reminder reminder, boolean sound, float masterVolume, long[] table) {
         try {
-            Calendar target = Calendar.getInstance();
-            String[] parts = reminder.time.split(":");
-            target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
-            target.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
-            target.set(Calendar.SECOND, 0);
-            target.set(Calendar.MILLISECOND, 0);
-            if (reminder.weekday != DAILY) {
-                target.set(Calendar.DAY_OF_WEEK, reminder.weekday);
-                while (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.WEEK_OF_YEAR, 1);
-            } else if (target.getTimeInMillis() <= System.currentTimeMillis()) {
-                target.add(Calendar.DAY_OF_YEAR, 1);
+            long when = 0L;
+            // الجدول الزمني أولًا: أول وقت لم يمر من جدول الثلاثين يومًا. وإن لم يوجد نعود إلى وقت الساعة الثابت.
+            if (table != null) {
+                long now = System.currentTimeMillis();
+                for (long value : table) {
+                    if (value > now) { when = value; break; }
+                }
+            }
+            if (when <= 0L) {
+                Calendar target = Calendar.getInstance();
+                String[] parts = reminder.time.split(":");
+                target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
+                target.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
+                target.set(Calendar.SECOND, 0);
+                target.set(Calendar.MILLISECOND, 0);
+                if (reminder.weekday != DAILY) {
+                    target.set(Calendar.DAY_OF_WEEK, reminder.weekday);
+                    while (target.getTimeInMillis() <= System.currentTimeMillis()) target.add(Calendar.WEEK_OF_YEAR, 1);
+                } else if (target.getTimeInMillis() <= System.currentTimeMillis()) {
+                    target.add(Calendar.DAY_OF_YEAR, 1);
+                }
+                when = target.getTimeInMillis();
             }
             Intent intent = new Intent(context, ReminderReceiver.class)
                     .putExtra("id", reminder.id)
@@ -346,7 +372,6 @@ final class ReminderScheduler {
                     .putExtra("volume", masterVolume)
                     .putExtra("time", reminder.time);
             PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            long when = target.getTimeInMillis();
             // بلا إذن «المنبهات والتذكيرات» يصل التذكير متأخرًا في وضع Doze؛ نستخدم المنبّه الدقيق متى كان الإذن ممنوحًا.
             boolean exact = false;
             if (canExactAlarms(alarm)) {
