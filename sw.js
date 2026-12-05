@@ -29,7 +29,7 @@ const CORE_ASSETS = [
   "./css/first-run-onboarding.css",
   "./css/onboarding-step2.css?v=2",
   "./css/welcome.css",
-  "./css/quran.css?v=20261125-1",
+  "./css/quran.css?v=20261205-1",
   "./css/quran-reference-look.css?v=3",
   "./css/quran-mushaf-v2.css?v=2",
   "./css/saved.css?v=2",

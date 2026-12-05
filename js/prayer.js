@@ -900,7 +900,9 @@ function updateNextPrayer(
   if (nameElement) {
 
     nameElement.textContent =
-      nextPrayer.name;
+      (nextPrayer.key === "Dhuhr" && nextPrayer.time instanceof Date && nextPrayer.time.getDay() === 5)
+        ? "الجمعة"
+        : nextPrayer.name;
 
   }
 

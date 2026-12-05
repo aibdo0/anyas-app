@@ -66,7 +66,8 @@
   function render() {
     var next = (nameEl.textContent || "").trim();
     strip.innerHTML = "";
-    items.forEach(function (it) {
+    items.forEach(function (it0) {
+      var it = [it0[0] === "الظهر" && new Date().getDay() === 5 ? "الجمعة" : it0[0], it0[1]];
       var src = document.getElementById(it[1]);
       var cell = document.createElement("button");
       cell.type = "button";

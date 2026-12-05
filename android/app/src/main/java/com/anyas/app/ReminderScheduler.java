@@ -191,7 +191,7 @@ final class ReminderScheduler {
         try {
             Intent intent = new Intent(context, ReminderReceiver.class)
                     .putExtra("id", reminder.id)
-                    .putExtra("title", reminder.title)
+                    .putExtra("title", PrayerLabel.title(reminder.id, reminder.title, targetMillis, null))
                     .putExtra("body", reminder.body)
                     .putExtra("sound", sound)
                     .putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile)
@@ -210,7 +210,7 @@ final class ReminderScheduler {
             return true;
         } catch (SecurityException denied) {
             try {
-                Intent intent = new Intent(context, ReminderReceiver.class).putExtra("id", reminder.id).putExtra("title", reminder.title).putExtra("body", reminder.body).putExtra("sound", sound).putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile).putExtra("volume", masterVolume);
+                Intent intent = new Intent(context, ReminderReceiver.class).putExtra("id", reminder.id).putExtra("title", PrayerLabel.title(reminder.id, reminder.title, targetMillis, null)).putExtra("body", reminder.body).putExtra("sound", sound).putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile).putExtra("volume", masterVolume);
                 PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(reminder.id), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, targetMillis, pending);
                 return true;
@@ -377,7 +377,7 @@ final class ReminderScheduler {
             }
             Intent intent = new Intent(context, ReminderReceiver.class)
                     .putExtra("id", reminder.id)
-                    .putExtra("title", reminder.title)
+                    .putExtra("title", PrayerLabel.title(reminder.id, reminder.title, when, null))
                     .putExtra("body", reminder.body)
                     .putExtra("sound", sound)
                     .putExtra("soundFile", reminder.soundFile == null ? "" : reminder.soundFile)

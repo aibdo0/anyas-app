@@ -834,7 +834,7 @@ function checkPrayerReminderNotifications() {
     window.anyasPrayerReminderFired[key] = true;
     if ("Notification" in window && Notification.permission === "granted") {
       const names = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
-      const title = `اقتربت صلاة ${names[prayer]}`;
+      const title = `اقتربت صلاة ${prayer === "Dhuhr" && new Date().getDay() === 5 ? "الجمعة" : names[prayer]}`;
       const body = "تبقّى ربع ساعة على موعد الصلاة.";
       new Notification(title, { body, tag: `anyas-prayer-${prayer}`, icon: "assets/anyas-app-icon.png", badge: "assets/anyas-app-icon.png", dir: "rtl", lang: "ar" });
       recordAnyasNotification(title, body, `anyas-prayer-${prayer}`);

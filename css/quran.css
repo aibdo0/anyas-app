@@ -99,8 +99,9 @@
 :root[data-theme="dark"] .quran-toolbar button { color: #d1a95f; }
 /* تظليل الآية */
 .quran-ayah { cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
-.quran-ayah.quran-sel { background: rgba(255, 214, 51, .55); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-:root[data-theme="dark"] .quran-ayah.quran-sel { background: rgba(214, 170, 40, .45); }
+/* التحديد: شريط لكل سطر بارتفاع السطر نفسه (أقل من line-height) فلا يتداخل مع السطر المجاور. */
+.quran-ayah.quran-sel { --sel-bg: rgba(255, 214, 51, .55); background: linear-gradient(var(--sel-bg), var(--sel-bg)) no-repeat 50% calc(50% + .2em) / 100% 1.55em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:root[data-theme="dark"] .quran-ayah.quran-sel { --sel-bg: rgba(214, 170, 40, .45); }
 /* ورقة الآية والبحث */
 .quran-versesheet { height: auto !important; max-height: 60vh; padding-bottom: calc(110px + env(safe-area-inset-bottom)); overflow-y: auto; }
 .quran-verse-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

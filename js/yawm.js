@@ -31,6 +31,7 @@
   ];
   window.anyasYawmData = { HADITH: HADITH, DUAS: DUAS };
   var PRAYERS = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+  function prayerLbl(p) { return p[0] === "Dhuhr" && new Date().getDay() === 5 ? "الجمعة" : p[1]; }
   var WIRD = [["morning", "أذكار الصباح"], ["quran", "ورد القرآن"], ["evening", "أذكار المساء"], ["sleep", "أذكار النوم"]];
   var TASKS = [["parents", "بر الوالدين"], ["sadaqa", "صدقة"], ["kin", "صلة رحم"], ["istighfar", "استغفار"]];
   var GOALS = [1, 2, 5, 10];
@@ -264,7 +265,7 @@
       var h = PRAYERS.map(function (p, i) {
         var raw = tm[p[0]] || "", t = clock(raw);
         var isNext = np && np.name === p[1];
-        return '<li class="' + (i === cur && !hasNext ? "is-now" : i <= cur ? "is-past" : "") + (isNext ? " is-next" : "") + '"><i></i><strong>' + p[1] + "</strong><small>" + t + "</small></li>";
+        return '<li class="' + (i === cur && !hasNext ? "is-now" : i <= cur ? "is-past" : "") + (isNext ? " is-next" : "") + '"><i></i><strong>' + prayerLbl(p) + "</strong><small>" + t + "</small></li>";
       }).join("");
       if ($("ywTl").dataset.h !== h) { $("ywTl").innerHTML = h; $("ywTl").dataset.h = h; }
     }

@@ -842,7 +842,8 @@ document.addEventListener(
     // مواقيت قديمة (يوم سابق بتوقيت المدينة): لا نعرض البطاقة حتى تتحدّث.
     if (String(window.anyasPrayerDateKey || "").split("|")[0] !== cityDateKey()) return null;
     const nowMin = minutesInCityZone();
-    for (const [key, name] of PRAYERS) {
+    for (const [key, baseName] of PRAYERS) {
+      const name = key === "Dhuhr" && new Date().getDay() === 5 ? "الجمعة" : baseName;
       const m = /^(\d{1,2}):(\d{2})/.exec(String(timings[key] || ""));
       if (!m) continue;
       const start = Number(m[1]) * 60 + Number(m[2]);
