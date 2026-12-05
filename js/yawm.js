@@ -84,6 +84,15 @@
       var fc = $("fridayTasksCard"), anchor = r.querySelector(".yw-next");
       if (fc && anchor) anchor.insertAdjacentElement("afterend", fc);
     })();
+    // تسجيل الصلوات الخمس والمسبحة: كانتا في المحتوى القديم المخفي. ننقلهما هنا بمنطقهما وأزرارهما كما هي.
+    (function () {
+      var log = document.querySelector(".daily-prayer-card"), fc = $("fridayTasksCard");
+      var after = fc && fc.parentNode === r ? fc : r.querySelector(".yw-next");
+      if (log && after) { log.classList.add("yw-moved"); after.insertAdjacentElement("afterend", log); }
+      var tb = document.querySelector(".tasks-tasbeeh-card"), wird = $("ywWird");
+      var wardCard = wird && wird.closest("section");
+      if (tb && wardCard) { tb.classList.add("yw-moved"); wardCard.insertAdjacentElement("afterend", tb); }
+    })();
     $("ywSchedule").addEventListener("click", function () { go("prayer-schedule"); });
     $("ywShare").addEventListener("click", function () { var b = $("sharePrayerTimesButton"); if (b) b.click(); });
     $("ywAdjust").addEventListener("click", function () { var b = $("openManualPrayerSettings"); if (b) b.click(); });

@@ -184,7 +184,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (id.startsWith("notifyWard") || id.startsWith("notifySalawat")
                 || "notifyAyatKursi".equals(id) || "notifyBaqiyat".equals(id)
                 || "notifyFridayKahf".equals(id) || "notifyLastThird".equals(id)) return "azkar";
-        if (id.startsWith("prayer_") || "beforeFajrReminder".equals(id)
+        if (id.startsWith("prayer_") || id.startsWith("prayerlog_") || "beforeFajrReminder".equals(id)
                 || "notifyDuha".equals(id) || "notifyFridayPrayer".equals(id)
                 || "notifyFridayHour".equals(id)) return "tasks";
         return "home";

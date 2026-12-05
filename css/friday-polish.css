@@ -24,3 +24,13 @@
 :root[data-theme="dark"] .friday-done-note { color: #e9dcc3; background: rgba(196,154,85,.18); }
 /* inside the Muslim Day page */
 .yw .friday-tasks-card { margin: 0 0 12px; }
+.yw .yw-moved { margin: 0 0 12px; }
+
+/* صف أزرار آية اليوم: أربعة أزرار على سطر واحد */
+#page-home .daily-btn-row--ayah { gap: 5px; }
+#page-home .daily-btn-row--ayah .daily-share-button { padding: 5px 9px; font-size: 11px; margin-top: 6px; }
+#page-home .daily-btn-row--ayah #dailyAyahSave[aria-pressed="true"] { color: #1c140a; background: #d4b36f; border-color: #d4b36f; }
+#page-home .daily-content.card > .content-block .daily-btn-row--ayah { grid-column: 1 / -1; }
+#page-home .daily-btn-row--ayah { gap: 4px; flex-wrap: nowrap; }
+#page-home .daily-btn-row--ayah .daily-share-button { padding: 5px 7px; white-space: nowrap; }
+#page-home .daily-content.card > .content-block .daily-btn-row--ayah .daily-share-button { padding: 4px 6px; white-space: nowrap; flex: 0 1 auto; }

@@ -752,6 +752,25 @@ function setupDailyQuran() {
     referenceElement.textContent = `سورة ${verse.surahName} — آية ${verse.ayah} · اليوم ${day} هجريًا`;
   }
   // «اقرأ في المصحف»: يفتح قارئ القرآن على الآية نفسها، فيتاح السياق لمن أراد أكثر من آية.
+  // «حفظ»: تُضاف الآية إلى مفضلة المصحف نفسها (anyas_quran_favs)، فتظهر في «المحفوظات».
+  const saveButton = document.getElementById("dailyAyahSave");
+  if (saveButton) {
+    const favKey = `${verse.surah}:${verse.ayah}`;
+    const readFavs = () => { try { const v = JSON.parse(localStorage.getItem("anyas_quran_favs") || "[]"); return Array.isArray(v) ? v.map(String) : []; } catch (error) { return []; } };
+    const paintSave = () => {
+      const on = readFavs().includes(favKey);
+      saveButton.setAttribute("aria-pressed", String(on));
+      saveButton.textContent = on ? "محفوظ ✓" : "حفظ";
+    };
+    saveButton.onclick = () => {
+      const list = readFavs();
+      const at = list.indexOf(favKey);
+      if (at >= 0) list.splice(at, 1); else list.push(favKey);
+      try { localStorage.setItem("anyas_quran_favs", JSON.stringify(list)); } catch (error) { /* التخزين اختياري */ }
+      paintSave();
+    };
+    paintSave();
+  }
   const contextButton = document.getElementById("dailyAyahContext");
   if (contextButton) {
     contextButton.onclick = () => {
