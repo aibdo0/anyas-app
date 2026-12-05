@@ -24,6 +24,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 import android.util.Base64;
@@ -35,6 +37,7 @@ public class MainActivity extends Activity {
     static volatile boolean appInForeground = false;
     static final String HOST = "appassets.androidplatform.net";
     WebView web;
+    ImageView splashView;
     WebViewAssetLoader assetLoader;
     GeolocationPermissions.Callback geoCallback;
     String geoOrigin;
@@ -76,6 +79,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 mainHandler.post(openPending);
+                mainHandler.postDelayed(MainActivity.this::hideSplash, 150);
             }
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
@@ -114,10 +118,27 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        if (state == null) {
+            // الشاشة الافتتاحية: صورة فوق الواجهة حتى تنتهي الصفحة من التحميل (150 مللي ثانية بعدها)، وبحدّ أقصى ثلاث ثوانٍ.
+            splashView = new ImageView(this);
+            splashView.setImageResource(R.drawable.splash_art);
+            splashView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            root.addView(splashView, new FrameLayout.LayoutParams(-1, -1));
+            mainHandler.postDelayed(this::hideSplash, 3000);
+        }
+        setContentView(root);
         if (state == null) web.loadUrl("https://" + HOST + "/assets/index.html");
         else web.restoreState(state);
         mainHandler.postDelayed(openPending, 2500);
+    }
+
+    private void hideSplash() {
+        final ImageView v = splashView;
+        if (v == null) return;
+        splashView = null;
+        v.animate().alpha(0f).setDuration(250).withEndAction(() -> { if (v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v); }).start();
     }
 
     private String shortcutPage(Intent intent) {

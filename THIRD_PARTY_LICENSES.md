@@ -113,7 +113,7 @@
 - `assets/anyas-morning-background.webp`
 - `assets/anyas-night-background.webp`
 - `assets/prayer-hero.jpg`
-- `android/app/src/main/res/drawable/splash_art.png`
+- `android/app/src/main/res/drawable/splash_art.webp`
 
 هذه الملفات تحتاج إلى تسجيل المصدر أو إثبات أنها مصممة خصيصًا للمشروع. لا ينبغي افتراض أن وجودها في GitHub يعني السماح بإعادة استخدامها.
 
