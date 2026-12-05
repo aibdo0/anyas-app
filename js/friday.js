@@ -66,6 +66,17 @@
     else if (state.isSalawatWindow) { phase = "salawat"; badge = "الصلاة على النبي ﷺ"; text = "أكثر من الصلاة على النبي ﷺ حتى نهاية يوم الجمعة."; }
     else if (state.isFriday) { phase = "active"; badge = "جمعة مباركة"; }
 
+    const prog = window.anyasFridayProgress || { done: 0, total: 3, completed: {} };
+    const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+    const allDone = prog.total > 0 && prog.done === prog.total;
+    const countEl = document.getElementById("homeFridayCount");
+    if (countEl) countEl.textContent = allDone ? "أتممت مهام الجمعة" : `${toAr(prog.done)} / ${toAr(prog.total)} مهام`;
+    const barEl = document.getElementById("homeFridayBar");
+    if (barEl) barEl.style.width = `${prog.total ? Math.round(prog.done / prog.total * 100) : 0}%`;
+    document.querySelectorAll("#homeFridayChips [data-chip]").forEach(chip => chip.classList.toggle("is-done", prog.completed?.[chip.dataset.chip] === true));
+    const actionBtn = document.getElementById("homeFridayAction");
+    if (actionBtn) actionBtn.textContent = allDone ? "راجع مهام الجمعة" : prog.done > 0 ? "أكمل مهام الجمعة" : "افتح مهام الجمعة";
+    if (homeCard) homeCard.classList.toggle("is-all-done", allDone);
     if (homeSection) homeSection.hidden = !state.isWeeklyWindow;
     if (azkarCard) azkarCard.hidden = !state.isWeeklyWindow;
     if (tasksCard) tasksCard.hidden = !state.isWeeklyWindow;
@@ -112,6 +123,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     renderCards();
+    window.addEventListener("anyas:friday-progress", () => renderCards());
     document.getElementById("homeFridayAction")?.addEventListener("click", openFridayTasks);
     document.getElementById("azkarFridayAction")?.addEventListener("click", openFridayTasks);
     setInterval(() => { renderCards(); checkNotifications(); }, 30 * 1000);

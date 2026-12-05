@@ -284,6 +284,15 @@
       const progress = document.getElementById("fridayTasksProgress");
       const status = document.getElementById("fridayTasksStatus");
       if (progress) progress.textContent = `${number(done)} / ${number(buttons.length)}`;
+      const bar = document.getElementById("fridayTasksBar");
+      if (bar) bar.style.width = `${Math.round(done / buttons.length * 100)}%`;
+      const allDone = done === buttons.length;
+      const card = document.getElementById("fridayTasksCard");
+      if (card) card.classList.toggle("is-all-done", allDone);
+      const doneNote = document.getElementById("fridayDoneNote");
+      if (doneNote) doneNote.hidden = !allDone;
+      window.anyasFridayProgress = { done, total: buttons.length, completed: { ...completed } };
+      window.dispatchEvent(new CustomEvent("anyas:friday-progress"));
       const currentFridayState = window.anyasFriday?.getFridayState(new Date());
       if (status) status.textContent = currentFridayState?.isThursdayEvening ? "بدأ وقت الجمعة · تقبل الله طاعتكم" : currentFridayState?.isFriday ? "مهام الجمعة اليوم · تقبل الله" : "تظهر مهام الجمعة من مغرب الخميس إلى نهاية يوم الجمعة";
     };
@@ -291,7 +300,14 @@
     buttons.forEach(button => {
       button.addEventListener("click", () => {
         const id = button.dataset.fridayTask;
+        const wasAll = buttons.every(b => completed[b.dataset.fridayTask] === true);
         completed[id] = completed[id] !== true;
+        const nowAll = buttons.every(b => completed[b.dataset.fridayTask] === true);
+        if (nowAll && !wasAll) {
+          const card = document.getElementById("fridayTasksCard");
+          if (card) { card.classList.remove("friday-celebrate"); void card.offsetWidth; card.classList.add("friday-celebrate"); }
+          try { navigator.vibrate?.(30); } catch (error) { /* اختياري */ }
+        }
         try { localStorage.setItem(key, JSON.stringify(completed)); } catch (error) { /* التخزين اختياري */ }
         render();
       });

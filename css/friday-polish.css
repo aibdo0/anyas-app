@@ -1,0 +1,26 @@
+/* Friday tasks polish: progress on the home card, a progress bar and a calm completion moment. Brown-gold palette. */
+.friday-home-progress { position: relative; z-index: 1; margin-top: 12px; }
+.fhp-top { display: flex; align-items: center; gap: 10px; }
+.fhp-top > span { flex: none; color: #765c2f; font-size: 12px; font-weight: 800; }
+.fhp-bar, .friday-tasks-bar { height: 6px; flex: 1; border-radius: 99px; background: rgba(164,126,56,.18); overflow: hidden; }
+.friday-tasks-bar { margin-top: 12px; }
+.fhp-bar > i, .friday-tasks-bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #c49a55, #d4b36f); transition: width .45s ease; }
+.fhp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.fhp-chips span { padding: 4px 10px; border: 1px solid rgba(164,126,56,.35); border-radius: 99px; color: #8d806b; font-size: 11px; }
+.fhp-chips span::before { content: "○ "; opacity: .7; }
+.fhp-chips span.is-done { color: #3f2f12; border-color: #c49a55; background: linear-gradient(135deg, #d4b36f, #c49a55); font-weight: 700; }
+.fhp-chips span.is-done::before { content: "✓ "; opacity: 1; }
+.friday-feature-card.is-all-done, .friday-tasks-card.is-all-done { border-color: #c49a55 !important; box-shadow: 0 0 0 1px rgba(212,179,111,.35), 0 10px 28px rgba(196,154,85,.16); }
+.friday-done-note { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; color: #6b4f1d; background: rgba(212,179,111,.22); font-size: 13px; font-weight: 700; text-align: center; }
+.friday-done-note[hidden] { display: none; }
+@keyframes friday-glow { 0% { box-shadow: 0 0 0 0 rgba(212,179,111,.55); } 70% { box-shadow: 0 0 0 16px rgba(212,179,111,0); } 100% { box-shadow: 0 0 0 0 rgba(212,179,111,0); } }
+@keyframes friday-pop { 0% { transform: scale(.985); } 45% { transform: scale(1.012); } 100% { transform: scale(1); } }
+.friday-tasks-card.friday-celebrate { animation: friday-glow .9s ease-out, friday-pop .5s ease-out; }
+@media (prefers-reduced-motion: reduce) { .friday-tasks-card.friday-celebrate { animation: none; } .fhp-bar > i, .friday-tasks-bar > i { transition: none; } }
+:root[data-theme="dark"] .fhp-top > span { color: #d4b36f; }
+:root[data-theme="dark"] .fhp-bar, :root[data-theme="dark"] .friday-tasks-bar { background: rgba(212,179,111,.16); }
+:root[data-theme="dark"] .fhp-chips span { color: #bcb09a; border-color: rgba(212,179,111,.3); }
+:root[data-theme="dark"] .fhp-chips span.is-done { color: #1c140a; border-color: #d4b36f; }
+:root[data-theme="dark"] .friday-done-note { color: #e9dcc3; background: rgba(196,154,85,.18); }
+/* inside the Muslim Day page */
+.yw .friday-tasks-card { margin: 0 0 12px; }

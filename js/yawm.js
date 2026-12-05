@@ -79,6 +79,11 @@
       '<section class="yw-card"><div class="yw-title"><h2>أعمال اليوم</h2><span class="yw-badge" id="ywTaskBadge"></span></div><div id="ywTasks"></div></section>' +
       '<section class="yw-card yw-sleep"><h2 class="yw-h2">قبل أن تنام</h2><p id="ywSum"></p><button type="button" class="yw-btn" id="ywSleepGo">أذكار النوم</button></section>';
     page.appendChild(r);
+    // مهام الجمعة: البطاقة الأصلية مخفية مع بقية عناصر الصفحة القديمة، فننقلها إلى هذه الصفحة بعد بطاقة الصلاة القادمة. تبقى منطقها وأزرارها كما هي.
+    (function () {
+      var fc = $("fridayTasksCard"), anchor = r.querySelector(".yw-next");
+      if (fc && anchor) anchor.insertAdjacentElement("afterend", fc);
+    })();
     $("ywSchedule").addEventListener("click", function () { go("prayer-schedule"); });
     $("ywShare").addEventListener("click", function () { var b = $("sharePrayerTimesButton"); if (b) b.click(); });
     $("ywAdjust").addEventListener("click", function () { var b = $("openManualPrayerSettings"); if (b) b.click(); });
