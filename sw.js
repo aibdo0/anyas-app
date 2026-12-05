@@ -38,7 +38,7 @@ const CORE_ASSETS = [
   "./js/notif-history.js",
   "./css/adhkar-reference-look.css?v=1",
   "./css/welcome-pro.css?v=1",
-  "./js/quran.js?v=20261125-2",
+  "./js/quran.js?v=20261205-1",
   "./data/quran-full.js",
   "./data/quran-pages.js",
   "./data/quran-tafsir.js?v=20261124-1",

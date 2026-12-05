@@ -503,6 +503,7 @@
     $("quranReader").innerHTML = '<article class="quran-page' + (viewMode() === "verse" ? " quran-verses" : (pg <= 2 ? " quran-open" : "")) + '"><div class="quran-pills"><button type="button" class="quran-pill" data-open="surah">سورة ' + Q.names[st[0] - 1] +
       '</button><button type="button" class="quran-pill" data-open="juz">' + JUZ[juzOf(st[0], st[1]) - 1] + "</button></div>" + body +
       '<div class="quran-pageno"><span>' + ar(pg) + '</span></div><button type="button" class="quran-read-confirm" data-read-confirm aria-pressed="' + (readConfirmed(pg) ? "true" : "false") + '">' + confirmLabel(pg) + "</button></article>";
+    fitPageText();
     closeSheet();
     $("quranTitle").textContent = "سورة " + Q.names[st[0] - 1];
     $("quranSub").textContent = "صفحة " + ar(pg) + " من ٦٠٤";
@@ -512,6 +513,33 @@
     applySel();
     syncToolbar();
     if (!keepScroll) window.scrollTo(0, 0);
+  }
+
+  // صفحات المصحف القصيرة (آخر السور والفاتحة) كانت تترك فراغًا أسفل الشاشة؛ نكبّر الخط قليلًا حتى يملأ النص نحو ٩٢٪ من الإطار.
+  function fitPageText() {
+    try {
+      var art = document.querySelector("#quranReader .quran-page");
+      if (!art || art.classList.contains("quran-open") || art.classList.contains("quran-verses")) return;
+      var paras = Array.prototype.slice.call(art.querySelectorAll(".quran-text"));
+      if (!paras.length) return;
+      var frame = art.clientHeight;
+      var chrome = 0;
+      Array.prototype.forEach.call(art.children, function (el) { if (!el.classList.contains("quran-text")) chrome += el.offsetHeight; });
+      var space = frame - chrome - 24;
+      var base = parseFloat(getComputedStyle(paras[0]).fontSize) || 20;
+      var textH = paras.reduce(function (a, e) { return a + e.offsetHeight; }, 0);
+      if (!(space > 0) || !(textH > 0)) return;
+      var scale = Math.min(1.3, 0.92 * space / textH);
+      if (scale < 1.04) return;
+      var apply = function (k) { paras.forEach(function (e) { e.style.setProperty("font-size", (base * k).toFixed(2) + "px", "important"); }); };
+      var k = Math.sqrt(scale); // الارتفاع يتناسب تقريبًا مع مربع الخط
+      for (var i = 0; i < 4; i++) {
+        apply(k);
+        var h = paras.reduce(function (a, e) { return a + e.offsetHeight; }, 0);
+        if (h <= space * 0.97) break;
+        k = Math.max(1, k * 0.94);
+      }
+    } catch (e) {}
   }
 
   function init() {
