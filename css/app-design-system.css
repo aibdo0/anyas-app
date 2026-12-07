@@ -77,7 +77,8 @@
   position: relative;
   z-index: 1;
   order: -1;
-  min-height: 36px;
+  /* 36px كانت أقصر من بقية أزرار التطبيق (40px) فتبدو غير متسقة وأصعب في اللمس. */
+  min-height: 40px;
   margin: 0 0 8px;
   padding: 6px 11px;
   border: 1px solid rgba(255,255,255,.18);
