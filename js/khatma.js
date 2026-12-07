@@ -97,10 +97,17 @@
     var inv = parseInvite(text);
     if (!inv) { msg = "الرابط غير صالح. انسخه كاملًا من رسالة صاحبك."; render(); return false; }
     var cur = load();
-    if (cur && !window.confirm("لديك خطة ختمة حالية. هل تستبدلها بخطة الدعوة؟ يُحذف تقدّم الخطة الحالية من هذا الجهاز.")) return false;
-    save({ days: inv.days, start: inv.start, done: [], from: inv.from || undefined });
-    msg = "انضممت إلى الختمة. خطتك الآن " + ar(inv.days) + " يومًا.";
-    render(); syncKhatma(); return true;
+    var applyJoin = function () {
+      save({ days: inv.days, start: inv.start, done: [], from: inv.from || undefined });
+      msg = "انضممت إلى الختمة. خطتك الآن " + ar(inv.days) + " يومًا.";
+      render(); syncKhatma();
+    };
+    if (!cur) { applyJoin(); return true; }
+    var joinAsk = window.anyasConfirm
+      ? window.anyasConfirm({ title: "استبدال خطة الختمة؟", body: "لديك خطة ختمة حالية. الانضمام إلى الدعوة يحذف تقدّمها المسجّل من هذا الجهاز.", confirm: "استبدل الخطة", cancel: "إلغاء", danger: true })
+      : Promise.resolve(false);
+    joinAsk.then(function (ok) { if (ok) applyJoin(); });
+    return true;
   }
   async function invite() {
     var p = load(); if (!p) return;
@@ -140,7 +147,10 @@
       } else if (t.dataset.khatmaInvite) {
         invite();
       } else if (t.dataset.khatmaStop) {
-        if (window.confirm("إنهاء خطة الختمة؟ يُحذف تقدّمها المسجّل من هذا الجهاز.")) { save(null); render(); syncKhatma(); }
+        var ask = window.anyasConfirm
+          ? window.anyasConfirm({ title: "إنهاء خطة الختمة؟", body: "يُحذف تقدّم الخطة المسجّل من هذا الجهاز.", confirm: "نعم، أنهِ الخطة", cancel: "إلغاء", danger: true })
+          : Promise.resolve(false);
+        ask.then(function (ok) { if (ok) { save(null); render(); syncKhatma(); } });
       }
     });
   }

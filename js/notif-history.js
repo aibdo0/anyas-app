@@ -61,10 +61,14 @@
         render(); return;
       }
       if (e.target.closest("#nhClear")) {
-        if (window.confirm("مسح كل الإشعارات من السجل؟")) {
+        var clearAsk = window.anyasConfirm
+          ? window.anyasConfirm({ title: "مسح سجل الإشعارات؟", body: "تُحذف كل الإشعارات المحفوظة على هذا الجهاز.", confirm: "امسح السجل", cancel: "إلغاء", danger: true })
+          : Promise.resolve(false);
+        clearAsk.then(function (ok) {
+          if (!ok) return;
           if (bridge() && bridge().clearNotificationHistory) bridge().clearNotificationHistory(); else writeWeb([]);
           render();
-        }
+        });
       }
     });
     window.addEventListener("anyas-notification-recorded", function () { if (page.classList.contains("active")) render(); });

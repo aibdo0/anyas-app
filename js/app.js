@@ -2454,7 +2454,10 @@ function setupDataManagement() {
     const entries = Object.entries(importedData).filter(([key, value]) => key.startsWith("anyas_") && typeof value === "string");
     if (!entries.length) throw new Error("empty backup");
     const importConfirmation = "سيستبدل الاستيراد بيانات أنياس الحالية على هذا الجهاز. هل تريد المتابعة؟";
-    if (!window.confirm(window.anyasTranslate ? window.anyasTranslate(importConfirmation) : importConfirmation)) return;
+    var importAsk = window.anyasConfirm
+      ? await window.anyasConfirm({ title: "استيراد نسخة احتياطية؟", body: window.anyasTranslate ? window.anyasTranslate(importConfirmation) : importConfirmation, confirm: "استورد واستبدل", cancel: "إلغاء", danger: true })
+      : false;
+    if (!importAsk) return;
     Object.keys(localStorage).filter(key => key.startsWith("anyas_")).forEach(key => localStorage.removeItem(key));
     entries.forEach(([key, value]) => localStorage.setItem(key, value));
     setStatus("تم استيراد بياناتك. سيُعاد تشغيل أنياس الآن.");
@@ -2482,9 +2485,12 @@ function setupDataManagement() {
     }
   });
 
-  deleteButton.addEventListener("click", () => {
+  deleteButton.addEventListener("click", async () => {
     const deleteConfirmation = "سيحذف هذا جميع إعدادات أنياس ومفضلاتك وتقدمك من هذا الجهاز. لا يمكن التراجع عن ذلك. هل أنت متأكد؟";
-    if (!window.confirm(window.anyasTranslate ? window.anyasTranslate(deleteConfirmation) : deleteConfirmation)) return;
+    const okToDelete = window.anyasConfirm
+      ? await window.anyasConfirm({ title: "حذف بيانات أنياس؟", body: window.anyasTranslate ? window.anyasTranslate(deleteConfirmation) : deleteConfirmation, confirm: "احذف البيانات", cancel: "إلغاء", danger: true })
+      : false;
+    if (!okToDelete) return;
     Object.keys(localStorage).filter(key => key.startsWith("anyas_")).forEach(key => localStorage.removeItem(key));
     setStatus("تم حذف بيانات أنياس من هذا الجهاز. سيُعاد تشغيل التطبيق.");
     window.setTimeout(() => window.location.reload(), 700);

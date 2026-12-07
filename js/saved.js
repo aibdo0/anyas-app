@@ -103,7 +103,10 @@
       setTimeout(function () { b.textContent = "نسخ"; }, 1600);
     } else if (act === "open") { if (typeof window.anyasQuranOpenVerse === "function") window.anyasQuranOpenVerse(it.s, it.a); }
     else if (act === "del") {
-      if (window.confirm("إزالة هذا العنصر من المحفوظات؟")) { remove(it); render(); }
+      var delAsk = window.anyasConfirm
+        ? window.anyasConfirm({ title: "إزالة من المحفوظات؟", body: "سيُحذف هذا العنصر من محفوظاتك على هذا الجهاز.", confirm: "أزل العنصر", cancel: "إلغاء", danger: true })
+        : Promise.resolve(false);
+      delAsk.then(function (ok) { if (ok) { remove(it); render(); } });
     }
   }
 

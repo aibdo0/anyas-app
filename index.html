@@ -105,7 +105,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/app-design-system.css?v=20261201-1">
 <link rel="stylesheet" href="css/first-run-onboarding.css?v=20261007-1">
 <link rel="stylesheet" href="css/welcome.css?v=20261124-2">
-<link rel="stylesheet" href="css/quran.css?v=20261205-1">
+<link rel="stylesheet" href="css/quran.css?v=20261207-1">
 <link rel="stylesheet" href="css/adhkar-amiri.css?v=1">
 <link rel="stylesheet" href="css/privacy.css?v=20261008-1">
 <link rel="stylesheet" href="css/home-header.css?v=20261128-2">
@@ -138,7 +138,8 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/welcome-v2.css?v=1">
 <link rel="stylesheet" href="css/onboarding-step2.css?v=2">
 <link rel="stylesheet" href="css/khatma.css?v=2">
-<link rel="stylesheet" href="css/fajr40.css?v=1">
+<link rel="stylesheet" href="css/fajr40.css?v=2">
+<link rel="stylesheet" href="css/anyas-dialog.css?v=1">
 <link rel="stylesheet" href="css/names.css?v=1">
 <link rel="stylesheet" href="css/radio.css?v=1">
 </head>
@@ -2145,9 +2146,10 @@ data-audio="fajrAudio"
       <p id="quranTjHint">الأحكام مأخوذة من مشروع quran-tajweed (CC BY 4.0). قد يخطئ التصنيف الآلي في مواضع قليلة، فالمرجع المصحف المضبوط ومعلّمك. بعض الآيات (نحو ٤٪) تُعرض بلا تلوين.</p>
     </div>
     <div class="quran-setting-row quran-setting-col">
-      <div><strong>طريقة العرض</strong><small>صفحة المصحف كاملة، أو آية آية</small></div>
+      <div><strong>طريقة العرض</strong><small>آيات متتابعة بلا فواصل، أو صفحة كاملة، أو آية آية</small></div>
       <div class="quran-themes quran-views" id="quranView" role="radiogroup" aria-label="طريقة العرض">
-        <button type="button" role="radio" data-vm="page" aria-checked="true">صفحات</button>
+        <button type="button" role="radio" data-vm="scroll" aria-checked="true">متابعة</button>
+        <button type="button" role="radio" data-vm="page" aria-checked="false">صفحات</button>
         <button type="button" role="radio" data-vm="verse" aria-checked="false">آية آية</button>
       </div>
     </div>
@@ -2535,25 +2537,26 @@ type="button"
 <script src="js/wird.js?v=20261128-3"></script>
 <script src="js/tasks-fold.js?v=20261128-1"></script>
 <script src="js/week-summary.js?v=20261128-3"></script>
-<script src="js/optional-audio.js?v=20261014-2"></script>
+<script src="js/optional-audio.js?v=20261207-1"></script>
 <script src="js/settings.js?v=20261202-7"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
-<script src="js/app-enhancements.js?v=20261129-2"></script>
-<script src="js/khatma.js?v=2"></script>
-<script src="js/fajr40.js?v=1"></script>
+<script src="js/app-enhancements.js?v=20261207-1"></script>
+<script src="js/khatma.js?v=3"></script>
+<script src="js/fajr40.js?v=2"></script>
 <script src="js/names.js?v=1"></script>
-<script src="js/saved.js?v=2"></script>
-<script src="js/notif-history.js?v=1"></script>
+<script src="js/saved.js?v=3"></script>
+<script src="js/notif-history.js?v=2"></script>
 <script src="js/radio.js?v=1"></script>
 <script src="js/welcome-preview.js?v=1"></script>
 <script src="js/daily-devotions.js?v=20261205-1"></script>
 <script src="js/yawm.js?v=20261205-2"></script>
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
-<script src="js/quran.js?v=20261205-1"></script>
+<script src="js/anyas-dialog.js?v=1"></script>
+<script src="js/quran.js?v=20261207-1"></script>
 <script src="js/adhan-guard.js?v=20261202-2"></script>
 <script src="js/tz-city.js?v=20261201-1"></script>
-<script src="js/app.js?v=20261205-2"></script>
+<script src="js/app.js?v=20261207-1"></script>
 <script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>

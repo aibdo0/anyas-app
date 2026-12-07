@@ -51,7 +51,10 @@
         var i = p.done.indexOf(d); if (i >= 0) p.done.splice(i, 1); else p.done.push(d);
         save(p); render();
       } else if (t.dataset.f40Stop) {
-        if (window.confirm("إنهاء التحدي؟ يُحذف تسجيلك منه من هذا الجهاز.")) { save(null); render(); }
+        var ask = window.anyasConfirm
+          ? window.anyasConfirm({ title: "إنهاء التحدي؟", body: "يُحذف تسجيلك من هذا الجهاز ولا يمكن استرجاعه.", confirm: "نعم، أنهِ التحدي", cancel: "إلغاء", danger: true })
+          : Promise.resolve(false);
+        ask.then(function (ok) { if (ok) { save(null); render(); } });
       }
     });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });

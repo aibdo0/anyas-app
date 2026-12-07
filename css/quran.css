@@ -346,3 +346,11 @@ html:root[data-theme] #page-quran[data-mushaf="night"] .quran-page.quran-open .q
 :root[data-theme="dark"] .quran-sheet .quran-copy-btn { color: #e3c98f; }
 #page-home .daily-btn-row { grid-column: 2; display: flex; gap: 6px; justify-content: flex-start; flex-wrap: wrap; }
 html:root[data-theme] body .daily-btn-row .daily-share-button, html:root[data-theme] body .daily-more-button { min-height: 36px; }
+
+/* وضع المتابعة: الآيات تتصل من صفحة إلى صفحة، فلا فراغ أسفل الشاشة ولا انتقال يدوي. */
+html:root[data-theme] body #page-quran .quran-page.quran-stream { padding: 2px 10px 0 !important; margin: 0 -8px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+html:root[data-theme] body #page-quran .quran-page.quran-stream::before,
+html:root[data-theme] body #page-quran .quran-page.quran-stream::after { display: none !important; }
+html:root[data-theme] body #page-quran .quran-stream .quran-spage { padding: 0; margin: 0; }
+html:root[data-theme] body #page-quran .quran-stream .quran-spage .quran-pills { display: none !important; }
+html:root[data-theme] body #page-quran .quran-stream .quran-spage .quran-pageno { margin: 14px 0 12px !important; }

@@ -132,7 +132,11 @@
     const refreshUsage = async () => { if (usage) usage.textContent = text("المساحة المحفوظة: ", "Saved space: ") + formatBytes(await cacheUsage()); };
     document.getElementById("clearOptionalAudioButton")?.addEventListener("click", async () => {
       const total = await cacheUsage();
-      if (!total || !window.confirm(text("هل تريد حذف كل التسجيلات المحفوظة؟", "Delete all saved recordings?"))) return;
+      if (!total) return;
+      const okToClear = window.anyasConfirm
+        ? await window.anyasConfirm({ title: text("حذف التسجيلات المحفوظة؟", "Delete saved recordings?"), body: text("تُحذف كل التسجيلات المنزّلة من هذا الجهاز، ويمكن تنزيلها من جديد.", "Every downloaded recording is removed from this device. You can download them again."), confirm: text("احذف الكل", "Delete all"), cancel: text("إلغاء", "Cancel"), danger: true })
+        : false;
+      if (!okToClear) return;
       await clearAll();
       document.querySelectorAll("[data-download-audio]").forEach(button => {
         button.textContent = text("تنزيل الصوت", "Download audio");

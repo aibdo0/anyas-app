@@ -1,0 +1,17 @@
+/* نافذة التأكيد داخل التطبيق (بدل window.confirm الذي يعرض رابط الصفحة). */
+.anyas-dialog-layer { position: fixed; inset: 0; z-index: 3200; display: grid; place-items: center; padding: 22px; background: rgba(24,17,9,.46); opacity: 0; transition: opacity .16s ease-out; }
+.anyas-dialog-layer.is-open { opacity: 1; }
+.anyas-dialog-card { width: 100%; max-width: 340px; padding: 20px 18px 16px; border-radius: 20px; border: 1px solid #e0d2ae; background: #fbf6ea; color: #4a3a1e; box-shadow: 0 18px 44px rgba(30,20,8,.28); text-align: right; transform: translateY(6px) scale(.985); transition: transform .16s ease-out; }
+.anyas-dialog-layer.is-open .anyas-dialog-card { transform: none; }
+.anyas-dialog-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; line-height: 1.5; color: #4a3a1e; }
+.anyas-dialog-body { margin: 0 0 18px; font-size: 14px; line-height: 1.75; color: #6b5a3a; }
+.anyas-dialog-actions { display: flex; gap: 10px; }
+.anyas-dialog-btn { flex: 1; min-height: 44px; padding: 10px 14px; border-radius: 13px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid #d8c9a0; background: transparent; color: #6b4f24; }
+.anyas-dialog-btn.anyas-dialog-ok { border-color: transparent; background: linear-gradient(135deg,#8a6a3f,#c49a55); color: #1b120a; }
+.anyas-dialog-btn.anyas-dialog-ok.is-danger { background: #8a3b2f; color: #fff; }
+:root[data-theme="dark"] .anyas-dialog-card { border-color: rgba(214,176,112,.32); background: #241a11; color: #f0e2c8; }
+:root[data-theme="dark"] .anyas-dialog-title { color: #f4e6cd; }
+:root[data-theme="dark"] .anyas-dialog-body { color: #cfba97; }
+:root[data-theme="dark"] .anyas-dialog-btn { border-color: rgba(214,176,112,.34); color: #e3bf84; }
+:root[data-theme="dark"] .anyas-dialog-btn.anyas-dialog-ok { background: linear-gradient(135deg,#c49a55,#e0bd7d); color: #1b120a; }
+:root[data-theme="dark"] .anyas-dialog-btn.anyas-dialog-ok.is-danger { background: #a9483a; color: #fff; }

@@ -678,7 +678,10 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
     markAll?.addEventListener("click", () => render(true));
     clearAll?.addEventListener("click", () => {
       if (!readHistory().length) return;
-      if (window.confirm(t("هل تريد مسح سجل الإشعارات بالكامل؟"))) { clearHistory(); render(); }
+      const okToClear = window.anyasConfirm
+        ? window.anyasConfirm({ title: t("مسح سجل الإشعارات؟"), body: t("تُحذف كل الإشعارات المحفوظة على هذا الجهاز."), confirm: t("امسح السجل"), cancel: t("إلغاء"), danger: true })
+        : Promise.resolve(false);
+      okToClear.then(ok => { if (ok) { clearHistory(); render(); } });
     });
     manage?.addEventListener("click", openSettingsFromEmpty);
   }

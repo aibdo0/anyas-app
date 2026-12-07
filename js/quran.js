@@ -154,7 +154,12 @@
     document.querySelectorAll("#quranThemes button").forEach(function (b) { b.setAttribute("aria-checked", b.dataset.mt === v ? "true" : "false"); });
   }
   var VMK = "anyas_quran_view";
-  function viewMode() { try { return localStorage.getItem(VMK) === "verse" ? "verse" : "page"; } catch (e) { return "page"; } }
+  function viewMode() {
+    try {
+      var v = localStorage.getItem(VMK);
+      return v === "verse" || v === "page" ? v : "scroll";
+    } catch (e) { return "scroll"; }
+  }
   function applyView() {
     var v = viewMode();
     document.querySelectorAll("#quranView button").forEach(function (b) { b.setAttribute("aria-checked", b.dataset.vm === v ? "true" : "false"); });
@@ -472,12 +477,9 @@
     var lg = $("quranTjLegend"); if (lg) lg.hidden = !on;
     $("quranReader").classList.toggle("quran-tj", on);
   }
-  function openPage(pg, keepScroll) {
+  // يبني محتوى صفحة واحدة: الشريطان، الآيات، رقم الصفحة، وزر تأكيد القراءة.
+  function pageInnerHtml(pg) {
     var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
-    if (!Q || !PG) return;
-    pg = Math.max(1, Math.min(604, pg));
-    cur = pg;
-    recordRead(pg);
     var BISM = Q.ayahs[0][0];
     var st = PG.pages[pg - 1];
     var en = pg < 604 ? PG.pages[pg] : [115, 1];
@@ -500,9 +502,28 @@
       if (txt) body += '<p class="quran-text">' + txt + "</p>";
       if (a > n) { s++; a = 1; } else break;
     }
-    $("quranReader").innerHTML = '<article class="quran-page' + (viewMode() === "verse" ? " quran-verses" : (pg <= 2 ? " quran-open" : "")) + '"><div class="quran-pills"><button type="button" class="quran-pill" data-open="surah">سورة ' + Q.names[st[0] - 1] +
+    return '<div class="quran-pills"><button type="button" class="quran-pill" data-open="surah">سورة ' + Q.names[st[0] - 1] +
       '</button><button type="button" class="quran-pill" data-open="juz">' + JUZ[juzOf(st[0], st[1]) - 1] + "</button></div>" + body +
-      '<div class="quran-pageno"><span>' + ar(pg) + '</span></div><button type="button" class="quran-read-confirm" data-read-confirm aria-pressed="' + (readConfirmed(pg) ? "true" : "false") + '">' + confirmLabel(pg) + "</button></article>";
+      '<div class="quran-pageno"><span>' + ar(pg) + '</span></div><button type="button" class="quran-read-confirm" data-read-confirm aria-pressed="' + (readConfirmed(pg) ? "true" : "false") + '">' + confirmLabel(pg) + "</button>";
+  }
+
+  // html عندنا scroll-behavior:smooth، فالقفز العادي يتحوّل إلى تمرير متحرّك طويل.
+  function jumpTo(y) {
+    var root = document.documentElement, prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, y));
+    root.style.scrollBehavior = prev;
+  }
+
+  function openPage(pg, keepScroll) {
+    if (viewMode() === "scroll") { openStream(pg, keepScroll); return; }
+    var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
+    if (!Q || !PG) return;
+    pg = Math.max(1, Math.min(604, pg));
+    cur = pg;
+    recordRead(pg);
+    var st = PG.pages[pg - 1];
+    $("quranReader").innerHTML = '<article class="quran-page' + (viewMode() === "verse" ? " quran-verses" : (pg <= 2 ? " quran-open" : "")) + '">' + pageInnerHtml(pg) + "</article>";
     fitPageText();
     closeSheet();
     $("quranTitle").textContent = "سورة " + Q.names[st[0] - 1];
@@ -512,7 +533,126 @@
     paintHomeResume();
     applySel();
     syncToolbar();
-    if (!keepScroll) window.scrollTo(0, 0);
+    if (!keepScroll) jumpTo(0);
+  }
+
+  // وضع المتابعة: المصحف كله (604 صفحة) في شريط واحد، فلا فراغ أسفل الشاشة ولا انتقال يدوي.
+  var stream = { html: null, tops: null, raf: 0, resume: 0, gen: 0 };
+
+  function streamSectionHtml(pg) {
+    return '<section class="quran-spage" data-p="' + pg + '">' + pageInnerHtml(pg) + "</section>";
+  }
+
+  function streamHtml() {
+    if (stream.html) return stream.html;
+    var out = "";
+    for (var p = 1; p <= 604; p++) out += streamSectionHtml(p);
+    stream.html = '<article class="quran-page quran-stream">' + out + "</article>";
+    return stream.html;
+  }
+
+  function streamArt() {
+    var rd = $("quranReader");
+    var art = rd ? rd.querySelector(".quran-stream") : null;
+    return art && art.children.length === 604 ? art : null;
+  }
+
+  function streamTops() {
+    var art = streamArt();
+    if (!art) return null;
+    if (stream.tops && stream.tops.length === art.children.length) return stream.tops;
+    var out = [];
+    for (var i = 0; i < art.children.length; i++) {
+      out.push({ p: Number(art.children[i].dataset.p), top: art.children[i].getBoundingClientRect().top + window.scrollY });
+    }
+    stream.tops = out;
+    return out;
+  }
+
+  function streamCurrent() {
+    var tops = streamTops();
+    if (!tops || !tops.length) return 0;
+    var line = window.scrollY + Math.min(140, window.innerHeight * 0.22), lo = 0, hi = tops.length - 1, ans = tops[0].p;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (tops[mid].top <= line) { ans = tops[mid].p; lo = mid + 1; } else hi = mid - 1;
+    }
+    return ans;
+  }
+
+  function streamSync(pg) {
+    if (!pg || pg === cur) return;
+    var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
+    cur = pg;
+    recordRead(pg);
+    var name = Q.names[PG.pages[pg - 1][0] - 1];
+    setLast({ p: pg, n: name });
+    syncToolbar();
+    try { if (window.AnyasAndroid && typeof window.AnyasAndroid.syncReading === "function") window.AnyasAndroid.syncReading(pg, name); } catch (e) {}
+    clearTimeout(stream.resume);
+    stream.resume = setTimeout(paintHomeResume, 900);
+  }
+
+  function streamTick() {
+    if (viewMode() !== "scroll" || !streamArt()) return;
+    streamSync(streamCurrent());
+  }
+
+  function onStreamScroll() {
+    if (stream.raf) return;
+    stream.raf = requestAnimationFrame(function () { stream.raf = 0; streamTick(); });
+  }
+
+  function streamAnchor(wantPg, off) {
+    var rd = $("quranReader");
+    var el = rd ? rd.querySelector('.quran-spage[data-p="' + wantPg + '"]') : null;
+    if (!el) return;
+    stream.tops = null;
+    jumpTo(el.getBoundingClientRect().top + window.scrollY + off);
+  }
+
+  function openStream(pg, keepScroll) {
+    var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
+    if (!Q || !PG) return;
+    pg = Math.max(1, Math.min(604, pg));
+    var rd = $("quranReader");
+    var anchor = null;
+    if (keepScroll) {
+      var curSec = rd.querySelector('.quran-spage[data-p="' + cur + '"]');
+      if (curSec) anchor = { p: cur, off: window.scrollY - (curSec.getBoundingClientRect().top + window.scrollY) };
+    }
+    if (!streamArt()) {
+      rd.innerHTML = streamHtml();
+      stream.tops = null;
+    }
+    cur = pg;
+    recordRead(pg);
+    closeSheet();
+    var name = Q.names[PG.pages[pg - 1][0] - 1];
+    $("quranTitle").textContent = "سورة " + name;
+    $("quranSub").textContent = "صفحة " + ar(pg) + " من ٦٠٤";
+    setLast({ p: pg, n: name });
+    try { if (window.AnyasAndroid && typeof window.AnyasAndroid.syncReading === "function") window.AnyasAndroid.syncReading(pg, name); } catch (e) {}
+    applySel();
+    syncToolbar();
+    paintHomeResume();
+    var wantPg = anchor ? anchor.p : pg, off = anchor ? anchor.off : -8;
+    if (rd.querySelector('.quran-spage[data-p="' + wantPg + '"]')) streamAnchor(wantPg, off);
+    else if (!keepScroll) jumpTo(0);
+    // خط المصحف يصل بعد أول رسم فتطول الصفحات؛ نعيد التموضع على نفس الصفحة إن لم يتحرّك القارئ.
+    var gen = ++stream.gen, wantY = window.scrollY;
+    var recheck = function (delay) {
+      setTimeout(function () {
+        if (gen !== stream.gen) return;
+        if (Math.abs(window.scrollY - wantY) > 6) return;
+        streamAnchor(wantPg, off);
+        wantY = window.scrollY;
+      }, delay);
+    };
+    recheck(120); recheck(450); recheck(1200);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+      document.fonts.ready.then(function () { recheck(0); });
+    }
   }
 
   // صفحات المصحف القصيرة (آخر السور والفاتحة) كانت تترك فراغًا أسفل الشاشة؛ نكبّر الخط قليلًا حتى يملأ النص نحو ٩٢٪ من الإطار.
@@ -659,8 +799,11 @@
       if (!b) return;
       try { localStorage.setItem(VMK, b.dataset.vm); } catch (x) {}
       applyView();
+      stream.html = null;
       if (cur) openPage(cur, true);
     });
+    window.addEventListener("scroll", onStreamScroll, { passive: true });
+    window.addEventListener("resize", function () { stream.tops = null; });
     applyMt();
     $("quranThemes").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-mt]");
@@ -705,7 +848,7 @@
       var turnOn = !tjOn();
       try { localStorage.setItem(TJK, turnOn ? "1" : "0"); } catch (e) {}
       applyTj();
-      var redo = function () { if (cur) openPage(cur, true); };
+      var redo = function () { stream.html = null; if (cur) openPage(cur, true); };
       if (turnOn) tjLoad(redo); else redo();
     });
     applyTj();
@@ -743,6 +886,7 @@
       if (!tx) return;
       var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
       tx = null;
+      if (viewMode() === "scroll") return;
       if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) openPage(cur + (dx > 0 ? 1 : -1));
     }, { passive: true });
     $("quranSearch").addEventListener("input", function (e) { renderList(e.target.value); });
@@ -764,6 +908,7 @@
   };
   window.anyasQuranVerseText = function (s1, a1) { return window.ANIAS_QURAN ? plainVerse(s1, a1) : ""; };
   window.anyasQuranRefLabel = function (key) { return window.ANIAS_QURAN ? refLabel(key) : key; };
+  window.anyasQuranOpenPage = function (pg) { return load().then(function () { openPage(pg); }); };
   window.anyasQuranLoad = load;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
