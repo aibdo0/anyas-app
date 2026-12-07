@@ -154,11 +154,23 @@
     document.querySelectorAll("#quranThemes button").forEach(function (b) { b.setAttribute("aria-checked", b.dataset.mt === v ? "true" : "false"); });
   }
   var VMK = "anyas_quran_view";
+  // 1.1.156: القراءة صفحة صفحة هي الأصل من جديد، ورقم الصفحة تحت الصفحة.
+  // من كان على وضع المتابعة في 1.1.155 يُعاد مرة واحدة إلى الصفحات،
+  // وإن اختار المتابعة بنفسه بعد ذلك يبقى اختياره.
+  function migrateView() {
+    try {
+      if (localStorage.getItem(VMK) === "scroll" && localStorage.getItem("anyas_quran_view_paged") !== "1") {
+        localStorage.setItem(VMK, "page");
+        localStorage.setItem("anyas_quran_view_paged", "1");
+      }
+    } catch (e) {}
+  }
+  migrateView();
   function viewMode() {
     try {
       var v = localStorage.getItem(VMK);
-      return v === "verse" || v === "page" ? v : "scroll";
-    } catch (e) { return "scroll"; }
+      return v === "verse" || v === "scroll" ? v : "page";
+    } catch (e) { return "page"; }
   }
   function applyView() {
     var v = viewMode();

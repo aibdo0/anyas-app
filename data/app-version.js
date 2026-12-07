@@ -1,3 +1,3 @@
 // مصدر الإصدار الوحيد للواجهة ونسخة Android.
-window.ANIAS_APP_VERSION = "1.1.155";
-window.ANIAS_VERSION_CODE = 156;
+window.ANIAS_APP_VERSION = "1.1.156";
+window.ANIAS_VERSION_CODE = 157;
