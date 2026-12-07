@@ -1,0 +1,26 @@
+/* =========================================
+   بطاقة ورد الوقت: تمرير بالإصبع بين الصباح والمساء
+   الشكل كما هو؛ يتغيّر الترتيب فقط.
+========================================= */
+
+.azkar-smart-viewport {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  touch-action: pan-y;
+}
+
+.azkar-smart-track {
+  display: flex;
+  direction: ltr;
+  will-change: transform;
+}
+
+.azkar-smart-track > .azkar-smart-main {
+  flex: 0 0 100%;
+  min-width: 100%;
+  direction: rtl;
+  touch-action: pan-y;
+}
+
+.azkar-smart-track.is-dragging > .azkar-smart-main { cursor: grabbing; }

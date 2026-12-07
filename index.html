@@ -143,6 +143,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/names.css?v=1">
 <link rel="stylesheet" href="css/radio.css?v=1">
 <link rel="stylesheet" href="css/anyas-ui.css?v=20261207-2">
+<link rel="stylesheet" href="css/azkar-carousel.css?v=1">
 </head>
 <body>
 <div id="anyasWebGate" role="dialog" aria-modal="true" aria-labelledby="anyasWebGateTitle" dir="rtl">
@@ -670,11 +671,20 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <header class="az-head"><h1>الأذكار</h1><p>ورد الوقت وأبواب الأذكار</p></header>
 
 <section class="azkar-smart" aria-label="ورد الوقت">
-  <button type="button" class="azkar-smart-main" id="azkarSmartCard" data-open-wird="morning">
-    <span class="azkar-smart-icon" id="azkarSmartIcon" aria-hidden="true">☀</span>
-    <span class="azkar-smart-text"><strong id="azkarSmartTitle">ابدأ ورد الصباح</strong><small id="azkarSmartSub">أذكار الصباح</small></span>
-    <span class="azkar-smart-go" aria-hidden="true"></span>
-  </button>
+  <div class="azkar-smart-viewport" id="azkarSmartViewport">
+    <div class="azkar-smart-track" id="azkarSmartTrack">
+      <button type="button" class="azkar-smart-main" id="azkarSmartCard" data-open-wird="morning">
+        <span class="azkar-smart-icon" id="azkarSmartIcon" aria-hidden="true">☀</span>
+        <span class="azkar-smart-text"><strong id="azkarSmartTitle">ابدأ ورد الصباح</strong><small id="azkarSmartSub">أذكار الصباح</small></span>
+        <span class="azkar-smart-go" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="azkar-smart-main" id="azkarSmartCardOther" data-open-wird="evening">
+        <span class="azkar-smart-icon" aria-hidden="true">☾</span>
+        <span class="azkar-smart-text"><strong>ورد المساء</strong><small>اختم يومك بالذكر</small></span>
+        <span class="azkar-smart-go" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
   <button type="button" class="azkar-smart-alt" id="azkarSmartAlt" data-open-wird="evening">أذكار المساء</button>
 </section>
 
@@ -2613,5 +2623,6 @@ type="button"
   })();
 </script>
 
+<script src="js/azkar-carousel.js?v=1"></script>
 </body>
   </html>
