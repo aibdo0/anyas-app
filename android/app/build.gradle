@@ -15,6 +15,10 @@ def releaseKeyAlias = System.getenv('ANYAS_RELEASE_KEY_ALIAS')
 def releaseKeyPassword = System.getenv('ANYAS_RELEASE_KEY_PASSWORD')
 def hasReleaseSigning = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.trim().isEmpty() }
 
+// مفتاح تصحيح ثابت داخل المستودع: كل نسخة تجريبية تُوقَّع به، فتُثبَّت فوق التي قبلها ولا تُفقد بيانات المستخدم.
+def debugStore = new File(rootProject.projectDir, 'anyas-debug.jks')
+def hasDebugSigning = debugStore.exists()
+
 android {
     namespace 'com.anyas.app'
     compileSdk 35
@@ -27,6 +31,14 @@ android {
         versionName centralizedVersionName
     }
     signingConfigs {
+        if (hasDebugSigning) {
+            debug {
+                storeFile debugStore
+                storePassword 'anyasdebug'
+                keyAlias 'anyasdebug'
+                keyPassword 'anyasdebug'
+            }
+        }
         if (hasReleaseSigning) {
             release {
                 storeFile file(releaseStoreFile)
@@ -37,6 +49,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (hasDebugSigning) signingConfig signingConfigs.debug
+        }
         release {
             if (hasReleaseSigning) signingConfig signingConfigs.release
             minifyEnabled false
