@@ -564,12 +564,14 @@
     var setF = function (f) { paras.forEach(function (e) { e.style.setProperty("font-size", f.toFixed(2) + "px", "important"); }); };
     var fits = function (f) { setF(f); return art.scrollHeight <= art.clientHeight + 1; };
     // أكبر حجم يملأ الإطار بلا تمرير، بسقف 34px حتى لا تتضخّم الصفحات القصيرة.
-    var lo = 10, hi = 34, fitMax = 10, i, mid;
+    // الصفحات القصيرة (الفاتحة وأول البقرة) تحتاج سقفًا أعلى حتى تملأ الإطار فعلًا بلا فراغ أسفلها.
+    var cap = art.classList.contains("quran-open") ? 48 : 34;
+    var lo = 10, hi = cap, fitMax = 10, i, mid;
     for (i = 0; i < 14; i++) {
       mid = (lo + hi) / 2;
       if (fits(mid)) { fitMax = mid; lo = mid; } else { hi = mid; }
     }
-    var target = Math.max(10, Math.min(34, fitMax * FILL[fsIdx()]));
+    var target = Math.max(10, Math.min(cap, fitMax * FILL[fsIdx()]));
     setF(target);
     if (!fits(target)) art.classList.add("quran-overflow");
     return target;

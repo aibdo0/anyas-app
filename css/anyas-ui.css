@@ -140,9 +140,22 @@ html:root body .quran-sheet .quran-views#quranView { display: grid !important; g
 /* أهداف اللمس: أزرار كانت 25-37px في الرئيسية والمهام والمسبحة والصلاة؛ نوحّدها على 40px مثل بقية التطبيق. */
 html:root[data-theme] body :is(#openCityPickerButton,.daily-share-button,#dailyAdhkarRemindButton,#dailyAyahSave,
   #ywSchedule,#ywShare,#ywAdjust,.yw-chip,.tasks-tasbeeh-open,#tasbeehReset,#pwaInstallButton,[data-wird-tab]) {
-  min-height: 40px;
+  min-height: 40px !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
 }
+html:root[data-theme] body .yw-link { min-height: 40px !important; display: inline-flex; align-items: center; }
+html:root[data-theme] body .back-button { min-height: 40px !important; display: inline-flex; align-items: center; }
+/* تبويبات الورد (الصباح/المساء) كانت من غير أي تنسيق فكانت تبدو ملتصقة/مخفية تحت بطاقة الورد الداكنة. */
+html:root[data-theme] body .adhkar-tabs { display: flex; gap: 8px; margin: 10px 0 12px; position: relative; z-index: 2; }
+html:root[data-theme] body .adhkar-tabs [data-wird-tab] {
+  flex: 1; min-height: 40px; padding: 0 14px; border: 1px solid rgba(196,154,85,.45); border-radius: 14px;
+  background: transparent; color: var(--gold-dark, #80653b); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+html:root[data-theme] body .adhkar-tabs [data-wird-tab][aria-selected="true"],
+html:root[data-theme] body .adhkar-tabs [data-wird-tab].is-active { background: rgba(196,154,85,.16); border-color: rgba(196,154,85,.85); }
+:root[data-theme="dark"] body .adhkar-tabs [data-wird-tab] { color: #e3bf84; }
+/* الرئيسية: صف إجراءات آية اليوم كان يقع تحت الشريط العائم؛ نوسّع الهامش السفلي لصفحة الرئيسية. */
+html:root[data-theme] body #page-home { padding-bottom: calc(var(--nav-height, 76px) + 72px + env(safe-area-inset-bottom, 0px)) !important; }
