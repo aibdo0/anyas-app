@@ -130,3 +130,4 @@ html:root body .quran-sheet .quran-views#quranView { display: grid !important; g
 :root[data-theme="dark"] .tp-title { color: #eadfca; }
 :root[data-theme="dark"] .tp-col, :root[data-theme="dark"] .tp-mer button { background: #24262a; border-color: #33363a; color: #eadfca; }
 :root[data-theme="dark"] .tp-item.is-sel { color: #d1a95f; }
+.tp-option:active { transform: scale(.995); background: rgba(196,154,85,.2); }
