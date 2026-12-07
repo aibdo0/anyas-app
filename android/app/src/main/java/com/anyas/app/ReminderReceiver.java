@@ -174,7 +174,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (snoozeAvailable && !id.startsWith("test") && !"anyas-reminder-test".equals(id)) {
             builder.addAction(android.R.drawable.ic_lock_idle_alarm, "غفوة ١٠ دقائق", snoozePending);
         }
-        return builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إزالة وإيقاف الصوت", dismissPending).build();
+        return builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف الصوت", dismissPending).build();
     }
 
     private static String destinationPage(String id) {

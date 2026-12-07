@@ -48,3 +48,26 @@ html:root body .quran-sheet .quran-notearea {
 .notif-defaults-actions { display: flex; gap: 8px; }
 .notif-defaults-ok { flex: 1; height: 44px; border: 0; border-radius: 14px; background: linear-gradient(135deg,#c49a55,#80653b); color: #fff; font: inherit; font-size: 15px; font-weight: 800; }
 .notif-defaults-skip { flex: none; height: 44px; padding: 0 14px; border: 1px solid var(--line, #ebe3d5); border-radius: 14px; background: transparent; color: var(--gold-dark, #80653b); font: inherit; font-size: 13px; font-weight: 700; }
+
+/* =========================================
+   لوحة الآية: ترتيب داخلي فقط (بلا تغيير في الألوان أو الخطوط)
+   العنوان في سطره، وصف إجراءات واحد أسفل نص الآية.
+========================================= */
+html:root body .quran-versesheet { padding: 10px 16px 14px !important; padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
+html:root body .quran-versesheet .quran-grip { margin: 0 auto 8px !important; }
+html:root body .quran-versesheet .quran-verse-head { display: block !important; margin: 0 0 10px !important; }
+html:root body .quran-versesheet .quran-verse-head h2 { margin: 0 !important; text-align: center !important; font-size: 17px !important; white-space: normal !important; overflow: visible !important; }
+html:root body .quran-versesheet .quran-verse-text { margin: 0 0 10px !important; }
+html:root body .quran-versesheet .quran-action-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 6px; }
+html:root body .quran-versesheet .quran-action-row button { flex: 0 0 auto; }
+html:root body .quran-versesheet .quran-action-row .quran-copy-btn { width: auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; height: 44px !important; margin: 0 !important; padding: 0 16px !important; border-radius: 14px !important; font-size: 13px !important; white-space: nowrap; }
+html:root body .quran-versesheet .quran-note-title { margin: 10px 0 6px !important; }
+html:root body .quran-versesheet .quran-notearea { min-height: 62px !important; margin: 0 0 4px !important; }
+html:root body .quran-versesheet .quran-tafsir-title { margin: 14px 0 6px !important; }
+html:root body .quran-versesheet .quran-tafsir { margin: 0 !important; }
+html:root body .quran-versesheet .quran-verse-note { margin: 8px 0 0 !important; font-size: 11.5px !important; line-height: 1.6 !important; }
+/* أزرار صف إجراءات لوحة الآية: نفس مقاس وألوان أزرار رأس اللوحة */
+html:root body .quran-versesheet .quran-action-row button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #d8c9a0; border-radius: 14px; background: none; color: #8a6a3f; cursor: pointer; padding: 0; }
+html:root body .quran-versesheet .quran-action-row svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+html:root body .quran-versesheet .quran-action-row button.is-on svg { fill: currentColor; }
+:root[data-theme="dark"] html body .quran-versesheet .quran-action-row button { color: #d1a95f; border-color: #44474a; }

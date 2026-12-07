@@ -147,7 +147,12 @@ final class ReminderScheduler {
                 if (clock != null) target = nextClockMillis(clock);
             }
             if (target <= 0L) continue;
-            Reminder r = new Reminder("adhan_" + n[0], "حان وقت صلاة " + n[1], clock == null ? "" : clock, "الأذان الآن.", "Fajr".equals(n[0]) ? fajr : normal, DAILY);
+            if (clock == null) {
+                java.util.Calendar at = java.util.Calendar.getInstance();
+                at.setTimeInMillis(target);
+                clock = String.format(java.util.Locale.US, "%02d:%02d", at.get(java.util.Calendar.HOUR_OF_DAY), at.get(java.util.Calendar.MINUTE));
+            }
+            Reminder r = new Reminder("adhan_" + n[0], adhanTitle(n[1], clock), clock, "الأذان الآن.", "Fajr".equals(n[0]) ? fajr : normal, DAILY);
             if (scheduleAdhanAlarm(context, alarm, r, target, adhanSound, masterVolume)) scheduledAny = true;
         }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -439,6 +444,29 @@ final class ReminderScheduler {
         } catch (Exception ignored) { return false; }
     }
     static String time(JSONObject object, String key) { if (object == null) return null; String value = object.optString(key, ""); return value.matches("\\d{1,2}:\\d{2}(:\\d{2})?") ? value.substring(0, 5) : null; }
+    /** أرقام عربية-هندية لتوقيت الإشعار. */
+    private static String arabicDigits(String value) {
+        StringBuilder out = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            out.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
+        }
+        return out.toString();
+    }
+
+    /** عنوان إشعار الأذان: اسم الصلاة والوقت في سطر واحد. */
+    static String adhanTitle(String name, String clock) {
+        String title = "صلاة " + name;
+        if (clock != null && clock.matches("\\d{1,2}:\\d{2}")) {
+            int hour = Integer.parseInt(clock.substring(0, clock.indexOf(':')));
+            String minutes = clock.substring(clock.indexOf(':') + 1);
+            int hour12 = hour % 12;
+            if (hour12 == 0) hour12 = 12;
+            title += " · " + arabicDigits(hour12 + ":" + minutes) + (hour >= 12 ? " م" : " ص");
+        }
+        return title;
+    }
+
     static String normalizeClockTime(String value) {
         try {
             String[] parts = value.split(":");
