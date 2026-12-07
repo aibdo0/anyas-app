@@ -145,6 +145,14 @@
     var i = Math.max(0, Math.min(FSS.length - 1, fsIdx() + d));
     try { localStorage.setItem(FSK, String(i)); } catch (e) {}
     applyFs();
+    if (viewMode() === "scroll") {
+      Array.prototype.forEach.call(document.querySelectorAll("#quranReader .quran-text"), function (el) {
+        el.style.removeProperty("font-size");
+      });
+      fitPageText();
+    } else {
+      fitPageFrame();
+    }
   }
   var MTK = "anyas_quran_mushaf", MTS = ["auto", "paper", "white", "green", "night"];
   function mtVal() { try { var v = localStorage.getItem(MTK); return MTS.indexOf(v) >= 0 ? v : "auto"; } catch (e) { return "auto"; } }
@@ -527,17 +535,57 @@
     root.style.scrollBehavior = prev;
   }
 
-  function openPage(pg, keepScroll) {
-    if (viewMode() === "scroll") { openStream(pg, keepScroll); return; }
+  // إطار صفحة المصحف: ارتفاع الصفحة = المسافة بين أعلى القارئ وأعلى شريط التنقل،
+  // ثم نختار أكبر حجم خط لا يتجاوز المستوى المختار ويملأ الإطار بلا تمرير داخلي.
+  function frameHeight() {
+    var rv = $("quranReadView");
+    if (!rv) return 0;
+    var nav = document.querySelector(".bottom-nav");
+    var top = rv.getBoundingClientRect().top;
+    var bottom = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+    return Math.max(220, Math.round(bottom - top));
+  }
+
+  // نسبة امتلاء الإطار لكل مستوى خط: المستوى الثالث (الافتراضي) يملأ الصفحة تمامًا،
+  // والأصغر يترك هامشًا بسيطًا أسفل الصفحة، والأكبر يتجاوز الإطار قليلًا فيُمرَّر داخل الصفحة.
+  var FILL = [0.85, 0.92, 1, 1.07, 1.14];
+
+  function fitPageFrame(art) {
+    var page = $("page-quran");
+    art = art || document.querySelector("#quranReader .quran-page");
+    if (!page || !art) return 0;
+    art.classList.remove("quran-overflow");
+    if (art.classList.contains("quran-verses")) { page.style.removeProperty("--quran-frame-h"); return 0; }
+    var H = frameHeight();
+    if (!H) return 0;
+    page.style.setProperty("--quran-frame-h", H + "px");
+    var paras = Array.prototype.slice.call(art.querySelectorAll(".quran-text"));
+    if (!paras.length) return 0;
+    var setF = function (f) { paras.forEach(function (e) { e.style.setProperty("font-size", f.toFixed(2) + "px", "important"); }); };
+    var fits = function (f) { setF(f); return art.scrollHeight <= art.clientHeight + 1; };
+    // أكبر حجم يملأ الإطار بلا تمرير، بسقف 34px حتى لا تتضخّم الصفحات القصيرة.
+    var lo = 10, hi = 34, fitMax = 10, i, mid;
+    for (i = 0; i < 14; i++) {
+      mid = (lo + hi) / 2;
+      if (fits(mid)) { fitMax = mid; lo = mid; } else { hi = mid; }
+    }
+    var target = Math.max(10, Math.min(34, fitMax * FILL[fsIdx()]));
+    setF(target);
+    if (!fits(target)) art.classList.add("quran-overflow");
+    return target;
+  }
+
+  function pageArticle(pg) {
+    var art = document.createElement("article");
+    art.className = "quran-page" + (viewMode() === "verse" ? " quran-verses" : (pg <= 2 ? " quran-open" : ""));
+    art.dataset.pg = String(pg);
+    art.innerHTML = pageInnerHtml(pg);
+    return art;
+  }
+
+  function commitPage(pg) {
     var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
-    if (!Q || !PG) return;
-    pg = Math.max(1, Math.min(604, pg));
-    cur = pg;
-    recordRead(pg);
     var st = PG.pages[pg - 1];
-    $("quranReader").innerHTML = '<article class="quran-page' + (viewMode() === "verse" ? " quran-verses" : (pg <= 2 ? " quran-open" : "")) + '">' + pageInnerHtml(pg) + "</article>";
-    fitPageText();
-    closeSheet();
     $("quranTitle").textContent = "سورة " + Q.names[st[0] - 1];
     $("quranSub").textContent = "صفحة " + ar(pg) + " من ٦٠٤";
     setLast({ p: pg, n: Q.names[st[0] - 1] });
@@ -545,7 +593,72 @@
     paintHomeResume();
     applySel();
     syncToolbar();
+  }
+
+  function openPage(pg, keepScroll) {
+    if (viewMode() === "scroll") { openStream(pg, keepScroll); return; }
+    var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
+    if (!Q || !PG) return;
+    pg = Math.max(1, Math.min(604, pg));
+    cur = pg;
+    recordRead(pg);
+    var rd = $("quranReader");
+    rd.innerHTML = "";
+    rd.appendChild(pageArticle(pg));
+    fitPageFrame();
+    closeSheet();
+    commitPage(pg);
     if (!keepScroll) jumpTo(0);
+  }
+
+  // تقليب الصفحة: التالية تدخل من اليسار (اتجاه القراءة من اليمين) والسابقة من اليمين.
+  var turning = false;
+  function canTurn() { return viewMode() !== "scroll" && !turning; }
+
+  function settleTurn(d, commit) {
+    var from = d.el, next = d.next, dir = d.dir, to = d.to;
+    var ms = 190;
+    turning = true;
+    from.style.transition = "transform " + ms + "ms cubic-bezier(.22,.7,.3,1)";
+    if (next) next.style.transition = from.style.transition;
+    from.style.transform = commit ? "translateX(" + (dir > 0 ? "100%" : "-100%") + ")" : "translateX(0)";
+    if (next) next.style.transform = commit ? "translateX(0)" : "translateX(" + (dir > 0 ? "-100%" : "100%") + ")";
+    setTimeout(function () {
+      from.style.transition = "";
+      from.style.transform = "";
+      if (next) {
+        next.style.transition = "";
+        next.style.transform = "";
+        next.classList.remove("quran-page-in");
+        if (commit) {
+          if (from.parentNode) from.parentNode.removeChild(from);
+          cur = to;
+          recordRead(to);
+          commitPage(to);
+          fitPageFrame(next);
+        } else if (next.parentNode) {
+          next.parentNode.removeChild(next);
+        }
+      }
+      turning = false;
+    }, ms + 30);
+  }
+
+  function turnTo(dir, fast) {
+    if (!canTurn()) return false;
+    var to = cur + dir;
+    if (to < 1 || to > 604) return false;
+    var rd = $("quranReader"), from = rd.querySelector(".quran-page");
+    if (!from) { openPage(to); return true; }
+    var next = pageArticle(to);
+    next.classList.add("quran-page-in");
+    next.style.transition = "none";
+    next.style.transform = "translateX(" + (dir > 0 ? "-100%" : "100%") + ")";
+    rd.appendChild(next);
+    fitPageFrame(next);
+    void next.getBoundingClientRect();
+    settleTurn({ el: from, next: next, dir: dir, to: to }, true);
+    return true;
   }
 
   // وضع المتابعة: المصحف كله (604 صفحة) في شريط واحد، فلا فراغ أسفل الشاشة ولا انتقال يدوي.
@@ -709,7 +822,7 @@
     });
     ["quranBackdrop", "quranToolbar"].concat(SHEETS).forEach(function (id) { document.body.appendChild($(id)); });
     document.querySelectorAll(".nav-item").forEach(function (n) { n.addEventListener("click", function () { closeSheet(); $("quranToolbar").hidden = true; }); });
-    var lpTimer = null, lpFired = false;
+    var lpTimer = null, lpFired = false, suppressClick = false;
     function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
     function lpStart(e) {
       var v = e.target.closest && e.target.closest(".quran-ayah");
@@ -733,7 +846,18 @@
     rd.addEventListener("mouseup", lpCancel);
     rd.addEventListener("contextmenu", function (e) { if (e.target.closest(".quran-ayah")) e.preventDefault(); });
     rd.addEventListener("click", function (e) {
+      if (suppressClick) { suppressClick = false; return; }
       if (lpFired) { lpFired = false; return; }
+      // نقرة على حافة الصفحة تقلبها: اليسار للتالي واليمين للسابق (اتجاه القراءة من اليمين).
+      if (viewMode() !== "scroll" && !e.target.closest("button, a, input, textarea, select")) {
+        var pgEl = e.target.closest(".quran-page");
+        if (pgEl) {
+          var rr = pgEl.getBoundingClientRect();
+          var rel = (e.clientX - rr.left) / Math.max(1, rr.width);
+          if (rel <= 0.16) { if (turnTo(1, true)) return; }
+          else if (rel >= 0.84) { if (turnTo(-1, true)) return; }
+        }
+      }
       var tb = $("quranToolbar");
       var v = e.target.closest(".quran-ayah");
       if (v && hifzOn()) { v.classList.toggle("quran-hifz-shown"); return; }
@@ -891,16 +1015,71 @@
       closeSheet();
     }, true);
     $("quranGrip").addEventListener("click", closeSheet);
-    var tx = null;
+    // سحب الصفحة: يتبع الإصبع، ثم يستقر: إمّا تكمل الصفحة أو ترجع لمكانها.
+    var drag = null;
+    function dragStart(e) {
+      drag = null;
+      suppressClick = false;
+      if (!canTurn() || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      drag = { x: t.clientX, y: t.clientY, t: Date.now(), active: false, dx: 0, el: null, next: null };
+    }
+    function dragMove(e) {
+      if (!drag || e.touches.length !== 1) return;
+      var t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dx) < 8) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.2) { drag = null; return; } // تمرير رأسي: اتركه للمتصفح
+        var rd = $("quranReader"), from = rd.querySelector(".quran-page");
+        if (!from) { drag = null; return; }
+        drag.active = true;
+        drag.el = from;
+        drag.w = rd.clientWidth || window.innerWidth;
+        var dir = dx > 0 ? 1 : -1, to = cur + dir;
+        drag.dir = dir;
+        drag.to = to;
+        if (to >= 1 && to <= 604) {
+          var next = pageArticle(to);
+          next.classList.add("quran-page-in");
+          next.style.transition = "none";
+          next.style.transform = "translateX(" + (dir > 0 ? "-100%" : "100%") + ")";
+          rd.appendChild(next);
+          fitPageFrame(next);
+          drag.next = next;
+          from.style.transition = "none";
+          turning = true;
+        }
+      }
+      drag.dx = dx;
+      var w = drag.w || 1, p = Math.max(-w, Math.min(w, dx));
+      drag.el.style.transform = "translateX(" + p + "px)";
+      if (drag.next) drag.next.style.transform = "translateX(" + (p + (drag.dir > 0 ? -w : w)) + "px)";
+    }
+    function dragEnd() {
+      var d = drag;
+      drag = null;
+      if (!d || !d.active) return;
+      suppressClick = true;
+      var w = d.w || 1, dx = d.dx, ms = Date.now() - d.t;
+      var flick = Math.abs(dx) / Math.max(1, ms) > 0.4;
+      var commit = !!d.next && (Math.abs(dx) > w * 0.22 || (flick && Math.abs(dx) > w * 0.06));
+      if (!d.next) {
+        d.el.style.transition = "transform 160ms cubic-bezier(.22,.7,.3,1)";
+        d.el.style.transform = "translateX(0)";
+        setTimeout(function () { d.el.style.transition = ""; d.el.style.transform = ""; turning = false; }, 190);
+        return;
+      }
+      settleTurn(d, commit);
+    }
     var rv = $("quranReadView");
-    rv.addEventListener("touchstart", function (e) { tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-    rv.addEventListener("touchend", function (e) {
-      if (!tx) return;
-      var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
-      tx = null;
-      if (viewMode() === "scroll") return;
-      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) openPage(cur + (dx > 0 ? 1 : -1));
-    }, { passive: true });
+    rv.addEventListener("touchstart", dragStart, { passive: true });
+    rv.addEventListener("touchmove", dragMove, { passive: true });
+    rv.addEventListener("touchend", dragEnd, { passive: true });
+    rv.addEventListener("touchcancel", dragEnd, { passive: true });
+    var rt = null;
+    function refit() { clearTimeout(rt); rt = setTimeout(function () { if (viewMode() !== "scroll" && cur) fitPageFrame(); }, 120); }
+    window.addEventListener("resize", refit);
+    window.addEventListener("orientationchange", refit);
     $("quranSearch").addEventListener("input", function (e) { renderList(e.target.value); });
     document.addEventListener("click", function (e) {
       if (!e.target.closest("#quranListView")) return;

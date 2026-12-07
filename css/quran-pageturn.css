@@ -1,0 +1,28 @@
+/* صفحة المصحف تملأ الإطار بين أعلى القارئ وشريط التنقل، وتُقلَّب بالسحب أو بالنقر على الحافة.
+   النص والتنسيق كما هما؛ هذه القواعد تضبط الإطار والانتقال فقط. */
+html:root[data-theme] body #page-quran #quranReadView { touch-action: pan-y; overflow: hidden; }
+html:root[data-theme] body #page-quran #quranReader { position: relative; display: block; overflow: hidden; }
+html:root[data-theme] body #page-quran #quranReader .quran-page:not(.quran-verses) {
+  height: var(--quran-frame-h, auto);
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html:root[data-theme] body #page-quran #quranReader .quran-page:not(.quran-verses) > .quran-pageno { margin-top: auto; }
+html:root[data-theme] body #page-quran #quranReader .quran-page.quran-overflow { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+html:root[data-theme] body #page-quran #quranReader .quran-page.quran-page-in {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  z-index: 2;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+/* الصفحات الأولى (الفاتحة وأول البقرة) لها هوامش كبيرة؛ نضغطها قليلًا حتى تبقى داخل الإطار. */
+html:root[data-theme] body #page-quran #quranReader .quran-page.quran-open .quran-surah-banner { margin-top: clamp(6px, 3vh, 30px); }
+html:root[data-theme] body #page-quran #quranReader .quran-page.quran-open .quran-bism { margin-top: clamp(6px, 2vh, 18px); }
+html:root[data-theme] body #page-quran #quranReader .quran-page.quran-open .quran-text { margin-top: clamp(6px, 2vh, 18px); }
+/* الصفحة تنتهي عند شريط التنقل بالضبط، فلا تمرير للصفحة كاملة. */
+html:root[data-theme] body #page-quran:has(#quranReader .quran-page:not(.quran-verses)) { padding-bottom: 0 !important; }
