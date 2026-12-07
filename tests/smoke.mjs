@@ -196,7 +196,8 @@ check("Android reminders use one compact card with a remove-and-stop action", ()
   const player = read("android/app/src/main/java/com/anyas/app/ReminderPlayerService.java");
   assert.match(receiver, /manager\.notify\(ReminderScheduler\.requestCode\(id\), buildNotification/);
   assert.doesNotMatch(receiver, /setLargeIcon|setSubText\("أنياس"\)/);
-  assert.match(receiver, /addAction\([^\n]+"إيقاف الصوت"/);
+  assert.match(receiver, /addAction\(R\.drawable\.ic_notif_stop, "إيقاف"/);
+  assert.match(receiver, /addAction\(R\.drawable\.ic_notif_done, "تم"/);
   assert.ok(!receiver.includes("إزالة وإيقاف الصوت"), "زر الإزالة لا يكرر إيقاف الصوت");
   const scheduler = read("android/app/src/main/java/com/anyas/app/ReminderScheduler.java");
   assert.match(scheduler, /adhanTitle\(n\[1\], clock\)/, "عنوان الأذان يحمل اسم الصلاة والوقت");
