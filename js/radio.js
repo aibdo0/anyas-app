@@ -31,13 +31,18 @@
       else { b.textContent = "تشغيل"; st.textContent = ""; }
     });
   }
+  function hasNative() {
+    return !!(window.AnyasAndroid && typeof window.AnyasAndroid.startRadio === "function");
+  }
   function stop() {
     clearRetry();
+    if (hasNative()) { try { window.AnyasAndroid.stopRadio(); } catch (e) {} }
     if (audio) { try { audio.pause(); } catch (e) {} audio.removeAttribute("src"); try { audio.load(); } catch (e) {} }
     var old = active; active = null; if (old) setState(old, "idle");
   }
   function play(slug, title, retried) {
     if (!navigator.onLine) { stop(); setState(slug, "error", "لا يوجد اتصال بالإنترنت"); return; }
+    if (hasNative()) { playNative(slug, title); return; }
     if (!retried) stop();
     audio = audio || document.getElementById("radioAudio");
     audio.dataset.mediaTitle = title;
@@ -63,6 +68,26 @@
     var pr = audio.play();
     if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
   }
+  // في تطبيق أندرويد: التلاوة تعمل في الخدمة الأمامية نفسها التي تشغّل الإذاعة،
+  // فيظهر إشعار باسم القارئ وزر إيقاف، ويُزال عند الإيقاف أو الخطأ.
+  function playNative(slug, title) {
+    stop();
+    active = slug;
+    setState(slug, "loading", "جارٍ الاتصال بالبث…");
+    try {
+      window.AnyasAndroid.startRadio(BASE + slug, title);
+    } catch (error) {
+      active = null; setState(slug, "error", "تعذّر التشغيل على هذا الجهاز"); return;
+    }
+    setTimeout(function () {
+      if (active !== slug) return;
+      var stillPlaying = false;
+      try { stillPlaying = !!window.AnyasAndroid.isRadioPlaying(); } catch (error) { stillPlaying = true; }
+      if (stillPlaying) setState(slug, "playing", "يعمل الآن");
+      else { active = null; setState(slug, "error", "تعذّر تشغيل هذا البث الآن. جرّب لاحقًا."); }
+    }, 2600);
+  }
+
   function render() {
     var host = document.getElementById("radioList");
     if (!host || host.dataset.done) return;

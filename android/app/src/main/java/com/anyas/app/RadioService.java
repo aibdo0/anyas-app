@@ -9,12 +9,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.IBinder;
 
 /**
- * تشغيل إذاعة القرآن الكريم في الخلفية داخل خدمة أمامية، مع إشعار واحد واضح
- * يحمل اسم الإذاعة وزر إيقاف. الصوت يتوقف عند بدء الأذان أو أي تذكير صوتي.
+ * تشغيل البث في الخلفية داخل خدمة أمامية: إذاعة القرآن الكريم من القاهرة،
+ * أو تلاوة قارئ من قائمة التلاوات. إشعار واحد بنمط الوسائط يحمل اسم ما يُشغَّل
+ * وزر إيقاف، ويظهر في لوحة الإشعارات وشاشة القفل، ويُزال عند الإيقاف أو الخطأ.
  */
 public class RadioService extends Service {
     static final String ACTION_STOP = "com.anyas.app.action.STOP_RADIO";
@@ -24,10 +27,12 @@ public class RadioService extends Service {
     private static volatile boolean playing = false;
 
     private MediaPlayer player;
+    private MediaSession session;
+    private String currentUrl = "";
 
     public static boolean isPlaying() { return playing; }
 
-    /** يوقف الإذاعة إن كانت تعمل — يُستدعى قبل تشغيل الأذان أو أي صوت آخر. */
+    /** يوقف التشغيل إن كان يعمل — يُستدعى قبل تشغيل الأذان أو أي صوت آخر. */
     public static void stopIfPlaying(Context context) {
         if (!playing) return;
         try {
@@ -39,6 +44,10 @@ public class RadioService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         createChannel();
+        try {
+            session = new MediaSession(this, "anyas-radio");
+            session.setActive(true);
+        } catch (Exception ignored) { session = null; }
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -52,32 +61,61 @@ public class RadioService extends Service {
         String url = intent == null ? "" : intent.getStringExtra("url");
         String title = intent == null ? null : intent.getStringExtra("title");
         if (title == null || title.trim().isEmpty()) title = "إذاعة القرآن الكريم";
+        url = url == null ? "" : url.trim();
         startForeground(NOTIF_ID, buildNotification(title));
         playing = true;
-        if (player == null && url != null && !url.trim().isEmpty()) startStream(url.trim());
+        if (!url.isEmpty() && !url.equals(currentUrl)) {
+            // بث جديد (قارئ آخر مثلًا): نغلق السابق ونبدأ الجديد.
+            releasePlayer();
+            startStream(url);
+        }
         return START_NOT_STICKY;
     }
 
     private void startStream(String url) {
         try {
+            currentUrl = url;
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
             player.setDataSource(url);
-            player.setOnPreparedListener(mp -> { try { mp.start(); } catch (Exception ignored) { } });
-            player.setOnErrorListener((mp, what, extra) -> { releasePlayer(); playing = false; stopForeground(true); stopSelf(); return true; });
+            player.setOnPreparedListener(mp -> {
+                try {
+                    mp.start();
+                    setSessionState(PlaybackState.STATE_PLAYING);
+                } catch (Exception ignored) { }
+            });
+            player.setOnErrorListener((mp, what, extra) -> {
+                fail();
+                return true;
+            });
             player.prepareAsync();
         } catch (Exception error) {
-            releasePlayer();
-            playing = false;
-            stopForeground(true);
-            stopSelf();
+            fail();
         }
     }
 
+    private void fail() {
+        releasePlayer();
+        playing = false;
+        stopForeground(true);
+        stopSelf();
+    }
+
+    private void setSessionState(int state) {
+        if (session == null) return;
+        try {
+            session.setPlaybackState(new PlaybackState.Builder()
+                    .setState(state, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                    .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_STOP)
+                    .build());
+        } catch (Exception ignored) { }
+    }
+
     private void releasePlayer() {
+        currentUrl = "";
         if (player == null) return;
         try { player.stop(); } catch (Exception ignored) { }
         try { player.release(); } catch (Exception ignored) { }
@@ -87,6 +125,10 @@ public class RadioService extends Service {
     @Override public void onDestroy() {
         releasePlayer();
         playing = false;
+        if (session != null) {
+            try { session.setActive(false); session.release(); } catch (Exception ignored) { }
+            session = null;
+        }
         super.onDestroy();
     }
 
@@ -96,8 +138,8 @@ public class RadioService extends Service {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return;
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "تشغيل الإذاعة", NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("إشعار تشغيل إذاعة القرآن الكريم في الخلفية");
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "تشغيل الإذاعة والتلاوات", NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription("إشعار تشغيل الإذاعة أو التلاوة في الخلفية");
         channel.setShowBadge(false);
         channel.setSound(null, null);
         manager.createNotificationChannel(channel);
@@ -116,7 +158,7 @@ public class RadioService extends Service {
                 ? new Notification.Builder(this, CHANNEL_ID)
                 : new Notification.Builder(this);
         builder.setContentTitle(title)
-                .setContentText("بث مباشر الآن — اضغط إيقاف لإنهاء التشغيل")
+                .setContentText("يُبث الآن — اضغط إيقاف لإنهاء التشغيل")
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentIntent(openIntent)
                 .setOngoing(true)
@@ -124,6 +166,11 @@ public class RadioService extends Service {
                 .setVisibility(Notification.VISIBILITY_PUBLIC);
         Notification.Action stopAction = new Notification.Action.Builder(null, "إيقاف", stopIntent).build();
         builder.addAction(stopAction);
+        try {
+            Notification.MediaStyle style = new Notification.MediaStyle().setShowActionsInCompactView(0);
+            if (session != null) style.setMediaSession(session.getSessionToken());
+            builder.setStyle(style);
+        } catch (Exception ignored) { }
         return builder.build();
     }
 }

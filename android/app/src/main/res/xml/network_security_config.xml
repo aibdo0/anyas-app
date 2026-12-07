@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- بث الإذاعة يمرّ عبر إعادة توجيه إلى مضيف RadioJar على HTTP، وأندرويد يمنع
+     النص الصريح افتراضيًا فيمنع الصوت بصمت. يُسمح به لمضيفات RadioJar وحدها. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+</network-security-config>

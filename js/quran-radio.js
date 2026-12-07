@@ -31,8 +31,16 @@
   function play() {
     if (!navigator.onLine) { setUI(false, "لا يوجد اتصال بالإنترنت"); return; }
     if (hasNative()) {
-      try { window.AnyasAndroid.startRadio(STREAM, TITLE); setUI(true); }
-      catch (error) { setUI(false, "تعذّر التشغيل على هذا الجهاز"); }
+      try {
+        window.AnyasAndroid.startRadio(STREAM, TITLE);
+        setUI(true, "جارٍ التشغيل…");
+        setTimeout(function () {
+          var live = false;
+          try { live = !!window.AnyasAndroid.isRadioPlaying(); } catch (error) { live = true; }
+          if (live) setUI(true);
+          else setUI(false, "تعذّر التشغيل، تحقّق من الاتصال");
+        }, 2600);
+      } catch (error) { setUI(false, "تعذّر التشغيل على هذا الجهاز"); }
       return;
     }
     if (!audio) return;
