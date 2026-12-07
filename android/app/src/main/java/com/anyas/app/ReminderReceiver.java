@@ -170,11 +170,12 @@ public class ReminderReceiver extends BroadcastReceiver {
             PendingIntent screenPending = PendingIntent.getActivity(context, ReminderScheduler.requestCode(id) ^ 0x3c11, screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             builder.setContentIntent(screenPending).setFullScreenIntent(screenPending, true).setAutoCancel(false);
         }
-        builder.addAction(android.R.drawable.checkbox_on_background, "تم", donePending);
+        builder.addAction(R.drawable.ic_notif_done, "تم", donePending);
         if (snoozeAvailable && !id.startsWith("test") && !"anyas-reminder-test".equals(id)) {
-            builder.addAction(android.R.drawable.ic_lock_idle_alarm, "غفوة ١٠ دقائق", snoozePending);
+            builder.addAction(R.drawable.ic_notif_snooze, "غفوة ١٠ دقائق", snoozePending);
         }
-        return builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف الصوت", dismissPending).build();
+        // «إيقاف» توقف الصوت إن كان شغّالًا وتغلق الإشعار إن لم يكن؛ أدقّ من «إيقاف الصوت» للتذكيرات الصامتة.
+        return builder.addAction(R.drawable.ic_notif_stop, "إيقاف", dismissPending).build();
     }
 
     private static String destinationPage(String id) {

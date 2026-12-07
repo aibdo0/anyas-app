@@ -165,9 +165,9 @@ public class RadioService extends Service {
                 .setCategory(Notification.CATEGORY_TRANSPORT)
                 .setContentIntent(openIntent)
                 .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setVisibility(Notification.VISIBILITY_PUBLIC);
-        Notification.Action stopAction = new Notification.Action.Builder(null, "إيقاف", stopIntent).build();
+                .setOnlyAlertOnce(true);
+        Notification.Action stopAction = new Notification.Action.Builder(
+                android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notif_stop), "إيقاف", stopIntent).build();
         builder.addAction(stopAction);
         try {
             Notification.MediaStyle style = new Notification.MediaStyle().setShowActionsInCompactView(0);
