@@ -71,3 +71,22 @@ html:root body .quran-versesheet .quran-action-row button { width: 44px; height:
 html:root body .quran-versesheet .quran-action-row svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 html:root body .quran-versesheet .quran-action-row button.is-on svg { fill: currentColor; }
 :root[data-theme="dark"] html body .quran-versesheet .quran-action-row button { color: #d1a95f; border-color: #44474a; }
+
+/* =========================================
+   بقية لوحات القرآن: نفس إيقاع لوحة الآية (ترتيب ومسافات فقط)
+========================================= */
+html:root body .quran-sheet { padding-bottom: 12px !important; }
+html:root body .quran-sheet .quran-grip { margin: 0 auto 8px !important; }
+html:root body .quran-sheet .quran-sheet-title { margin: 0 0 10px !important; font-size: 17px !important; line-height: 1.4; }
+html:root body .quran-sheet .quran-searchwrap { margin: 0 0 10px !important; }
+html:root body .quran-sheet .quran-seg { margin: 0 0 10px !important; }
+html:root body .quran-sheet .quran-resume { margin: 0 0 6px !important; }
+html:root body .quran-sheet .quran-find-count { margin: 0 0 8px !important; }
+html:root body .quran-sheet .quran-list { max-height: calc(100vh - var(--nav-height, 76px) - 190px); overflow-y: auto; padding-bottom: 4px !important; }
+html:root body .quran-sheet .quran-setting-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; gap: 12px !important; padding: 12px 2px !important; }
+html:root body .quran-sheet .quran-setting-row.quran-setting-col { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+html:root body .quran-sheet .quran-setting-row strong { font-size: 15.5px !important; }
+html:root body .quran-sheet .quran-setting-row small { font-size: 12.5px !important; line-height: 1.5; }
+html:root body .quran-sheet .quran-credit { margin: 12px 2px 0 !important; }
+/* طريقة العرض: ثلاثة أزرار على شبكة واحدة بلا فراغ في الصف الثاني */
+html:root body .quran-sheet .quran-views#quranView { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
