@@ -137,3 +137,14 @@ html:root body .quran-sheet .quran-views#quranView { display: grid !important; g
 .tp-input:focus { outline: none; border-color: rgba(196,154,85,.85); box-shadow: 0 0 0 3px rgba(196,154,85,.16); }
 .tp-ok { flex: 1; height: 44px; border: 0; border-radius: 14px; background: linear-gradient(135deg,#8a6a3f,#c49a55); color: #1b120a; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 :root[data-theme="dark"] .tp-input { background: #1b1c1e; border-color: #33363a; color: #eadfca; }
+/* أهداف اللمس: أزرار كانت 25-37px في الرئيسية والمهام والمسبحة والصلاة؛ نوحّدها على 40px مثل بقية التطبيق. */
+html:root[data-theme] body #page-home :is(#openCityPickerButton,.daily-share-button,#dailyAdhkarRemindButton),
+html:root[data-theme] body #page-tasks :is(#ywSchedule,#ywShare,#ywAdjust,.yw-chip,#tasks-tasbeeh-open),
+html:root[data-theme] body #page-tasbeeh #tasbeehReset,
+html:root[data-theme] body #page-prayer #pwaInstallButton {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
