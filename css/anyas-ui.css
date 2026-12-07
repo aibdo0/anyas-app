@@ -479,3 +479,15 @@
 #page-home .upcoming-label { font-size: var(--ui-fs-row); font-weight: 700; color: var(--ui-ink); }
 #page-home .mosque-description,
 #page-home .upcoming-text { font-size: var(--ui-fs-meta); color: var(--ui-ink-2); }
+html:root body #page-home .theme-toggle,
+html:root body #page-home .notification-bell-button {
+  width: 40px !important; height: 40px !important;
+  border-radius: 13px !important;
+  border: 1px solid var(--ui-line) !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-gold-strong) !important;
+  box-shadow: none !important;
+}
+html:root body #page-home .home-brand {
+  font-size: 26px !important; color: var(--ui-gold-strong) !important;
+}
