@@ -45,7 +45,7 @@
 }
 
 /* ---------- عنوان الصفحة ---------- */
-#page-azkar .az-head {
+html:root body #page-azkar .az-head {
   margin: var(--ui-s1) 0 var(--ui-s5);
   padding: 0 0 var(--ui-s3);
   border-bottom: 1px solid var(--ui-line);
@@ -53,7 +53,7 @@
   background: none;
   position: relative;
 }
-#page-azkar .az-head h1 {
+html:root body #page-azkar .az-head h1 {
   margin: 0;
   font-size: var(--ui-fs-title);
   font-weight: 800;
@@ -61,13 +61,13 @@
   letter-spacing: -.3px;
   color: var(--ui-ink);
 }
-#page-azkar .az-head p {
+html:root body #page-azkar .az-head p {
   margin: var(--ui-s1) 0 0;
   font-size: var(--ui-fs-meta);
   line-height: 1.5;
   color: var(--ui-ink-2);
 }
-#page-azkar .az-head::after {
+html:root body #page-azkar .az-head::after {
   content: "";
   position: absolute;
   inset-inline-start: 0;
@@ -79,14 +79,14 @@
 }
 
 /* ---------- بطاقة ورد الوقت (تتسع للتمرير بين الصباح والمساء) ---------- */
-#page-azkar .azkar-smart {
+html:root body #page-azkar .azkar-smart {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--ui-s3);
   margin: 0 0 var(--ui-s5);
 }
-#page-azkar .azkar-smart-main {
+html:root body #page-azkar .azkar-smart-main {
   flex: none;
   width: 100%;
   display: flex;
@@ -101,8 +101,8 @@
   cursor: pointer;
   box-shadow: 0 10px 22px rgba(38, 29, 18, .16);
 }
-#page-azkar .azkar-smart-main:active { transform: scale(.99); }
-#page-azkar .azkar-smart-icon {
+html:root body #page-azkar .azkar-smart-main:active { transform: scale(.99); }
+html:root body #page-azkar .azkar-smart-icon {
   flex: none;
   width: 46px;
   height: 46px;
@@ -114,19 +114,19 @@
   color: #e8cd93;
   font-size: 21px;
 }
-#page-azkar .azkar-smart-text { flex: 1; display: grid; gap: var(--ui-s1); }
-#page-azkar .azkar-smart-text strong {
+html:root body #page-azkar .azkar-smart-text { flex: 1; display: grid; gap: var(--ui-s1); }
+html:root body #page-azkar .azkar-smart-text strong {
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -.2px;
   line-height: 1.35;
 }
-#page-azkar .azkar-smart-text small {
+html:root body #page-azkar .azkar-smart-text small {
   font-size: var(--ui-fs-meta);
   line-height: 1.4;
   opacity: .74;
 }
-#page-azkar .azkar-smart-go {
+html:root body #page-azkar .azkar-smart-go {
   flex: none;
   width: 9px;
   height: 9px;
@@ -134,7 +134,7 @@
   border-block-end: 2px solid #e8cd93;
   transform: rotate(45deg);
 }
-#page-azkar .azkar-smart-alt {
+html:root body #page-azkar .azkar-smart-alt {
   align-self: flex-start;
   padding: 9px 18px;
   border: 1px solid rgba(196, 154, 85, .42);
@@ -147,11 +147,11 @@
   cursor: pointer;
   opacity: 1;
 }
-#page-azkar .azkar-smart-alt:active { background: var(--ui-gold-wash); }
+html:root body #page-azkar .azkar-smart-alt:active { background: var(--ui-gold-wash); }
 
 /* ---------- حقل البحث ---------- */
-#page-azkar .azkar-search { margin: 0 0 var(--ui-s4); }
-#page-azkar .azkar-search input {
+html:root body #page-azkar .azkar-search { margin: 0 0 var(--ui-s4); }
+html:root body #page-azkar .azkar-search input {
   flex: none;
   width: 100%;
   height: 46px;
@@ -163,27 +163,27 @@
   font: inherit;
   font-size: var(--ui-fs-body);
 }
-#page-azkar .azkar-search input::placeholder { color: var(--ui-ink-2); opacity: 1; }
-#page-azkar .azkar-search input:focus {
+html:root body #page-azkar .azkar-search input::placeholder { color: var(--ui-ink-2); opacity: 1; }
+html:root body #page-azkar .azkar-search input:focus {
   outline: none;
   border-color: rgba(196, 154, 85, .7);
   box-shadow: 0 0 0 3px rgba(196, 154, 85, .15);
 }
 
 /* ---------- رأس مفضلتي ---------- */
-#page-azkar .azkar-priority-heading {
+html:root body #page-azkar .azkar-priority-heading {
   display: flex;
   align-items: center;
   gap: var(--ui-s2);
   margin: 0 0 var(--ui-s3);
 }
-#page-azkar .azkar-priority-heading h2 {
+html:root body #page-azkar .azkar-priority-heading h2 {
   margin: 0;
   font-size: var(--ui-fs-h2);
   font-weight: 800;
   color: var(--ui-ink);
 }
-#page-azkar .azkar-priority-heading span {
+html:root body #page-azkar .azkar-priority-heading span {
   min-width: 22px;
   padding: 1px 7px;
   border-radius: var(--ui-r-pill);
@@ -195,14 +195,14 @@
 }
 
 /* ---------- صفوف الأبواب ---------- */
-#page-azkar .azkar-group {
+html:root body #page-azkar .azkar-group {
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface);
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(38, 29, 18, .04);
 }
-#page-azkar .azkar-group .azkar-group-head {
+html:root body #page-azkar .azkar-group .azkar-group-head {
   flex: none;
   width: 100%;
   min-height: 58px;
@@ -217,15 +217,15 @@
   text-align: start;
   cursor: pointer;
 }
-#page-azkar .azkar-group .azkar-group-head:active { background: var(--ui-surface-2); }
-#page-azkar .azkar-group .azkar-group-title {
+html:root body #page-azkar .azkar-group .azkar-group-head:active { background: var(--ui-surface-2); }
+html:root body #page-azkar .azkar-group .azkar-group-title {
   flex: 1;
   font-size: var(--ui-fs-row);
   font-weight: 700;
   line-height: 1.5;
   color: var(--ui-ink);
 }
-#page-azkar .azkar-group .azkar-group-meta {
+html:root body #page-azkar .azkar-group .azkar-group-meta {
   flex: none;
   padding: 2px 9px;
   border: 1px solid var(--ui-line);
@@ -237,7 +237,7 @@
   opacity: 1;
   white-space: nowrap;
 }
-#page-azkar .azkar-group .azkar-group-chev {
+html:root body #page-azkar .azkar-group .azkar-group-chev {
   flex: none;
   width: 8px;
   height: 8px;
@@ -249,22 +249,22 @@
   opacity: .9;
   transition: transform .2s ease;
 }
-#page-azkar .azkar-group.open .azkar-group-chev { transform: rotate(135deg); }
-#page-azkar .azkar-group-head.single .azkar-group-chev { transform: rotate(45deg); }
-#page-azkar .azkar-group-body { padding: 0 var(--ui-s3) var(--ui-s3); gap: var(--ui-s2); }
-#page-azkar .azkar-group-body .category-card {
+html:root body #page-azkar .azkar-group.open .azkar-group-chev { transform: rotate(135deg); }
+html:root body #page-azkar .azkar-group-head.single .azkar-group-chev { transform: rotate(45deg); }
+html:root body #page-azkar .azkar-group-body { padding: 0 var(--ui-s3) var(--ui-s3); gap: var(--ui-s2); }
+html:root body #page-azkar .azkar-group-body .category-card {
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-r-sm);
   background: var(--ui-surface-2);
   padding: var(--ui-s3);
 }
-#page-azkar .azkar-group-body .category-card-title,
-#page-azkar .azkar-group-body .category-card h3 {
+html:root body #page-azkar .azkar-group-body .category-card-title,
+html:root body #page-azkar .azkar-group-body .category-card h3 {
   font-size: var(--ui-fs-body);
   font-weight: 700;
   color: var(--ui-ink);
 }
-#page-azkar .azkar-group-body .category-card-count {
+html:root body #page-azkar .azkar-group-body .category-card-count {
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface);
@@ -274,7 +274,7 @@
 }
 
 /* ---------- شيفرون موحّد (SVG مقنّع) بدل الحدود المدوّرة ---------- */
-#page-azkar .azkar-smart-go {
+html:root body #page-azkar .azkar-smart-go {
   border: 0;
   width: 11px;
   height: 11px;
@@ -283,7 +283,7 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 6l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 6l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-#page-azkar .azkar-group .azkar-group-chev {
+html:root body #page-azkar .azkar-group .azkar-group-chev {
   border: 0;
   width: 11px;
   height: 11px;
@@ -294,25 +294,25 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform .2s ease;
 }
-#page-azkar .azkar-group.open .azkar-group-chev { transform: rotate(180deg); }
-#page-azkar .azkar-group-head.single .azkar-group-chev { transform: rotate(90deg); }
-#page-azkar .azkar-group .azkar-group-meta {
+html:root body #page-azkar .azkar-group.open .azkar-group-chev { transform: rotate(180deg); }
+html:root body #page-azkar .azkar-group-head.single .azkar-group-chev { transform: rotate(90deg); }
+html:root body #page-azkar .azkar-group .azkar-group-meta {
   padding: 2px 8px;
   font-size: 11px;
 }
 
 /* ---------- موضع الشيفرون: عند بداية الصف (يمين) للفتح والطي ---------- */
-#page-azkar .azkar-group .azkar-group-chev {
+html:root body #page-azkar .azkar-group .azkar-group-chev {
   order: -1;
   margin-inline-start: 0;
   margin-inline-end: 2px;
 }
 /* صف يفتح صفحة: الشيفرون في نهاية الصف (يسار) حيث يتوقع القارئ الانتقال */
-#page-azkar .azkar-group-head.single .azkar-group-chev { order: 3; transform: rotate(90deg); }
-#page-azkar .azkar-group .azkar-group-head { min-height: 56px; padding: 13px 15px; }
+html:root body #page-azkar .azkar-group-head.single .azkar-group-chev { order: 3; transform: rotate(90deg); }
+html:root body #page-azkar .azkar-group .azkar-group-head { min-height: 56px; padding: 13px 15px; }
 
 /* ---------- بطاقات الأذكار داخل الباب ---------- */
-#page-azkar .azkar-group-body .category-card {
+html:root body #page-azkar .azkar-group-body .category-card {
   display: flex;
   align-items: center;
   gap: var(--ui-s3);
@@ -320,7 +320,7 @@
   border-radius: var(--ui-r-sm);
   background: var(--ui-surface-2);
 }
-#page-azkar .azkar-group-body .category-card-count {
+html:root body #page-azkar .azkar-group-body .category-card-count {
   order: -1;
   flex: none;
   width: 30px;
@@ -336,26 +336,26 @@
   font-weight: 700;
   line-height: 1;
 }
-#page-azkar .azkar-group-body .category-card-title,
-#page-azkar .azkar-group-body .category-card h3 { font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+html:root body #page-azkar .azkar-group-body .category-card-title,
+html:root body #page-azkar .azkar-group-body .category-card h3 { font-size: 14.5px; font-weight: 700; line-height: 1.5; }
 
 /* =========================================
    الدفعة 2: الواجهة الرئيسية (مسودة للمراجعة، غير مُثبّتة في الفرع)
 ========================================= */
 
-#page-home .main-header {
+html:root body #page-home .main-header {
   padding: var(--ui-s1) 0 var(--ui-s3);
   border-bottom: 1px solid var(--ui-line);
   position: relative;
 }
-#page-home .home-brand {
+html:root body #page-home .home-brand {
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -.4px;
   color: var(--ui-gold-strong);
 }
-#page-home .theme-toggle,
-#page-home .notification-bell-button {
+html:root body #page-home .theme-toggle,
+html:root body #page-home .notification-bell-button {
   width: 40px;
   height: 40px;
   border-radius: 13px;
@@ -364,36 +364,36 @@
   color: var(--ui-gold-strong);
   box-shadow: none;
 }
-#page-home #themeToggleIcon { font-size: 18px; width: auto; height: auto; }
-#page-home .date-line {
+html:root body #page-home #themeToggleIcon { font-size: 18px; width: auto; height: auto; }
+html:root body #page-home .date-line {
   margin-top: var(--ui-s3);
   font-size: var(--ui-fs-meta);
   font-weight: 600;
   color: var(--ui-ink-2);
 }
-#page-home .date-separator { color: var(--ui-gold); }
+html:root body #page-home .date-separator { color: var(--ui-gold); }
 
 /* بطاقة الصلاة القادمة: الصورة تبقى، والقياسات تُوحَّد */
-#page-home .next-prayer {
+html:root body #page-home .next-prayer {
   border-radius: var(--ui-r-lg);
   padding: var(--ui-s4);
   box-shadow: 0 10px 24px rgba(30, 22, 12, .18);
 }
-#page-home .next-prayer .next-label { font-size: 12px; font-weight: 700; }
-#page-home .prayer-name { font-size: 33px; font-weight: 800; line-height: 1.2; }
-#page-home .prayer-time { font-size: 19px; font-weight: 700; }
-#page-home .countdown { font-size: 15px; font-weight: 700; letter-spacing: .3px; }
+html:root body #page-home .next-prayer .next-label { font-size: 12px; font-weight: 700; }
+html:root body #page-home .prayer-name { font-size: 33px; font-weight: 800; line-height: 1.2; }
+html:root body #page-home .prayer-time { font-size: 19px; font-weight: 700; }
+html:root body #page-home .countdown { font-size: 15px; font-weight: 700; letter-spacing: .3px; }
 
 /* بطاقة أذكار اليوم */
-#page-home .daily-adhkar-card {
+html:root body #page-home .daily-adhkar-card {
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface);
   padding: var(--ui-s4);
   box-shadow: none;
 }
-#page-home .daily-adhkar-heading-row { gap: var(--ui-s3); }
-#page-home .daily-adhkar-mark {
+html:root body #page-home .daily-adhkar-heading-row { gap: var(--ui-s3); }
+html:root body #page-home .daily-adhkar-mark {
   width: 38px;
   height: 38px;
   border-radius: var(--ui-r-sm);
@@ -404,17 +404,17 @@
   font-size: 17px;
   font-weight: 800;
 }
-#page-home .daily-adhkar-eyebrow {
+html:root body #page-home .daily-adhkar-eyebrow {
   font-size: var(--ui-fs-tiny);
   font-weight: 600;
   color: var(--ui-ink-2);
 }
-#page-home .daily-adhkar-title {
+html:root body #page-home .daily-adhkar-title {
   font-size: var(--ui-fs-h2);
   font-weight: 800;
   color: var(--ui-ink);
 }
-#page-home .daily-adhkar-badge {
+html:root body #page-home .daily-adhkar-badge {
   padding: 3px 10px;
   border-radius: var(--ui-r-pill);
   background: var(--ui-gold-wash);
@@ -422,14 +422,14 @@
   font-size: var(--ui-fs-tiny);
   font-weight: 700;
 }
-#page-home .adhkar-tabs {
+html:root body #page-home .adhkar-tabs {
   gap: var(--ui-s1);
   padding: var(--ui-s1);
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-r-pill);
   background: var(--ui-surface-2);
 }
-#page-home .adhkar-tabs button {
+html:root body #page-home .adhkar-tabs button {
   padding: 8px 12px;
   border: 0;
   border-radius: var(--ui-r-pill);
@@ -438,14 +438,14 @@
   font-size: 13px;
   font-weight: 700;
 }
-#page-home .adhkar-tabs button[aria-selected="true"],
-#page-home .adhkar-tabs button.active,
-#page-home .adhkar-tabs button[aria-pressed="true"] {
+html:root body #page-home .adhkar-tabs button[aria-selected="true"],
+html:root body #page-home .adhkar-tabs button.active,
+html:root body #page-home .adhkar-tabs button[aria-pressed="true"] {
   background: var(--ui-surface);
   color: var(--ui-gold-strong);
   box-shadow: 0 1px 3px rgba(30, 22, 12, .12);
 }
-#page-home .daily-adhkar-button {
+html:root body #page-home .daily-adhkar-button {
   width: 100%;
   height: 44px;
   border: 0;
@@ -457,7 +457,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-#page-home .daily-adhkar-hint {
+html:root body #page-home .daily-adhkar-hint {
   margin: var(--ui-s3) 0 0;
   padding-top: var(--ui-s3);
   border-top: 1px solid var(--ui-line);
@@ -467,18 +467,18 @@
 }
 
 /* بطاقات القوائم في الواجهة */
-#page-home .nearby-mosque-card,
-#page-home .upcoming-card,
-#page-home .home-continue-card {
+html:root body #page-home .nearby-mosque-card,
+html:root body #page-home .upcoming-card,
+html:root body #page-home .home-continue-card {
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-r-md);
   background: var(--ui-surface);
   box-shadow: none;
 }
-#page-home .mosque-title,
-#page-home .upcoming-label { font-size: var(--ui-fs-row); font-weight: 700; color: var(--ui-ink); }
-#page-home .mosque-description,
-#page-home .upcoming-text { font-size: var(--ui-fs-meta); color: var(--ui-ink-2); }
+html:root body #page-home .mosque-title,
+html:root body #page-home .upcoming-label { font-size: var(--ui-fs-row); font-weight: 700; color: var(--ui-ink); }
+html:root body #page-home .mosque-description,
+html:root body #page-home .upcoming-text { font-size: var(--ui-fs-meta); color: var(--ui-ink-2); }
 html:root body #page-home .theme-toggle,
 html:root body #page-home .notification-bell-button {
   width: 40px !important; height: 40px !important;
@@ -491,3 +491,18 @@ html:root body #page-home .notification-bell-button {
 html:root body #page-home .home-brand {
   font-size: 26px !important; color: var(--ui-gold-strong) !important;
 }
+html:root body #page-home .adhkar-tabs button.is-active,
+html:root body #page-home .adhkar-tabs button[aria-selected="true"] {
+  background: var(--ui-surface) !important;
+  color: var(--ui-gold-strong) !important;
+  box-shadow: 0 1px 3px rgba(30, 22, 12, .12) !important;
+}
+html:root body #page-home .daily-adhkar-card.daily-adhkar-card {
+  border-radius: 16px !important;
+  background: var(--ui-surface) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--ui-line) !important;
+}
+html:root body #page-home .next-prayer.next-prayer { border-radius: 20px !important; }
+html:root body #page-azkar .azkar-group .azkar-group-chev { order: 3 !important; }
+html:root body #page-azkar .azkar-group-head.single .azkar-group-chev { order: 3 !important; }
