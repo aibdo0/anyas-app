@@ -252,6 +252,24 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> startActivity(chooser));
             } catch (Exception ignored) { /* فشل المشاركة لا يوقف التطبيق */ }
         }
+        // الإذاعة: تشغيل في الخلفية عبر خدمة أمامية، وإيقافها.
+        @JavascriptInterface public void startRadio(String url, String title) {
+            try {
+                Intent service = new Intent(MainActivity.this, RadioService.class);
+                service.setAction(RadioService.ACTION_START);
+                service.putExtra("url", url == null ? "" : url);
+                service.putExtra("title", title == null ? "" : title);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(service); else startService(service);
+            } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public void stopRadio() {
+            try {
+                Intent service = new Intent(MainActivity.this, RadioService.class);
+                service.setAction(RadioService.ACTION_STOP);
+                startService(service);
+            } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public boolean isRadioPlaying() { return RadioService.isPlaying(); }
         // مشاركة صورة PNG (base64) عبر قائمة المشاركة في أندرويد.
         @JavascriptInterface public void shareImage(String base64Png, String title) {
             try {

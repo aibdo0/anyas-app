@@ -141,7 +141,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/fajr40.css?v=2">
 <link rel="stylesheet" href="css/anyas-dialog.css?v=1">
 <link rel="stylesheet" href="css/names.css?v=1">
-<link rel="stylesheet" href="css/radio.css?v=1">
+<link rel="stylesheet" href="css/radio.css?v=2">
 <link rel="stylesheet" href="css/anyas-ui.css?v=20261207-2">
 <link rel="stylesheet" href="css/azkar-carousel.css?v=1">
 </head>
@@ -2302,6 +2302,16 @@ data-audio="fajrAudio"
     <div class="brand">الإذاعة</div>
     <div class="date">بث مباشر عبر الإنترنت</div>
   </header>
+  <section class="rd-featured" aria-label="إذاعة القرآن الكريم">
+    <div class="rd-featured-copy">
+      <strong>إذاعة القرآن الكريم من القاهرة</strong>
+      <small id="quranRadioState">بث مباشر · يعمل في الخلفية</small>
+    </div>
+    <div class="rd-featured-actions">
+      <button type="button" class="rd-featured-play" id="quranRadioToggle" aria-pressed="false">تشغيل</button>
+      <button type="button" class="rd-featured-stop" id="quranRadioStop" hidden>إيقاف</button>
+    </div>
+  </section>
   <div class="rd-list" id="radioList"></div>
   <audio id="radioAudio" preload="none"></audio>
   <p class="rd-source">المصدر: MP3Quran (mp3quran.net). أنياس لا يراجع ما يُبث، ويُنقل الصوت كما يصل من المصدر.</p>
@@ -2624,5 +2634,6 @@ type="button"
 </script>
 
 <script src="js/azkar-carousel.js?v=1"></script>
+<script src="js/quran-radio.js?v=1"></script>
 </body>
   </html>

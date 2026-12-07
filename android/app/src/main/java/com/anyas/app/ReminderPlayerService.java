@@ -43,6 +43,8 @@ public class ReminderPlayerService extends Service {
             return START_NOT_STICKY;
         }
         ReminderScheduler.createChannels(this);
+        // الأذان والتذكير لهما الأولوية: تُوقف الإذاعة إن كانت تعمل.
+        RadioService.stopIfPlaying(this);
         String file = intent == null ? "" : intent.getStringExtra("soundFile");
         String title = intent == null ? "صوت التذكير" : intent.getStringExtra("title");
         String body = intent == null ? null : intent.getStringExtra("body");
