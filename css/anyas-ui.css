@@ -35,3 +35,16 @@ html:root body .quran-sheet .quran-notearea {
   background: var(--ui-surface-2) !important;
   padding: 12px !important;
 }
+
+/* أول تشغيل: بطاقة التنبيهات الافتراضية */
+.notif-defaults { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: flex-end; justify-content: center; padding: 16px 12px calc(var(--nav-height, 76px) + 12px); background: rgba(28,22,14,.42); }
+.notif-defaults-card { width: 100%; max-width: 520px; border-radius: 20px; background: var(--surface, #fff); border: 1px solid var(--line, #ebe3d5); padding: 18px 16px; color: var(--ink, #373128); box-shadow: 0 16px 40px rgba(30,22,12,.26); }
+.notif-defaults-card h2 { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+.notif-defaults-lead { margin: 0 0 10px; font-size: 13px; line-height: 1.6; color: var(--muted, #8b8272); }
+.notif-defaults-list { margin: 0 0 12px; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.9; }
+.notif-defaults-needs { display: grid; gap: 8px; margin: 0 0 12px; }
+.notif-defaults-need { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: 12.5px; padding: 9px 11px; border-radius: 12px; background: var(--gold-pale, #f1eadc); }
+.notif-defaults-need button { border: 1px solid rgba(196,154,85,.5); background: var(--surface, #fff); color: var(--gold-dark, #80653b); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 700; }
+.notif-defaults-actions { display: flex; gap: 8px; }
+.notif-defaults-ok { flex: 1; height: 44px; border: 0; border-radius: 14px; background: linear-gradient(135deg,#c49a55,#80653b); color: #fff; font: inherit; font-size: 15px; font-weight: 800; }
+.notif-defaults-skip { flex: none; height: 44px; padding: 0 14px; border: 1px solid var(--line, #ebe3d5); border-radius: 14px; background: transparent; color: var(--gold-dark, #80653b); font: inherit; font-size: 13px; font-weight: 700; }
