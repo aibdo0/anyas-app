@@ -2368,7 +2368,14 @@ function setupDataManagement() {
     return { schema: 2, app: "anyas", encrypted: true, kdf: "PBKDF2-SHA-256", iterations, salt: bytesToBase64(salt), iv: bytesToBase64(iv), ciphertext: bytesToBase64(ciphertext) };
   };
   const decryptBackup = async envelope => {
-    const password = passwordInput?.value || window.prompt(window.anyasTranslate ? window.anyasTranslate("أدخل كلمة مرور النسخة المشفّرة") : "Enter the encrypted backup password") || "";
+    let password = passwordInput?.value || "";
+    if (!password) {
+      if (typeof window.anyasAskPassword === "function") {
+        password = (await window.anyasAskPassword("كلمة مرور النسخة المشفّرة", "النسخة مشفّرة. اكتب كلمة المرور اللي اخترتها وقت النسخ.")) || "";
+      } else {
+        password = window.prompt(window.anyasTranslate ? window.anyasTranslate("أدخل كلمة مرور النسخة المشفّرة") : "Enter the encrypted backup password") || "";
+      }
+    }
     if (password.length < 8) throw new Error("short password");
     const salt = base64ToBytes(envelope.salt);
     const iv = base64ToBytes(envelope.iv);
