@@ -2055,6 +2055,8 @@ function syncAndroidNotificationSettings() {
     dailyAyahWifiOnly: anyasDailyAyahWifiOnly(),
     khatmaWird: enabled.notifyKhatmaWird && window.AnyasKhatma && window.AnyasKhatma.reminderPayload ? window.AnyasKhatma.reminderPayload() : [],
     widgetContent: anyasWidgetContent(),
+    hijriAdjustment: Number(localStorage.getItem("anyas_hijri_adjustment") || 0) || 0,
+    theme: (document.documentElement.getAttribute("data-theme") === "dark" || document.documentElement.classList.contains("dark")) ? "dark" : "light",
     enabled,
     prayers,
     city: document.getElementById("prayerHeroCity")?.textContent || localStorage.getItem("anyas_cityName") || "مدينتك",

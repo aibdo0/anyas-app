@@ -416,6 +416,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 getSharedPreferences(ReminderScheduler.PREFS, MODE_PRIVATE).edit().putString("settings", json).apply();
                 PrayerWidgetProvider.updateAll(MainActivity.this);
+                HijriWidgetProvider.updateAll(MainActivity.this);
                 try { DailyAyahAudio.sync(MainActivity.this, new JSONObject(json)); } catch (Exception ignored) { }
                 boolean anyEnabled = false;
                 try {

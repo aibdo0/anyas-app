@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hijriWidgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:background="@drawable/widget_hijri_bg_dark">
+    <ImageView
+        android:id="@+id/hijriWidgetMark"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:src="@drawable/widget_hijri_mark"
+        android:contentDescription="@null" />
+    <TextView
+        android:id="@+id/hijriWidgetDay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="٨ رجب"
+        android:textColor="#F2D58F"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <TextView
+        android:id="@+id/hijriWidgetYear"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="١٤٤٧ هـ"
+        android:textColor="#D4B36F"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+    <TextView
+        android:id="@+id/hijriWidgetGregorian"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center"
+        android:text=""
+        android:textColor="#BCB09A"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <TextView
+        android:id="@+id/hijriWidgetLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="أنياس"
+        android:textColor="#9C8A63"
+        android:textSize="9sp"
+        android:letterSpacing="0.12"
+        android:maxLines="1" />
+</LinearLayout>
