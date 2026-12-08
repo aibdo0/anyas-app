@@ -609,10 +609,9 @@
 
   // القياس لا يصحّ إلا والصفحة معروضة فعلًا: نفعّل الصفحة أولًا ثم نقيس في نفس الإطار قبل الرسم.
   function fitOnFirstPaint() {
-    var run = function () { fitPageFrame(); };
-    var active = document.querySelector("#page-quran.active");
-    if (active) requestAnimationFrame(run);
-    else requestAnimationFrame(function () { requestAnimationFrame(run); });
+    // الصفحة مفعّلة قبل الاستدعاء، فالقياس صحيح الآن: نضبط حجم الخط قبل أول رسم بدل أن نؤجّله إطارًا.
+    if (document.querySelector("#page-quran.active")) { fitPageFrame(); return; }
+    requestAnimationFrame(function () { requestAnimationFrame(function () { fitPageFrame(); }); });
   }
 
   function openPage(pg, keepScroll) {
