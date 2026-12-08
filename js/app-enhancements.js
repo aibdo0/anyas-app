@@ -342,6 +342,19 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       document.querySelectorAll("[data-schedule-view]").forEach(item => item.classList.toggle("active", item === tab));
       loadSchedule(tab.dataset.scheduleView);
     }));
+
+    // الصفحة تُفتح من أكثر من مدخل (عنوان «مواقيت الصلاة»، بطاقة الصلاة، شريط يوم المسلم)،
+    // وبعضها لا يشغّل التحميل، فتظهر «جارٍ تحميل الجدول…» بلا نهاية. نحمّل عند ظهور الصفحة.
+    const schedulePage = document.getElementById("page-prayer-schedule");
+    if (schedulePage) {
+      const ensureScheduleLoaded = () => {
+        if (!schedulePage.classList.contains("active")) return;
+        if (!list.querySelector(".schedule-loading")) return;
+        loadSchedule("tomorrow");
+      };
+      new MutationObserver(ensureScheduleLoaded).observe(schedulePage, { attributes: true, attributeFilter: ["class"] });
+      ensureScheduleLoaded();
+    }
     let latestScheduleRequest = 0;
     let monthShare = null;
     const monthShareButton = byId("shareMonthScheduleButton"), monthShareStatus = byId("shareMonthScheduleStatus");
