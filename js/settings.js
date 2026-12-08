@@ -925,6 +925,16 @@ function checkAdditionalReminders() {
   if (weekday === 0 && withinMinute(1200)) fireOptionalReminder("notifyFastingMonday", "fasting-monday", "صيام الاثنين", "تذكير بصيام يوم الاثنين.", "fastingMondayAudio");
   if (weekday === 6 && withinMinute(1200)) fireOptionalReminder("notifyFastingFisabilillah", "fasting-fisabilillah", "صيام في سبيل الله", "تذكير بالصيام في سبيل الله.", "fastingFisabilillahAudio");
 
+  // رجب: التذكير مساءً كبقية التذكيرات — ليلة أول رجب لصيامه، وليلة ٢٧ ليلة الإسراء والمعراج.
+  const hijriToday = typeof getDisplayedHijriParts === "function" ? getDisplayedHijriParts(now) : null;
+  const hijriTomorrow = typeof getDisplayedHijriParts === "function" ? getDisplayedHijriParts(new Date(now.getTime() + 86400000)) : null;
+  if (hijriTomorrow && Number(hijriTomorrow.month) === 7 && Number(hijriTomorrow.day) === 1 && withinMinute(1200)) {
+    fireOptionalReminder("notifyRajabFasting", "rajab-fasting", "صيام رجب", "غدًا أول رجب، وهو من الأشهر الحرم.");
+  }
+  if (hijriToday && Number(hijriToday.month) === 7 && Number(hijriToday.day) === 26 && withinMinute(1200)) {
+    fireOptionalReminder("notifyRajabNight", "rajab-night", "ليلة ٢٧ رجب", "الليلة ليلة الإسراء والمعراج، وغدًا ٢٧ رجب.");
+  }
+
   if (localStorage.getItem("anyas_notifyRainSunnah") !== "true" || !window.currentLatitude || !window.currentLongitude) return;
   if (window.anyasRainCheckAt && Date.now() < window.anyasRainCheckAt) return;
   window.anyasRainCheckAt = Date.now() + 30 * 60 * 1000;
@@ -1480,6 +1490,8 @@ function setupNotifications() {
     "notifyFastingMonday",
     "notifyFastingFisabilillah",
     "notifyRainSunnah",
+    "notifyRajabFasting",
+    "notifyRajabNight",
     "beforeFajrReminder",
     "notifyWardAwakening",
     "notifyWardMorning",
@@ -1989,7 +2001,7 @@ function anyasWidgetContent() {
 }
 
 // مفاتيح تذكيرات التنبيهات: قائمة واحدة يستخدمها الإرسال إلى أندرويد وتحذير إذن المنبهات الدقيقة.
-const ANYAS_REMINDER_TOGGLE_IDS = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyKhatmaWird", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
+const ANYAS_REMINDER_TOGGLE_IDS = ["notifyPrayerSoon", "notifySunrise", "notifyLastThird", "notifyAyatKursi", "notifyHadith", "notifyDailyAyah", "notifyKhatmaWird", "notifyPrayerLog", "notifyDuha", "notifyBaqiyat", "notifyFastingThursday1", "notifyFastingThursday2", "notifyFastingMonday", "notifyFastingFisabilillah", "notifyRainSunnah", "notifyRajabFasting", "notifyRajabNight", "beforeFajrReminder", "notifyWardAwakening", "notifyWardMorning", "notifyWardGeneral", "notifyWardEvening", "notifyWardSleep", "notifyWardSahar", "notifyFridayKahf", "notifyFridayPrayer", "notifyFridayHour", "notifyFridaySalawat"];
 
 // هل هناك أي تنبيه أو أذان تلقائي مفعّل؟ التحذير من تأخر المنبهات يخصها كلها لا الأذان وحده.
 function anyasAnyReminderEnabled() {
@@ -2231,7 +2243,7 @@ const hijriFormatterCache = new Map();
 // الأشهر الحرم أربعة: محرم، رجب، ذو القعدة، ذو الحجة.
 const SACRED_HIJRI_MONTHS = [1, 7, 11, 12];
 window.anyasHijriSacredMark = function (monthNumber) {
-  return SACRED_HIJRI_MONTHS.indexOf(Number(monthNumber)) >= 0 ? "شهر حر" : "";
+  return SACRED_HIJRI_MONTHS.indexOf(Number(monthNumber)) >= 0 ? "من الأشهر الحرم" : "";
 };
 
 
