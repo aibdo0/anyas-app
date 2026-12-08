@@ -105,7 +105,7 @@
 /* ورقة الآية والبحث */
 .quran-versesheet { height: auto !important; max-height: 60vh; padding-bottom: calc(110px + env(safe-area-inset-bottom)); overflow-y: auto; }
 .quran-verse-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.quran-verse-head h2 { flex: 1; margin: 0; text-align: center; font-size: 18px; color: #2f8f86; }
+.quran-verse-head h2 { flex: 1; margin: 0; text-align: center; font-size: 18px; color: #8a6a3f; }
 .quran-verse-head button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #d8c9a0; border-radius: 14px; background: none; color: #8a6a3f; cursor: pointer; padding: 0; }
 .quran-verse-text { margin: 14px 0 8px; font-family: 'Amiri', serif; font-size: 24px; line-height: 2.1; text-align: center; }
 .quran-verse-note { margin: 4px 0 0; text-align: center; font-size: 13px; opacity: .65; }
@@ -117,7 +117,7 @@
 .quran-searchsheet .quran-list, .quran-favsheet .quran-list { flex: 1; overflow-y: auto; }
 :root[data-theme="dark"] .quran-find-row { border-bottom-color: #44474a; }
 :root[data-theme="dark"] .quran-find-ref, :root[data-theme="dark"] .quran-verse-head button { color: #d1a95f; border-color: #44474a; }
-:root[data-theme="dark"] .quran-verse-head h2 { color: #3fa59b; }
+:root[data-theme="dark"] .quran-verse-head h2 { color: #d1a95f; }
 /* 1.1.25: هدوء الألوان، هيدر مسطح، قائمة موحدة بنمط iOS */
 #page-quran .plain-header { min-height: 0 !important; padding: 12px 15px 14px !important; background: #2f271d !important; background-image: none !important; border: 1px solid rgba(240,215,164,.14) !important; box-shadow: none !important; }
 #page-quran .plain-header::after { display: none !important; }

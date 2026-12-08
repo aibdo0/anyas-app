@@ -373,7 +373,7 @@ function setupNavigation() {
     const backButton = event.target.closest("[data-back-about]");
     if (!backButton) return;
     event.preventDefault();
-    goToPage("about");
+    goToPage(backButton.dataset.returnTo === "more" ? "more" : "about");
   });
 
 }
@@ -461,6 +461,10 @@ function setupQuickActions() {
         const backButton = document.getElementById("qiblaBackButton");
         if (backButton) backButton.dataset.returnTo = "more";
         goToPage("qibla");
+      } else if (destination === "privacy") {
+        const backButton = document.getElementById("privacyBackButton");
+        if (backButton) backButton.dataset.returnTo = button.closest("#page-more") ? "more" : "about";
+        goToPage("privacy");
       } else {
         goToPage(destination);
       }
