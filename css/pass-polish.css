@@ -1,15 +1,15 @@
 /* لمسات نهاية الجولة: تُحمّل آخرًا. */
 
-/* ١) شبكة الأربعين يومًا: عشرة أعمدة كلها داخل البطاقة عند ٣٦٠ */
+/* ١) شبكة الأربعين يومًا: سبعة أعمدة (أسبوع) كلها داخل البطاقة، وكل دائرة ٤٠ بكسل */
 html:root[data-theme] body #fajr40Card .f40-grid {
-  grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 4px !important;
 }
 html:root[data-theme] body #fajr40Card .f40-dot {
   min-width: 0 !important;
   min-height: 0 !important;
   padding: 0 !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   line-height: 1 !important;
 }
 
