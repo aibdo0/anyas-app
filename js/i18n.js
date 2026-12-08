@@ -266,6 +266,8 @@
   window.anyasIsEnglish = () => current === "en";
   // اللغة المستخدمة في تنسيق التواريخ والأوقات: عربية في العربية، وإنجليزية في الإنجليزية.
   window.anyasLocale = () => (current === "en" ? "en-GB" : "ar-EG");
+  // لاحقة السنة الهجرية بلغة الواجهة.
+  window.anyasHijriEra = () => (current === "en" ? "AH" : "هـ");
   window.setAppLanguage = (language, persist = true) => {
     current = language === "en" ? "en" : "ar";
     document.documentElement.lang = current;

@@ -134,7 +134,7 @@
     $("ywGreet").textContent = h >= 4 && h < 12 ? "صباح الخير" : h >= 12 && h < 17 ? "طاب يومك" : "طاب مساؤك";
     var hj = $("hijriDate"), t = hj ? hj.textContent.trim() : "";
     $("ywHijri").textContent = t && t.indexOf("جاري") < 0 ? t : "";
-    try { $("ywGreg").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+    try { $("ywGreg").textContent = new Date().toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
     shownDay = dk();
   }
 
@@ -254,7 +254,8 @@
     var m = String(raw || "").match(/(\d{1,2}):(\d{2})/); if (!m) return "--:--";
     var h = Number(m[1]);
     if (typeof window.getTimeFormat === "function" && window.getTimeFormat() === "24") return two(h) + ":" + m[2];
-    return two(h % 12 || 12) + ":" + m[2] + " " + (h >= 12 ? "م" : "ص");
+    var en = window.anyasIsEnglish && window.anyasIsEnglish();
+    return two(h % 12 || 12) + ":" + m[2] + " " + (h >= 12 ? (en ? "PM" : "م") : (en ? "AM" : "ص"));
   }
   function tick() {
     if (!$("ywNextName")) return;

@@ -422,7 +422,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const heading = document.createElement("div");
       heading.className = "schedule-day-title";
       const primaryDate = document.createElement("strong");
-      primaryDate.textContent = `${toArabic(hijri.day)} ${hijri.monthName} ${toArabic(hijri.year)} هـ`;
+      primaryDate.textContent = `${toArabic(hijri.day)} ${hijri.monthName} ${toArabic(hijri.year)} ` + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ");
       const secondaryDate = document.createElement("span");
       secondaryDate.textContent = date.toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long", day: "numeric", month: "long" });
       heading.append(primaryDate, secondaryDate);
@@ -439,7 +439,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const note = document.createElement("div");
       note.className = "schedule-month-note";
       const title = document.createElement("strong");
-      title.textContent = `${monthName} ${toArabic(monthYear)} هـ`;
+      title.textContent = `${monthName} ${toArabic(monthYear)} ` + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ");
       const hint = document.createElement("span");
       hint.textContent = "التاريخ الميلادي للتوضيح";
       note.append(title, hint);
@@ -491,7 +491,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
         shareRows.push({ d: hijriDay, w: gregorianDate.textContent, fri: dayDate.getDay() === 5, t: prayerKeys.map(key => formatScheduleTime(dayTimings?.[key])) });
       });
       const city = currentCoordinates()?.city || "مدينتك";
-      monthShare = { city, title: `${monthName} ${toArabic(monthYear)} هـ`, heads: prayerKeys.map(k => prayerNames[k]), rows: shareRows, note: (() => { try { return Object.values(getPrayerOffsets()).some(v => parseInt(v, 10)) ? "حسب جدول التطبيق مع تعديلات الدقائق اليدوية" : "حسب جدول التطبيق"; } catch (e) { return "حسب جدول التطبيق"; } })() };
+      monthShare = { city, title: `${monthName} ${toArabic(monthYear)} ` + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ"), heads: prayerKeys.map(k => prayerNames[k]), rows: shareRows, note: (() => { try { return Object.values(getPrayerOffsets()).some(v => parseInt(v, 10)) ? "حسب جدول التطبيق مع تعديلات الدقائق اليدوية" : "حسب جدول التطبيق"; } catch (e) { return "حسب جدول التطبيق"; } })() };
       syncMonthShare();
     }
     function addRow(name, time) {

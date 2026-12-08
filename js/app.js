@@ -308,7 +308,7 @@ function updateDate() {
 
       const monthName = hijri.monthName || String(hijri.month);
       hijriElement.textContent =
-        hijri.day + " " + monthName + " " + hijri.year + " هـ";
+        hijri.day + " " + monthName + " " + hijri.year + " " + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ");
 
     }
 

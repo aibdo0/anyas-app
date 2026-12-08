@@ -2362,7 +2362,7 @@ function updateHijriDate() {
   element.textContent =
     `${hijri.day} ` +
     `${months[hijri.month] || ""} ` +
-    `${hijri.year} هـ`;
+    `${hijri.year} ` + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ");
 
 }
 
