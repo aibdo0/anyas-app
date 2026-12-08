@@ -48,6 +48,14 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Build minified APK (R8)
+        run: gradle --no-daemon -p android assembleRelease
+      - uses: actions/upload-artifact@v5
+        with:
+          name: anyas-android-apk-minified
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Prepare release keystore
         if: ${{ github.ref == 'refs/heads/main' && env.ANYAS_KEYSTORE_BASE64 != '' && env.ANYAS_RELEASE_STORE_PASSWORD != '' && env.ANYAS_RELEASE_KEY_ALIAS != '' && env.ANYAS_RELEASE_KEY_PASSWORD != '' && !contains(github.event.head_commit.message, '[web-only]') }}
         run: echo "$ANYAS_KEYSTORE_BASE64" | base64 --decode > android/anyas-release.jks

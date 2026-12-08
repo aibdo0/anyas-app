@@ -53,8 +53,12 @@ android {
             if (hasDebugSigning) signingConfig signingConfigs.debug
         }
         release {
+            // نسخة مصغّرة للاختبار: تُوقَّع بمفتاح التصحيح نفسه حين لا يوجد مفتاح نشر، فتُثبَّت فوق نسخ التصحيح.
             if (hasReleaseSigning) signingConfig signingConfigs.release
-            minifyEnabled false
+            else if (hasDebugSigning) signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
