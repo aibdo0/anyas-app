@@ -38,3 +38,11 @@ html:root[data-theme] body #page-quran .quran-pills .quran-pill::after {
   transform: translateY(-50%);
   height: 40px;
 }
+
+/* ٤) زر الحفظ في بطاقة الذكر: خلفية فاتحة ثابتة كانت تُظهره أبيض في الوضع الليلي */
+:root[data-theme="dark"] body #page-azkar-detail .zikr-favorite-button,
+:root[data-theme="dark"] body #page-azkar-detail .azkar-favorite-remove {
+  background: #221a11 !important;
+  border-color: rgba(214, 176, 112, .32) !important;
+  color: #d4b36f !important;
+}
