@@ -76,3 +76,7 @@ html:root[data-theme] body #page-settings .audio-volume-scale { margin-top: -6px
 html:root[data-theme] body #page-settings .audio-mute-toggle { min-height: 36px; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 html:root[data-theme] body #page-settings .audio-volume-status { margin: 0; font-size: 11px; }
 html:root[data-theme] body #page-settings .audio-volume-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* بعد إعادة ترتيب الإعدادات: وصف الأقسام الجديدة */
+html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionPanel4"]::before { content: "تذكيرات الصلاة والوقت الهادئ"; }
+html:not([lang="en"]) body #page-settings .settings-section-toggle[aria-controls="settingsSectionReminders"]::before { content: "أذكار الصباح والمساء والصيام والجمعة"; }
