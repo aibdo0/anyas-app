@@ -97,11 +97,22 @@
     REMINDERS.forEach(function (id) {
       var field = document.getElementById(id);
       var row = field && field.closest(".setting-row");
-      if (row && !remindersPanel.contains(row)) remindersPanel.appendChild(row);
+      if (!row) return;
+      // لوحة الموعد التابعة للصف تنتقل معه، وإلا بقيت معلّقة في القسم القديم.
+      var schedule = null;
+      var host = row.parentNode;
+      if (host) schedule = host.querySelector('[data-reminder-schedule-panel="' + id + '"]');
+      if (!remindersPanel.contains(row)) remindersPanel.appendChild(row);
+      if (schedule && !remindersPanel.contains(schedule)) remindersPanel.appendChild(schedule);
     });
     // ما تبقّى من تذكيرات بصيغة أخرى داخل القسم نفسه
     Array.prototype.forEach.call(notifPanel.querySelectorAll("[data-reminder-row], .reminder-row"), function (row) {
       if (!remindersPanel.contains(row)) remindersPanel.appendChild(row);
+    });
+    // أي مجموعة تفرغ صفوفها تُزال، حتى لا يبقى صفّ يُفتح على لا شيء.
+    Array.prototype.forEach.call(notifPanel.querySelectorAll(".notification-settings-group"), function (group) {
+      var content = group.querySelector(".notification-settings-group-content");
+      if (content && !content.querySelector(".setting-row")) group.remove();
     });
 
     notifPanel.parentNode.insertBefore(remindersToggle, notifPanel.nextSibling);

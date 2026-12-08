@@ -597,6 +597,24 @@
     syncToolbar();
   }
 
+  // خط المصحف يجب أن يكون جاهزًا قبل أول رسم، وإلا أُعيد حساب حجم الصفحة بعد ظهوره فتحرّكت الصفحة.
+  function mushafFontReady() {
+    try {
+      if (document.fonts && typeof document.fonts.load === "function") {
+        return document.fonts.load('20px "Amiri Quran"', "بسم الله الرحمن الرحيم").then(function () { return true; }, function () { return false; });
+      }
+    } catch (e) {}
+    return Promise.resolve(false);
+  }
+
+  // القياس لا يصحّ إلا والصفحة معروضة فعلًا: نفعّل الصفحة أولًا ثم نقيس في نفس الإطار قبل الرسم.
+  function fitOnFirstPaint() {
+    var run = function () { fitPageFrame(); };
+    var active = document.querySelector("#page-quran.active");
+    if (active) requestAnimationFrame(run);
+    else requestAnimationFrame(function () { requestAnimationFrame(run); });
+  }
+
   function openPage(pg, keepScroll) {
     if (viewMode() === "scroll") { openStream(pg, keepScroll); return; }
     var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
@@ -607,7 +625,7 @@
     var rd = $("quranReader");
     rd.innerHTML = "";
     rd.appendChild(pageArticle(pg));
-    fitPageFrame();
+    fitOnFirstPaint();
     closeSheet();
     commitPage(pg);
     if (!keepScroll) jumpTo(0);
@@ -814,7 +832,8 @@
     if (!page) return;
     document.querySelectorAll('.nav-item[data-page="quran"]').forEach(function (b) {
       b.addEventListener("click", function () {
-        load().then(function () {
+        if (typeof window.goToPage === "function") window.goToPage("quran");
+        mushafFontReady().then(function () { return load(); }).then(function () {
           var pg = lastPage();
           openPage(pg || 1);
         }).catch(function () {
@@ -997,7 +1016,6 @@
     var qr = $("tasksQuranRow");
     if (qr) qr.addEventListener("click", function () {
       var n = document.querySelector('.nav-item[data-page="quran"]'); if (n) n.click();
-      setTimeout(function () { openPage(lastPage() || 1); }, 60);
     });
     new MutationObserver(function () { if (hifzOn()) document.querySelectorAll(".quran-hifz-shown").forEach(function (e) { e.classList.remove("quran-hifz-shown"); }); }).observe($("quranReader"), { childList: true });
     $("quranBack").addEventListener("click", function () { openSheet(); setSeg("surah"); });

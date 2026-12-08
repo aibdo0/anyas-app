@@ -82,7 +82,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 #anyasWebGate .wg-hint{font-size:13px;color:#9d917c;margin:14px 0 0;line-height:1.7}
 #anyasWebGate .wg-link{font-size:13.5px;color:#d4b36f;text-decoration:underline;text-underline-offset:3px;margin-top:10px}
 </style>
-<link rel="stylesheet" href="css/style.css?v=20260927-2">
+<link rel="stylesheet" href="css/style.css?v=20261208-177">
 <link rel="stylesheet" href="css/home.css?v=20260927-2">
 <link rel="stylesheet" href="css/prayer.css?v=20260927-2">
 <link rel="stylesheet" href="css/azkar.css?v=20261129-6">
@@ -130,20 +130,21 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/more-pro.css?v=20261128-3">
 <link rel="stylesheet" href="css/bottom-clear.css?v=20261129-1">
 <link rel="stylesheet" href="css/quran-reference-look.css?v=3">
-<link rel="stylesheet" href="css/quran-mushaf-v2.css?v=20261208-1">
+<link rel="preload" as="font" type="font/ttf" href="assets/fonts/AmiriQuran-400.ttf" crossorigin>
+<link rel="stylesheet" href="css/quran-mushaf-v2.css?v=20261208-177">
 <link rel="stylesheet" href="css/saved.css?v=2">
 <link rel="stylesheet" href="css/notif-history.css?v=1">
 <link rel="stylesheet" href="css/adhkar-reference-look.css?v=1">
 <link rel="stylesheet" href="css/welcome-pro.css?v=1">
 <link rel="stylesheet" href="css/welcome-v2.css?v=1">
-<link rel="stylesheet" href="css/onboarding-step2.css?v=2">
+<link rel="stylesheet" href="css/onboarding-step2.css?v=20261208-177">
 <link rel="stylesheet" href="css/khatma.css?v=2">
 <link rel="stylesheet" href="css/fajr40.css?v=2">
 <link rel="stylesheet" href="css/anyas-dialog.css?v=2">
 <link rel="stylesheet" href="css/names.css?v=1">
 <link rel="stylesheet" href="css/radio.css?v=2">
 <link rel="stylesheet" href="css/anyas-ui.css?v=20261208-3">
-<link rel="stylesheet" href="css/quran-pageturn.css?v=20261208-1">
+<link rel="stylesheet" href="css/quran-pageturn.css?v=20261208-177">
 <link rel="stylesheet" href="css/azkar-carousel.css?v=1">
 </head>
 <body>
@@ -209,20 +210,38 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
         <figcaption>رواه مسلم</figcaption>
       </figure>
     </section>
-    <section class="first-run-step" data-onboarding-step="2" hidden>
-      <div class="ob-pin" aria-hidden="true"><svg viewBox="0 0 96 96" focusable="false"><defs><linearGradient id="obpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c682"/><stop offset="1" stop-color="#b98a45"/></linearGradient></defs><circle cx="48" cy="48" r="45" fill="none" stroke="url(#obpg)" stroke-width="1" opacity=".5"/><circle cx="48" cy="48" r="35" fill="rgba(196,154,85,.10)" stroke="url(#obpg)" stroke-width="1.2"/><path fill="none" stroke="url(#obpg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" d="M48 71s15-13.2 15-26.5a15 15 0 1 0-30 0C33 57.8 48 71 48 71z"/><circle cx="48" cy="44.5" r="5.2" fill="url(#obpg)"/></svg></div>
-      <span class="first-run-kicker">الخطوة ٢ من ٢</span>
+    <section class="first-run-step ob-city" data-onboarding-step="2" hidden>
+      <div class="ob-city-head">
+        <span class="ob-city-progress" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i></span>
+        <span class="first-run-kicker">الخطوة ٢ من ٢</span>
+      </div>
       <h2 class="first-run-title" id="firstRunCityTitle">اختر مدينتك</h2>
       <p class="first-run-description">تُستخدم مدينتك لحساب مواقيت الصلاة بدقة.</p>
-      <div class="first-run-privacy"><strong>الموقع اختياري</strong><p>لن نطلب إذن الموقع إلا عند اختيار استخدام موقعي الحالي. يمكنك اختيار المدينة يدويًا.</p></div>
-      <p class="first-run-detected" id="firstRunDetectedCity" hidden></p>
-      <div class="first-run-actions">
-        <button class="first-run-primary" type="button" data-onboarding-action="confirm">متابعة</button>
-        <button class="first-run-secondary" type="button" data-onboarding-action="current-location">استخدام موقعي الحالي</button>
-        <button class="first-run-secondary" type="button" data-onboarding-action="choose-city">اختيار مدينة أخرى</button>
-        <button class="first-run-tertiary" type="button" data-onboarding-action="skip">تخطي</button>
+      <button class="ob-city-row is-selected" type="button" id="firstRunCityRow" aria-pressed="true" aria-labelledby="firstRunCityName firstRunCitySub">
+        <span class="ob-city-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" focusable="false">
+            <circle class="obm-ring" cx="22" cy="22" r="20.3" fill="none" stroke-width="1"/>
+            <circle class="obm-ring" cx="22" cy="22" r="14.6" fill="none" stroke-width=".8" opacity=".55"/>
+            <path class="obm-crescent" d="M25.4 11.4a10.5 10.5 0 1 0 6.2 17.8 8.5 8.5 0 1 1-6.2-17.8z"/>
+            <path class="obm-star" d="m31.8 14 .9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/>
+          </svg>
+        </span>
+        <span class="ob-city-copy">
+          <span class="ob-city-name" id="firstRunCityName">القاهرة</span>
+          <span class="ob-city-sub" id="firstRunCitySub">مصر · من المنطقة الزمنية لجهازك</span>
+        </span>
+        <span class="ob-city-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.6 4.6L19 7.6"/></svg></span>
+      </button>
+      <button class="first-run-primary ob-city-primary" type="button" data-onboarding-action="confirm">متابعة</button>
+      <div class="ob-city-links">
+        <button class="ob-city-link" type="button" data-onboarding-action="current-location"><span>استخدم موقعي الحالي</span></button>
+        <button class="ob-city-link" type="button" data-onboarding-action="choose-city"><span>اختيار مدينة أخرى</span></button>
       </div>
-      <p class="first-run-note">يمكنك تغيير المدينة لاحقًا من أعلى مواقيت الصلاة.</p>
+      <p class="ob-city-privacy">لن نطلب إذن الموقع إلا إذا اخترت ذلك.</p>
+      <div class="ob-city-foot">
+        <button class="ob-city-skip" type="button" data-onboarding-action="skip">تخطي الآن</button>
+        <p class="first-run-note">يمكنك تغيير المدينة لاحقًا من أعلى مواقيت الصلاة.</p>
+      </div>
     </section>
   </section>
 </div>
@@ -1281,7 +1300,7 @@ English
 <details class="notification-settings-group" data-notification-settings-group="extra">
   <summary class="notification-settings-summary">
     <span class="notification-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4.5 4.5l2 2"/></svg></span>
-    <span class="notification-settings-copy"><strong>تذكيرات إضافية</strong><small>أذكار متفرقة، الصيام، وسنة المطر</small></span>
+    <span class="notification-settings-copy"><strong>تذكيرات إضافية</strong><small>تسجيل الصلاة وقارئ آية اليوم</small></span>
     <span class="notification-settings-count" data-notification-group-status aria-label="التذكيرات المفعّلة">٠ / ٩</span>
     <span class="notification-settings-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>
   </summary>
@@ -2563,7 +2582,7 @@ type="button"
 <script src="js/settings.js?v=20261208-176"></script>
 <script src="js/settings-audio-sections.js?v=20261208-2"></script>
 <script src="js/worship-sections.js?v=20261208-1"></script>
-<script src="js/settings-groups.js?v=20261208-1"></script>
+<script src="js/settings-groups.js?v=20261208-177"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
 <script src="js/app-enhancements.js?v=20261208-176"></script>
 <script src="js/khatma.js?v=3"></script>
@@ -2578,13 +2597,13 @@ type="button"
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/anyas-dialog.js?v=1"></script>
-<script src="js/quran.js?v=20261208-1"></script>
+<script src="js/quran.js?v=20261208-177"></script>
 <script src="js/page-hydrate.js?v=20261208-3"></script>
 <script src="js/widget-sync.js?v=20261208-1"></script>
 <script src="js/anyas-prompt.js?v=20261208-1"></script>
 <script src="js/adhan-guard.js?v=20261202-2"></script>
 <script src="js/tz-city.js?v=20261201-1"></script>
-<script src="js/app.js?v=20261208-176"></script>
+<script src="js/app.js?v=20261208-177"></script>
 <script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>

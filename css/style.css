@@ -56,7 +56,6 @@ body {
 .page {
     display: none;
     min-height: 100vh;
-    animation: pageFade 0.22s ease;
 }
 
 .page.active {

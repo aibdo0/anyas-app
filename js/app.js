@@ -155,21 +155,38 @@ function setupFirstRunOnboarding() {
     requestAnimationFrame(() => focusable()[0]?.focus());
   };
   const english = () => document.documentElement.lang === "en";
-  const detectedLine = overlay.querySelector("#firstRunDetectedCity");
+  const cityRow = overlay.querySelector("#firstRunCityRow");
+  const cityName = overlay.querySelector("#firstRunCityName");
+  const citySub = overlay.querySelector("#firstRunCitySub");
   const confirmButton = overlay.querySelector('[data-onboarding-action="confirm"]');
   const DEFAULT_CITY = { city: "القاهرة", country: "مصر", latitude: 30.0444, longitude: 31.2357, timezone: "Africa/Cairo" };
   let preselectedCity = null;
+  let cityChosen = true;
+  const setCityChosen = on => {
+    cityChosen = on;
+    if (cityRow) {
+      cityRow.classList.toggle("is-selected", on);
+      cityRow.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    if (confirmButton) {
+      confirmButton.disabled = !on;
+      confirmButton.setAttribute("aria-disabled", on ? "false" : "true");
+    }
+  };
   const renderPreselected = autoDetected => {
     const location = preselectedCity || DEFAULT_CITY;
-    if (detectedLine) {
-      detectedLine.hidden = false;
-      const label = location.country ? (english() ? `${location.city}, ${location.country}` : `${location.city}، ${location.country}`) : location.city;
-      detectedLine.textContent = english()
-        ? (autoDetected ? `Your city: ${label}. Detected from your device time zone, without location permission.` : "We could not detect your city automatically, so we will use Cairo for now.")
-        : (autoDetected ? `مدينتك: ${label}. حددناها من المنطقة الزمنية لجهازك دون إذن الموقع.` : "لم نتعرف على مدينتك تلقائيًا، سنستخدم القاهرة مؤقتًا.");
+    const city = location.city || DEFAULT_CITY.city;
+    const country = location.country || "";
+    if (cityName) cityName.textContent = country ? (english() ? `${city}, ${country}` : `${city}، ${country}`) : city;
+    if (citySub) {
+      citySub.textContent = english()
+        ? (autoDetected ? "from your device time zone" : "We could not detect your city. Tap to choose.")
+        : (autoDetected ? "من المنطقة الزمنية لجهازك" : "لم نتعرف على مدينتك، اضغط للاختيار.");
     }
+    setCityChosen(Boolean(autoDetected));
     if (confirmButton && english()) confirmButton.textContent = "Continue";
   };
+  cityRow?.addEventListener("click", () => setCityChosen(!cityChosen));
   try {
     fetch("data/places-index.json?v=20261128-1")
       .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
@@ -219,6 +236,7 @@ function setupFirstRunOnboarding() {
           goToPage("city-picker");
           break;
         case "confirm": {
+          if (!cityChosen) return;
           const location = preselectedCity || DEFAULT_CITY;
           const safeLocation = { latitude: Number(location.latitude), longitude: Number(location.longitude), city: location.city || DEFAULT_CITY.city, country: location.country || "" };
           if (location.timezone) safeLocation.timezone = location.timezone;

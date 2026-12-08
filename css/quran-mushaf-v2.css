@@ -1,6 +1,6 @@
 /* Quran reader v2: one continuous paper colour from the top to the bottom nav, compact mushaf-like lines in Amiri Quran (SIL OFL).
    Text, ayah order, end marks and tajweed colours are untouched; only layout, font and background change. */
-@font-face { font-family: 'Amiri Quran'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/AmiriQuran-400.ttf') format('truetype'); }
+@font-face { font-family: 'Amiri Quran'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/fonts/AmiriQuran-400.ttf') format('truetype'); }
 html:root[data-theme] body:has(#page-quran.active) { background: #f5eedc !important; }
 html:root[data-theme="dark"] body:has(#page-quran.active) { background: #17110a !important; }
 html:root[data-theme] body #page-quran.active { background: #f5eedc !important; min-height: 100dvh; }
