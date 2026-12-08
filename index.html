@@ -82,7 +82,7 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 #anyasWebGate .wg-hint{font-size:13px;color:#9d917c;margin:14px 0 0;line-height:1.7}
 #anyasWebGate .wg-link{font-size:13.5px;color:#d4b36f;text-decoration:underline;text-underline-offset:3px;margin-top:10px}
 </style>
-<link rel="stylesheet" href="css/style.css?v=20261208-181">
+<link rel="stylesheet" href="css/style.css?v=20261208-182">
 <link rel="stylesheet" href="css/home.css?v=20260927-2">
 <link rel="stylesheet" href="css/prayer.css?v=20260927-2">
 <link rel="stylesheet" href="css/azkar.css?v=20261129-6">
@@ -131,21 +131,22 @@ html.web-gate #anyasWebGate{display:flex!important;position:fixed;inset:0;z-inde
 <link rel="stylesheet" href="css/bottom-clear.css?v=20261129-1">
 <link rel="stylesheet" href="css/quran-reference-look.css?v=3">
 <link rel="preload" as="font" type="font/ttf" href="assets/fonts/AmiriQuran-400.ttf" crossorigin>
-<link rel="stylesheet" href="css/quran-mushaf-v2.css?v=20261208-181">
+<link rel="stylesheet" href="css/quran-mushaf-v2.css?v=20261208-182">
 <link rel="stylesheet" href="css/saved.css?v=2">
 <link rel="stylesheet" href="css/notif-history.css?v=1">
 <link rel="stylesheet" href="css/adhkar-reference-look.css?v=1">
 <link rel="stylesheet" href="css/welcome-pro.css?v=1">
 <link rel="stylesheet" href="css/welcome-v2.css?v=1">
-<link rel="stylesheet" href="css/onboarding-step2.css?v=20261208-181">
+<link rel="stylesheet" href="css/onboarding-step2.css?v=20261208-182">
 <link rel="stylesheet" href="css/khatma.css?v=2">
 <link rel="stylesheet" href="css/fajr40.css?v=2">
 <link rel="stylesheet" href="css/anyas-dialog.css?v=2">
 <link rel="stylesheet" href="css/names.css?v=1">
 <link rel="stylesheet" href="css/radio.css?v=2">
 <link rel="stylesheet" href="css/anyas-ui.css?v=20261208-3">
-<link rel="stylesheet" href="css/quran-pageturn.css?v=20261208-181">
+<link rel="stylesheet" href="css/quran-pageturn.css?v=20261208-182">
 <link rel="stylesheet" href="css/azkar-carousel.css?v=1">
+<link rel="stylesheet" href="css/settings-rows.css?v=20261208-1">
 </head>
 <body>
 <div id="anyasWebGate" role="dialog" aria-modal="true" aria-labelledby="anyasWebGateTitle" dir="rtl">
@@ -1306,12 +1307,12 @@ English
   </summary>
   <div class="notification-settings-group-content">
 
-<div class="setting-row"><div class="setting-info"><div class="setting-title">تذكير تسجيل الصلاة</div><div class="setting-description">إشعار بعد انتهاء وقت كل صلاة يسأل: هل تريد تسجيل صلاتك؟ (يعمل على أندرويد، ومغلق افتراضيًا)</div></div><label class="switch"><input id="notifyPrayerLog" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
+<div class="setting-row"><div class="setting-info"><div class="setting-title">تذكير تسجيل الصلاة</div><div class="setting-description">بعد انتهاء وقت كل صلاة: هل تريد تسجيل صلاتك؟ (أندرويد)</div></div><label class="switch"><input id="notifyPrayerLog" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">آية اليوم</div><div class="setting-description">إشعار يومي ٨:٠٠ صباحًا بآية اليوم مع تفسيرها الميسر</div></div><label class="switch"><input id="notifyDailyAyah" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">وقت إشعار آية اليوم</div><div class="setting-description">الوقت اليومي الذي يصل فيه الإشعار (افتراضيًا ٨:٠٠ صباحًا)</div></div><input id="dailyAyahTime" class="select-control" type="time" value="08:00" aria-label="وقت إشعار آية اليوم"></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">قارئ آية اليوم</div><div class="setting-description">تُنزَّل تلاوة الآية على جهازك مسبقًا ليُسمع الإشعار بها. «بلا تلاوة» يبقي صوت الإشعار الافتراضي.</div></div><select id="dailyAyahReciter" class="select-control" aria-label="قارئ آية اليوم"></select></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">تنزيل التلاوة على الواي فاي فقط</div><div class="setting-description">يمنع تنزيل صوت التلاوة على بيانات الموبايل (نحو ٢–٨ م.ب للشهر حسب القارئ)</div></div><label class="switch"><input id="dailyAyahWifiOnly" type="checkbox" checked><span class="switch-track"></span><span class="switch-knob"></span></label></div>
-<div class="setting-row"><div class="setting-info"><div class="setting-title">ورد الختمة</div><div class="setting-description">إشعار يومي ٨:٠٠ مساءً بورد اليوم من خطة الختمة التي بدأتها (يعمل على أندرويد، ومغلق افتراضيًا، ولا يصل إلا مع وجود خطة)</div></div><label class="switch"><input id="notifyKhatmaWird" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
+<div class="setting-row"><div class="setting-info"><div class="setting-title">ورد الختمة</div><div class="setting-description">إشعار يومي ٨:٠٠ م بورد اليوم من خطة الختمة التي بدأتها (أندرويد)</div></div><label class="switch"><input id="notifyKhatmaWird" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">حديث اليوم</div><div class="setting-description">تذكير يومي بحديث اليوم — ١٢:٣٠ ظهرًا</div></div><label class="switch"><input id="notifyHadith" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">صلاة الضحى</div><div class="setting-description">تذكير بصلاة الضحى بعد الشروق</div></div><label class="switch"><input id="notifyDuha" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
 <div class="setting-row"><div class="setting-info"><div class="setting-title">الصلاة على النبي ﷺ</div><div class="setting-description">تذكيران يوميًا في أوقات متباعدة</div></div><label class="switch"><input id="notifySalawat" type="checkbox"><span class="switch-track"></span><span class="switch-knob"></span></label></div>
@@ -2020,7 +2021,7 @@ data-audio="fajrAudio"
 <div class="setting-row">
 <div class="setting-info">
 <div class="setting-title">إظهار شاشة الأذان</div>
-<div class="setting-description">شاشة هادئة عند الأذان مع زر إيقاف الصوت. تبقى الإشعار حتى تضغط «تم». الافتراضي: مغلق</div>
+<div class="setting-description">شاشة هادئة عند الأذان مع زر إيقاف الصوت حتى تضغط «تم»</div>
 </div>
 <label class="switch">
 <input id="adhanScreen" type="checkbox">
@@ -2673,7 +2674,7 @@ type="button"
 <script src="js/settings.js?v=20261208-176"></script>
 <script src="js/settings-audio-sections.js?v=20261208-2"></script>
 <script src="js/worship-sections.js?v=20261208-1"></script>
-<script src="js/settings-groups.js?v=20261208-181"></script>
+<script src="js/settings-groups.js?v=20261208-182"></script>
 <script src="js/qibla.js?v=20261008-1"></script>
 <script src="js/app-enhancements.js?v=20261208-176"></script>
 <script src="js/khatma.js?v=3"></script>
@@ -2688,13 +2689,13 @@ type="button"
 <script src="js/home-extras.js?v=20261124-1"></script>
 <script src="js/share-image.js?v=20261129-4"></script>
 <script src="js/anyas-dialog.js?v=1"></script>
-<script src="js/quran.js?v=20261208-181"></script>
+<script src="js/quran.js?v=20261208-182"></script>
 <script src="js/page-hydrate.js?v=20261208-3"></script>
 <script src="js/widget-sync.js?v=20261208-1"></script>
 <script src="js/anyas-prompt.js?v=20261208-1"></script>
 <script src="js/adhan-guard.js?v=20261202-2"></script>
 <script src="js/tz-city.js?v=20261201-1"></script>
-<script src="js/app.js?v=20261208-181"></script>
+<script src="js/app.js?v=20261208-182"></script>
 <script src="js/about.js?v=20261130-1"></script>
 <script src="js/home-hero.js?v=20261128-3"></script>
 <script>
