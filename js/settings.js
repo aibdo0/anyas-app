@@ -532,7 +532,8 @@ function setupAudioLibrary() {
   const audioGroups = Array.from(document.querySelectorAll(".audio-library-group"));
   audioGroups.forEach(group => group.addEventListener("toggle", () => {
     if (!group.open) return;
-    audioGroups.forEach(other => { if (other !== group) other.open = false; });
+    if (group.hasAttribute("data-independent")) return; // أقسام صفحة الأصوات الثلاثة تُفتح مستقلة
+    audioGroups.forEach(other => { if (other !== group && !other.hasAttribute("data-independent")) other.open = false; });
   }));
 
   document.querySelectorAll("[data-audio-upload]").forEach(input => {

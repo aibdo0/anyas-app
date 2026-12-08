@@ -93,8 +93,9 @@ html:root body .quran-sheet .quran-views#quranView { display: grid !important; g
 
 /* قائمة الاختيار داخل التطبيق بدل قائمة النظام */
 .pick-wrap { position: relative; display: inline-block; max-width: 100%; }
+.setting-info .pick-wrap { margin-top: 6px; }
 .pick-wrap > select { position: absolute !important; inset-inline-start: 0; top: 0; width: 100%; height: 100%; opacity: 0 !important; pointer-events: none !important; }
-.pick-btn { min-width: 120px; max-width: 100%; height: 42px; padding: 0 34px 0 14px; border: 1px solid var(--line, #ebe3d5); border-radius: 12px; background: var(--surface-soft, #f1ede3); color: var(--ink, #373128); font: inherit; font-size: 14px; font-weight: 700; text-align: right; cursor: pointer; position: relative; }
+.pick-btn { min-width: 120px; max-width: 100%; height: 42px; padding-block: 0; padding-inline: 14px 34px; border: 1px solid var(--line, #ebe3d5); border-radius: 12px; background: var(--surface-soft, #f1ede3); color: var(--ink, #373128); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: right; cursor: pointer; position: relative; }
 .pick-btn::after { content: ""; position: absolute; inset-inline-end: 12px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 2px solid var(--gold-dark, #80653b); border-bottom: 2px solid var(--gold-dark, #80653b); transform: rotate(45deg); }
 .tp-options { max-height: 320px; overflow-y: auto; display: grid; gap: 6px; margin-bottom: 12px; }
 .tp-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 13px 14px; border: 1px solid var(--line, #ebe3d5); border-radius: 14px; background: var(--surface, #fff); color: var(--ink, #373128); font: inherit; font-size: 15px; text-align: right; cursor: pointer; }
@@ -164,4 +165,13 @@ html:root[data-theme] body #page-home { padding-bottom: calc(var(--nav-height, 7
 html:root[data-theme] body .page { padding-bottom: calc(var(--nav-height, 76px) + 44px + env(safe-area-inset-bottom, 0px)) !important; }
 html:root[data-theme] body #page-quran:has(#quranReader .quran-page:not(.quran-verses)) { padding-bottom: 0 !important; }
 /* القبلة مش جوه .page فما كانتش بتاخد الهامش الموحّد، وآخر فقرة كانت بتقع تحت الشريط. */
-html:root[data-theme] body #page-qibla { padding-bottom: calc(var(--nav-height, 76px) + 44px + env(safe-area-inset-bottom, 0px)) !important; }
+html:root[data-theme] body #page-qibla { padding-bottom: calc(var(--nav-height, 76px) + 44px + env(safe-area-inset-bottom, 0px)) !important; }/* صفحة الأصوات: ثلاثة أقسام واضحة + مؤشر الصف الذي يُشغَّل الآن. */
+html:root[data-theme] body .audio-library-group > .audio-library-summary strong { font-size: 16px; }
+html:root[data-theme] body .audio-library-group.audio-row-playing-host { border-color: rgba(196,154,85,.6); }
+html:root[data-theme] body .setting-row.audio-row-playing,
+html:root[data-theme] body .muezzin-card.audio-row-playing {
+  border-color: rgba(196,154,85,.85) !important;
+  background: rgba(196,154,85,.12) !important;
+  box-shadow: inset 3px 0 0 var(--gold, #c49a55);
+}
+html:root[data-theme] body .audio-row-playing .preview-button { background: linear-gradient(135deg,#8a6a3f,#c49a55); color: #1b120a; border-color: transparent; }
