@@ -26,3 +26,49 @@ html:root[data-theme] body #page-quran #quranReader .quran-page.quran-open .qura
 html:root[data-theme] body #page-quran #quranReader .quran-page.quran-open .quran-text { margin-top: clamp(6px, 2vh, 18px); }
 /* الصفحة تنتهي عند شريط التنقل بالضبط، فلا تمرير للصفحة كاملة. */
 html:root[data-theme] body #page-quran:has(#quranReader .quran-page:not(.quran-verses)) { padding-bottom: 0 !important; }
+
+/* لوحة صفحة المصحف: العلامات ورقم الصفحة من كريمي وذهبي التطبيق، لا فيروزي. */
+html:root[data-theme] body #page-quran .quran-end {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23f0e2c4' stroke='%23b08a4f' stroke-width='1.1'%3E%3Ccircle cx='33.00' cy='20.00' r='6.2'/%3E%3Ccircle cx='31.26' cy='26.50' r='6.2'/%3E%3Ccircle cx='26.50' cy='31.26' r='6.2'/%3E%3Ccircle cx='20.00' cy='33.00' r='6.2'/%3E%3Ccircle cx='13.50' cy='31.26' r='6.2'/%3E%3Ccircle cx='8.74' cy='26.50' r='6.2'/%3E%3Ccircle cx='7.00' cy='20.00' r='6.2'/%3E%3Ccircle cx='8.74' cy='13.50' r='6.2'/%3E%3Ccircle cx='13.50' cy='8.74' r='6.2'/%3E%3Ccircle cx='20.00' cy='7.00' r='6.2'/%3E%3Ccircle cx='26.50' cy='8.74' r='6.2'/%3E%3Ccircle cx='31.26' cy='13.50' r='6.2'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='14' fill='%23f6ecd5'/%3E%3Ccircle cx='20' cy='20' r='12.2' fill='none' stroke='%23b08a4f' stroke-width='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat !important;
+  color: #6b4e22 !important;
+  font-weight: 700 !important;
+}
+html:root[data-theme="dark"] body #page-quran .quran-end {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%232a2418' stroke='%23b08a4f' stroke-width='1.1'%3E%3Ccircle cx='33.00' cy='20.00' r='6.2'/%3E%3Ccircle cx='31.26' cy='26.50' r='6.2'/%3E%3Ccircle cx='26.50' cy='31.26' r='6.2'/%3E%3Ccircle cx='20.00' cy='33.00' r='6.2'/%3E%3Ccircle cx='13.50' cy='31.26' r='6.2'/%3E%3Ccircle cx='8.74' cy='26.50' r='6.2'/%3E%3Ccircle cx='7.00' cy='20.00' r='6.2'/%3E%3Ccircle cx='8.74' cy='13.50' r='6.2'/%3E%3Ccircle cx='13.50' cy='8.74' r='6.2'/%3E%3Ccircle cx='20.00' cy='7.00' r='6.2'/%3E%3Ccircle cx='26.50' cy='8.74' r='6.2'/%3E%3Ccircle cx='31.26' cy='13.50' r='6.2'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='14' fill='%23211b12'/%3E%3Ccircle cx='20' cy='20' r='12.2' fill='none' stroke='%23b08a4f' stroke-width='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat !important;
+  color: #e3bf84 !important;
+}
+/* شرائح السورة والجزء: عنوان لا زر */
+html:root[data-theme] body #page-quran .quran-pills {
+  padding: 0 6px 7px !important;
+  border-bottom: 1px solid rgba(176, 138, 79, .28) !important;
+  margin: 0 4px 10px !important;
+  gap: 10px !important;
+}
+html:root[data-theme] body #page-quran .quran-pill {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  color: #7a6a45 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em !important;
+}
+html:root[data-theme="dark"] body #page-quran .quran-pill { color: #cfae74 !important; }
+/* رقم الصفحة يلتصق بآخر سطر بدل أن يُدفع إلى أسفل الإطار فيتكوّن فراغ */
+html:root[data-theme] body #page-quran #quranReader .quran-page:not(.quran-verses) > .quran-pageno {
+  margin-top: 12px !important;
+  display: flex;
+  justify-content: center;
+}
+html:root[data-theme] body #page-quran .quran-pageno span {
+  background: none !important;
+  border: 1px solid rgba(176, 138, 79, .3) !important;
+  border-radius: 99px !important;
+  color: #7a6a45 !important;
+  font-size: 11.5px !important;
+  padding: 3px 14px !important;
+}
+html:root[data-theme="dark"] body #page-quran .quran-pageno span { color: #cfae74 !important; border-color: rgba(176, 138, 79, .38) !important; }
