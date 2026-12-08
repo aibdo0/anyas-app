@@ -826,12 +826,12 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const bounded = Math.min(1, Math.max(0, a));
       return 6371000 * 2 * Math.atan2(Math.sqrt(bounded), Math.sqrt(1 - bounded));
     };
-    const fetchOverpass = async query => {
+    const fetchOverpass = async (query, timeoutMs = 12000) => {
       let lastError;
       for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
         try {
           const controller = new AbortController();
-          const timer = window.setTimeout(() => controller.abort(), 12000);
+          const timer = window.setTimeout(() => controller.abort(), timeoutMs);
           let response;
           try { response = await fetch(endpoint, { method: "POST", body: query, signal: controller.signal }); }
           finally { window.clearTimeout(timer); }
@@ -845,9 +845,13 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
     };
     try {
       let candidates = [];
+      // مهلة كلية للبحث: لا تترك الشاشة تدور بلا نهاية حتى لو تعطّلت خدمة الخرائط.
+      const searchDeadline = Date.now() + 12000;
       for (const radius of [5000, 15000, 30000]) {
+        const remaining = searchDeadline - Date.now();
+        if (remaining < 900) throw new Error("انتهت مهلة البحث عن المساجد");
         const query = `[out:json][timeout:25];(nwr[amenity=mosque](around:${radius},${latitude},${longitude});nwr[amenity=place_of_worship][religion=muslim](around:${radius},${latitude},${longitude});nwr[amenity=place_of_worship][religion=islam](around:${radius},${latitude},${longitude});nwr[building=mosque](around:${radius},${latitude},${longitude}););out center tags;`;
-        const data = await fetchOverpass(query);
+        const data = await fetchOverpass(query, remaining);
         candidates = (data.elements || []).filter(isMosque);
         if (candidates.length) break;
       }
@@ -928,6 +932,18 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
 
   document.addEventListener("DOMContentLoaded", () => {
     initGreeting(); initOfflineMode(); initCityPicker(); initPrayerSchedule(); initPrayerShare(); initNotificationsList();
+    // صفحة المساجد تُفتح من أكثر من مكان؛ لا نترك نصّ «جارٍ البحث» ثابتًا إن لم يبدأ البحث.
+    const mosquesPage = document.getElementById("page-mosques");
+    if (mosquesPage && window.MutationObserver) {
+      let mosqueSearchStarted = false;
+      const startMosqueSearch = () => {
+        if (mosqueSearchStarted || !mosquesPage.classList.contains("active")) return;
+        mosqueSearchStarted = true;
+        openMosqueDirectory();
+      };
+      new MutationObserver(startMosqueSearch).observe(mosquesPage, { attributes: true, attributeFilter: ["class"] });
+      startMosqueSearch();
+    }
     byId("refreshMosquesButton")?.addEventListener("click", () => {
       const list = byId("mosquesList");
       const en = document.documentElement.lang === "en";

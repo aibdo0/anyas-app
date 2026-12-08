@@ -77,6 +77,14 @@ function getDirectionName(degree) {
   return "شمال غربي";
 }
 
+// اتجاه مقروء من الأرقام وحدها، يُستخدم حين لا تتوفر بوصلة حيّة على الجهاز.
+function bearingSentence() {
+  if (qiblaBearing === null) return "";
+  const rounded = Math.round(qiblaBearing);
+  const where = qiblaPlace ? ` من ${qiblaPlace}` : " من موقعك";
+  return `القبلة على ${rounded}° تقريبًا، ${getDirectionName(qiblaBearing)}${where}.`;
+}
+
 // تحديث معلومات القبلة
 function updateQiblaInfo() {
   const degreeElement = document.getElementById("qiblaDegree");
@@ -93,6 +101,12 @@ function updateQiblaInfo() {
   if (directionElement) {
     directionElement.textContent =
       `${qiblaPlace ? `من ${qiblaPlace}: ` : "اتجاه القبلة: "}${getDirectionName(qiblaBearing)}`;
+  }
+  // لا نترك الحالة تبدو كأن البوصلة تُجهَّز إلى الأبد: الدرجة والاتجاه محسوبان من الموقع.
+  const statusElement = document.getElementById("qiblaStatus");
+  if (statusElement && !orientationStarted && !orientationDataReceived) {
+    const plain = bearingSentence();
+    if (plain && statusElement.textContent !== plain) statusElement.textContent = plain;
   }
   const distanceElement = document.getElementById("qiblaDistance");
   if (distanceElement && qiblaOrigin) {
@@ -254,7 +268,7 @@ function getHeading(event) {
     const status = document.getElementById("qiblaStatus");
     const message = document.getElementById("qiblaMessage");
     if (status) status.textContent = "مستشعر الشمال غير متاح";
-    if (message) message.textContent = "المتصفح لم يوفّر اتجاهًا مطلقًا للبوصلة. اسمح بحساس الاتجاه أو استخدم متصفحًا يدعم البوصلة.";
+    if (message) message.textContent = `البوصلة الحيّة غير متاحة على هذا الجهاز. ${bearingSentence()} استخدم الدرجة والاتجاه أعلاه، وإرشادات المعايرة إن أردت تشغيل البوصلة.`;
   }
 }
 
@@ -275,7 +289,7 @@ function activateOrientation() {
     const status = document.getElementById("qiblaStatus");
     const message = document.getElementById("qiblaMessage");
     if (status) status.textContent = "مستشعر الشمال غير متاح";
-    if (message) message.textContent = "المتصفح لم يوفّر اتجاهًا مطلقًا للبوصلة. اسمح بحساس الاتجاه أو استخدم متصفحًا يدعم البوصلة.";
+    if (message) message.textContent = `البوصلة الحيّة غير متاحة على هذا الجهاز. ${bearingSentence()} استخدم الدرجة والاتجاه أعلاه، وإرشادات المعايرة إن أردت تشغيل البوصلة.`;
   }, 3500);
 
   orientationStarted = true;
@@ -340,7 +354,7 @@ async function startOrientation() {
 
         if (message) {
           message.textContent =
-            "يجب السماح باستخدام مستشعر اتجاه الجهاز.";
+            `البوصلة الحيّة غير متاحة على هذا الجهاز. ${bearingSentence()} يمكنك الاعتماد على الدرجة والاتجاه أعلاه، أو السماح بمستشعر الاتجاه من إعدادات المتصفح.`;
         }
       }
     } else {
@@ -358,7 +372,7 @@ async function startOrientation() {
 
     if (message) {
       message.textContent =
-        "تعذر تشغيل البوصلة على هذا الجهاز.";
+        `تعذر تشغيل البوصلة على هذا الجهاز. ${bearingSentence()}`;
     }
   }
 }
