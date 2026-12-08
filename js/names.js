@@ -55,6 +55,7 @@
       host.dataset.done = "1";
     }, function () { host.textContent = "تعذّر تحميل نص القرآن. افتح التطبيق مرة أخرى."; });
   }
+  api.render = render;
   document.addEventListener("click", function (e) {
     var b = e.target.closest('[data-more-go="names"]');
     if (b) render();
