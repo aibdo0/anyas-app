@@ -842,7 +842,7 @@
     });
     ["quranBackdrop", "quranToolbar"].concat(SHEETS).forEach(function (id) { document.body.appendChild($(id)); });
     document.querySelectorAll(".nav-item").forEach(function (n) { n.addEventListener("click", function () { closeSheet(); $("quranToolbar").hidden = true; }); });
-    var lpTimer = null, lpFired = false, suppressClick = false;
+    var lpTimer = null, lpFired = false, suppressClick = false, justSelected = false;
     function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
     function lpStart(e) {
       var v = e.target.closest && e.target.closest(".quran-ayah");
@@ -853,6 +853,9 @@
         lpTimer = null;
         lpFired = true;
         selectVerse(Number(v.dataset.s), Number(v.dataset.a));
+        // الضغط المطوّل يفتح بطاقة الآية، ثم يأتي نقرة الإفلات فتغلقها فورًا؛ نبتلع تلك النقرة.
+        justSelected = true;
+        setTimeout(function () { justSelected = false; }, 500);
         var t = $("quranTafsir");
         if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" });
       }, 480);
@@ -1028,6 +1031,7 @@
     }, true);
     $("quranBackdrop").addEventListener("click", closeSheet);
     document.addEventListener("click", function (e) {
+      if (justSelected) { justSelected = false; return; }
       var open = ["quranVerseSheet", "quranTafsirSheet", "quranSavedSheet", "quranNotesSheet", "quranFavSheet", "quranSettings"].filter(function (id) { return $(id) && !$(id).hidden; });
       if (!open.length) return;
       if (e.target.closest(".quran-sheet") || e.target.closest("#quranToolbar")) return;
