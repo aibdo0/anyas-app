@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Build;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 import org.json.JSONObject;
@@ -40,6 +41,11 @@ public class HijriWidgetProvider extends AppWidgetProvider {
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) update(context, manager, id);
         scheduleMidnight(context);
+    }
+
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle newOptions) {
+        // المقاس يتغير بين 4x2 و4x1: نختار التخطيط المناسب لعرض التاريخ بلا قص.
+        update(context, manager, id);
     }
 
     @Override public void onEnabled(Context context) {
@@ -93,7 +99,15 @@ public class HijriWidgetProvider extends AppWidgetProvider {
             pushedGregorian = root.optString("gregorianText", "");
         } catch (Exception ignored) { }
 
-        int layout = dark ? R.layout.widget_hijri_dark : R.layout.widget_hijri;
+        int minHeight = 0;
+        try {
+            Bundle options = manager.getAppWidgetOptions(id);
+            if (options != null) minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+        } catch (Exception ignored) { }
+        boolean compact = minHeight > 0 && minHeight < 110;
+        int layout;
+        if (compact) layout = dark ? R.layout.widget_hijri_compact_dark : R.layout.widget_hijri_compact;
+        else layout = dark ? R.layout.widget_hijri_wide_dark : R.layout.widget_hijri_wide;
         RemoteViews views = new RemoteViews(context.getPackageName(), layout);
 
         Calendar now = Calendar.getInstance();

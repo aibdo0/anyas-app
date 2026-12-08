@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hijriWidgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:layoutDirection="rtl"
+    android:gravity="center_vertical"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:background="@drawable/widget_hijri_bg_dark">
+    <ImageView
+        android:id="@+id/hijriWidgetMark"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:src="@drawable/widget_hijri_mark"
+        android:contentDescription="@null" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/hijriWidgetDay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="٢٨ جمادى الآخرة"
+            android:textColor="#F6EEDC"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+        <TextView
+            android:id="@+id/hijriWidgetYear"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="١٤٤٨ هـ"
+            android:textColor="#D4B36F"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+    </LinearLayout>
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_weight="1" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="end">
+        <TextView
+            android:id="@+id/hijriWidgetGregorian"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#C9BDA4"
+            android:textSize="16sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+        <TextView
+            android:id="@+id/hijriWidgetLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="أنياس"
+            android:textColor="#C49A55"
+            android:textSize="11sp"
+            android:letterSpacing="0.14"
+            android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>
