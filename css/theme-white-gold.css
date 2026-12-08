@@ -1852,3 +1852,10 @@ html[lang="en"] .prayer-time, html[lang="en"] .prayer-value { direction: ltr; }
 .about-donate-number { font-size: 18px; font-weight: 800; letter-spacing: .5px; color: var(--ink); direction: ltr; }
 .about-donate-copy { border: 1px solid var(--gold); border-radius: 12px; padding: 8px 14px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .about-donate-copy:hover { background: var(--gold); color: #2a1d08; }
+
+/* حلقة المسبحة في الوضع الفاتح: حدّ أوضح قليلًا مع الحفاظ على نفس الذهبي */
+:root:not([data-theme="dark"]) #page-tasbeeh .tasbeeh-counter { border: 2px solid #b48f4c !important; box-shadow: inset 0 0 0 9px var(--surface), 0 0 0 1px rgba(180, 143, 76, .35), 0 9px 22px rgba(62, 52, 34, .12); }
+:root:not([data-theme="dark"]) .azkar-empty-hint { margin: 4px 0 18px; padding: 18px; border: 1px dashed rgba(180, 143, 76, .55); border-radius: 16px; background: var(--surface); color: var(--ink-soft, #6b6252); text-align: center; }
+.azkar-empty-hint p { margin: 0 0 12px; font-size: 14px; line-height: 1.9; }
+:root[data-theme="dark"] .azkar-empty-hint { margin: 4px 0 18px; padding: 18px; border: 1px dashed rgba(212, 179, 111, .45); border-radius: 16px; background: rgba(30, 30, 34, .72); color: #c8bda6; text-align: center; }
+:root[data-theme="dark"] .azkar-empty-hint p { margin: 0 0 12px; font-size: 14px; line-height: 1.9; }

@@ -40,7 +40,27 @@
     if (window.AnyasNames && typeof window.AnyasNames.render === "function") window.AnyasNames.render();
   }
 
-  function run() { hydrateQuran(); hydrateNames(); }
+  // ---------- تفاصيل الأذكار ----------
+  function hydrateAzkarDetail() {
+    var list = document.getElementById("azkarList");
+    if (!list || !isActive("page-azkar-detail")) return;
+    var hint = document.getElementById("azkarEmptyHint");
+    if (list.children.length) { if (hint) hint.remove(); return; }
+    if (hint) return;
+    hint = document.createElement("div");
+    hint.id = "azkarEmptyHint";
+    hint.className = "azkar-empty-hint";
+    hint.innerHTML = '<p>لم تُختر بعد قسم من الأذكار. اختر قسمًا لتظهر أذكاره هنا.</p>' +
+      '<button type="button" class="secondary-action" id="azkarEmptyHintBack">اختر قسمًا من الأذكار</button>';
+    var section = list.parentElement;
+    if (section) section.insertBefore(hint, list);
+    var back = hint.querySelector("#azkarEmptyHintBack");
+    if (back) back.addEventListener("click", function () {
+      if (typeof window.goToPage === "function") window.goToPage("azkar");
+    });
+  }
+
+  function run() { hydrateQuran(); hydrateNames(); hydrateAzkarDetail(); }
 
   function watch(id) {
     var page = document.getElementById(id);
@@ -48,10 +68,23 @@
     new MutationObserver(run).observe(page, { attributes: true, attributeFilter: ["class"] });
   }
 
+  // تحميل نص القرآن مسبقًا في وقت الخمول حتى تُفتح الصفحات فورًا بلا وميض فراغ.
+  function prefetchQuran() {
+    if (window.ANIAS_QURAN || window.__anyasQuranPrefetch) return;
+    window.__anyasQuranPrefetch = "1";
+    var s = document.createElement("script");
+    s.src = "data/quran-full.js";
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
   function init() {
     watch("page-quran");
     watch("page-names");
+    watch("page-azkar-detail");
     run();
+    if (window.requestIdleCallback) requestIdleCallback(prefetchQuran, { timeout: 4000 });
+    else setTimeout(prefetchQuran, 2500);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
