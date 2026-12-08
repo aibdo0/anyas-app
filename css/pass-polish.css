@@ -1,0 +1,40 @@
+/* لمسات نهاية الجولة: تُحمّل آخرًا. */
+
+/* ١) شبكة الأربعين يومًا: عشرة أعمدة كلها داخل البطاقة عند ٣٦٠ */
+html:root[data-theme] body #fajr40Card .f40-grid {
+  grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+html:root[data-theme] body #fajr40Card .f40-dot {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  font-size: 10.5px !important;
+  line-height: 1 !important;
+}
+
+/* ٢) بطاقة الذكر: ارتفاعها على قدر النص، بلا قصّ ولا فراغ كبير */
+html:root[data-theme] body #page-azkar-detail #azkarList.azkar-pager-list {
+  align-items: flex-start !important;
+  padding-bottom: 6px !important;
+}
+html:root[data-theme] body #page-azkar-detail #azkarList.azkar-pager-list > .zikr-card {
+  min-height: 250px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 20px 16px 14px !important;
+}
+
+/* ٣) أسماء السورة والجزء: مساحة لمس ٤٠ بكسل دون تغيير الشكل */
+html:root[data-theme] body #page-quran .quran-pills .quran-pill {
+  position: relative;
+}
+html:root[data-theme] body #page-quran .quran-pills .quran-pill::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 40px;
+}
