@@ -2228,6 +2228,13 @@ function setupWorshipSettings() {
 
 const hijriFormatterCache = new Map();
 
+// الأشهر الحرم أربعة: محرم، رجب، ذو القعدة، ذو الحجة.
+const SACRED_HIJRI_MONTHS = [1, 7, 11, 12];
+window.anyasHijriSacredMark = function (monthNumber) {
+  return SACRED_HIJRI_MONTHS.indexOf(Number(monthNumber)) >= 0 ? "شهر حر" : "";
+};
+
+
 function getHijriParts(date = new Date()) {
 
   const months = [
@@ -2359,10 +2366,13 @@ function updateHijriDate() {
 
   ];
 
+  const sacredMark = window.anyasHijriSacredMark ? window.anyasHijriSacredMark(hijri.month) : "";
+
   element.textContent =
     `${hijri.day} ` +
     `${months[hijri.month] || ""} ` +
-    `${hijri.year} ` + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ");
+    `${hijri.year} ` + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ") +
+    (sacredMark ? ` · ${sacredMark}` : "");
 
 }
 
@@ -2465,6 +2475,18 @@ function setWorshipCountdown(
 // =====================================================
 
 function updateWorshipCountdowns() {
+
+  // أول رجب
+  setWorshipCountdown(
+    "rajabCountdown",
+    daysUntilHijri(7, 1)
+  );
+
+  // ليلة ٢٧ رجب (الإسراء والمعراج)
+  setWorshipCountdown(
+    "rajabNightCountdown",
+    daysUntilHijri(7, 27)
+  );
 
   // رمضان
   setWorshipCountdown(

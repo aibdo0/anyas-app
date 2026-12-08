@@ -325,8 +325,10 @@ function updateDate() {
     if (hijri) {
 
       const monthName = hijri.monthName || String(hijri.month);
+      const sacredMark = window.anyasHijriSacredMark ? window.anyasHijriSacredMark(hijri.month) : "";
       hijriElement.textContent =
-        hijri.day + " " + monthName + " " + hijri.year + " " + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ");
+        hijri.day + " " + monthName + " " + hijri.year + " " + (window.anyasHijriEra ? window.anyasHijriEra() : "هـ") +
+        (sacredMark ? " · " + sacredMark : "");
 
     }
 

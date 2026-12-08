@@ -1,0 +1,94 @@
+/* نمط صفّ الإعدادات الموحّد: التسمية ووصفها على سطر كامل بعرض البطاقة،
+   والعنصر تحتهما بعرض الصف، والمفتاح دائمًا على طرف السطر الأول.
+   لا تسمية ولا قيمة تتجاوز سطرين عند ٣٦٠ بكسل. */
+
+#page-settings .setting-row,
+#page-settings .worship-setting {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start !important;
+  justify-content: stretch !important;
+  gap: 8px 12px !important;
+  padding: 13px 14px !important;
+  min-height: 0 !important;
+}
+
+#page-settings .setting-row .setting-info,
+#page-settings .worship-setting .setting-info {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  gap: 3px !important;
+}
+
+#page-settings .setting-row .setting-title,
+#page-settings .worship-setting .worship-setting-title {
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  font-weight: 700;
+}
+
+#page-settings .setting-row .setting-description,
+#page-settings .worship-setting .worship-setting-description {
+  font-size: 11.5px !important;
+  line-height: 1.6 !important;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* المفتاح: طرف السطر الأول، في كل صفوف الإعدادات بلا استثناء */
+#page-settings .setting-row > .switch,
+#page-settings .worship-setting > .switch {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start !important;
+  justify-self: end;
+  margin-top: 3px;
+}
+
+/* القوائم والمدخلات: بعرض الصف كاملًا تحت التسمية، سطر واحد */
+#page-settings .setting-row > select,
+#page-settings .setting-row > .select-control,
+#page-settings .setting-row > input.select-control,
+#page-settings .setting-row > .reminder-schedule-time,
+#page-settings .setting-row > input[type="time"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+  font-size: 13px !important;
+  line-height: 1.4;
+  padding-inline: 12px !important;
+  padding-inline-end: 28px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* الصفوف التي هي أزرار (تفتح ورقة) تبقى صفًا واحدًا مضغوطًا */
+#page-settings .setting-row-button { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; }
+
+/* أي عنصر تحكّم داخل الصف (مباشرًا أو داخل غلاف) يأخذ عرض الصف كاملًا تحت التسمية */
+#page-settings .setting-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+#page-settings .setting-row > *:not(.setting-info):not(.switch) {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+#page-settings .setting-row .select-control,
+#page-settings .setting-row select,
+#page-settings .setting-row input[type="time"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+  padding-inline: 12px !important;
+  padding-inline-end: 26px !important;
+}
+#page-settings .setting-row .select-wrap,
+#page-settings .setting-row .setting-control { width: 100% !important; max-width: 100% !important; }
