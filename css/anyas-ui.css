@@ -175,3 +175,8 @@ html:root[data-theme] body .muezzin-card.audio-row-playing {
   box-shadow: inset 3px 0 0 var(--gold, #c49a55);
 }
 html:root[data-theme] body .audio-row-playing .preview-button { background: linear-gradient(135deg,#8a6a3f,#c49a55); color: #1b120a; border-color: transparent; }
+
+/* العبادات والمواسم: بطاقة التذكيرات الموسمية منفصلة عن التقويم */
+.worship-card-reminders { margin-top: 14px; }
+.worship-card-heading { padding: 2px 2px 8px; color: var(--gold-dark, #80653b); font-size: 13px; font-weight: 800; }
+:root[data-theme="dark"] .worship-card-heading { color: var(--gold, #d4b36f); }
