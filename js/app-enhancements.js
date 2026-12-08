@@ -98,8 +98,10 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const match = String(value || "--").match(/^(\d{1,2}):(\d{2})/);
       if (!match) return String(value || "--");
       const hour = Number(match[1]);
-      if (window.getTimeFormat?.() === "24") return `${String(hour).padStart(2, "0")}:${match[2]}`;
-      return `${String(hour % 12 || 12).padStart(2, "0")}:${match[2]} ${hour >= 12 ? "م" : "ص"}`;
+      const shown = window.getTimeFormat?.() === "24"
+        ? `${String(hour).padStart(2, "0")}:${match[2]}`
+        : `${String(hour % 12 || 12).padStart(2, "0")}:${match[2]} ${hour >= 12 ? "م" : "ص"}`;
+      return window.anyasIsEnglish && window.anyasIsEnglish() ? shown : (window.anyasArDigits ? window.anyasArDigits(shown) : shown);
     };
     button.addEventListener("click", async () => {
       const english = document.documentElement.lang === "en";
@@ -411,10 +413,12 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const match = clean.match(/^(\d{1,2}):(\d{2})/);
       if (!match) return clean;
       const hour = Number(match[1]);
-      if (window.getTimeFormat?.() === "24") return `${String(hour).padStart(2, "0")}:${match[2]}`;
       const hour12 = hour % 12 || 12;
       const period = hour >= 12 ? "م" : "ص";
-      return `${String(hour12).padStart(2, "0")}:${match[2]} ${period}`;
+      const shown = window.getTimeFormat?.() === "24"
+        ? `${String(hour).padStart(2, "0")}:${match[2]}`
+        : `${String(hour12).padStart(2, "0")}:${match[2]} ${period}`;
+      return window.anyasIsEnglish && window.anyasIsEnglish() ? shown : (window.anyasArDigits ? window.anyasArDigits(shown) : shown);
     }
     function renderDay(data, date) {
       const timings = data.timings || {};

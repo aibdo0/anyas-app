@@ -95,6 +95,15 @@ html:root body .quran-sheet .quran-views#quranView { display: grid !important; g
 .pick-wrap { position: relative; display: inline-block; max-width: 100%; }
 .setting-info .pick-wrap { margin-top: 6px; }
 .pick-wrap > select { position: absolute !important; inset-inline-start: 0; top: 0; width: 100%; height: 100%; opacity: 0 !important; pointer-events: none !important; }
+
+/* حقل الوقت: نص عربي ١٢ ساعة فوق الحقل الأصلي، لأن نص الحقل يتبع لغة المتصفح فيظهر 06:00 AM */
+.tp-wrap { position: relative; display: inline-block; max-width: 100%; vertical-align: middle; }
+.tp-wrap > input[type="time"] { color: transparent !important; -webkit-text-fill-color: transparent !important; caret-color: transparent; }
+.tp-wrap > input[type="time"]::-webkit-datetime-edit { color: transparent !important; -webkit-text-fill-color: transparent !important; }
+.tp-wrap > .tp-value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: var(--ink, #1b1a17); white-space: nowrap; }
+.tp-wrap:has(> input[hidden]) { display: none; }
+#page-settings .quiet-hours-times .tp-wrap { display: block; width: 100%; }
+#page-settings .setting-row .tp-wrap { display: block; width: 100%; }
 .pick-btn { min-width: 120px; max-width: 100%; height: 42px; padding-block: 0; padding-inline: 14px 34px; border: 1px solid var(--line, #ebe3d5); border-radius: 12px; background: var(--surface-soft, #f1ede3); color: var(--ink, #373128); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: right; cursor: pointer; position: relative; }
 .pick-btn::after { content: ""; position: absolute; inset-inline-end: 12px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 2px solid var(--gold-dark, #80653b); border-bottom: 2px solid var(--gold-dark, #80653b); transform: rotate(45deg); }
 .tp-options { max-height: 320px; overflow-y: auto; display: grid; gap: 6px; margin-bottom: 12px; }

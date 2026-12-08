@@ -748,10 +748,13 @@ function convertTo12Hour(
     hour % 12 || 12;
 
 
-  return (
+  const shown =
     `${formatNumber(hour)}:` +
-    `${minute} ${period}`
-  );
+    `${minute} ${period}`;
+
+  return window.anyasIsEnglish && window.anyasIsEnglish()
+    ? shown
+    : (window.anyasArDigits ? window.anyasArDigits(shown) : shown);
 
 }
 

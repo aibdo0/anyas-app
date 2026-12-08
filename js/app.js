@@ -3,6 +3,13 @@
 // التطبيق الرئيسي وربط صفحات التطبيق
 // =====================================================
 
+// أرقام عربية-هندية موحّدة لكل ما يُعرض من أوقات وأرقام في الواجهة العربية.
+window.anyasArDigits = function (value) {
+  return String(value == null ? "" : value).replace(/[0-9]/g, function (d) {
+    return "٠١٢٣٤٥٦٧٨٩"[Number(d)];
+  });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
 
   const isFirstRun = setupFirstRunOnboarding();

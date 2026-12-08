@@ -253,9 +253,11 @@
   function clock(raw) {
     var m = String(raw || "").match(/(\d{1,2}):(\d{2})/); if (!m) return "--:--";
     var h = Number(m[1]);
-    if (typeof window.getTimeFormat === "function" && window.getTimeFormat() === "24") return two(h) + ":" + m[2];
     var en = window.anyasIsEnglish && window.anyasIsEnglish();
-    return two(h % 12 || 12) + ":" + m[2] + " " + (h >= 12 ? (en ? "PM" : "م") : (en ? "AM" : "ص"));
+    var shown = (typeof window.getTimeFormat === "function" && window.getTimeFormat() === "24")
+      ? two(h) + ":" + m[2]
+      : two(h % 12 || 12) + ":" + m[2] + " " + (h >= 12 ? (en ? "PM" : "م") : (en ? "AM" : "ص"));
+    return en || !window.anyasArDigits ? shown : window.anyasArDigits(shown);
   }
   function tick() {
     if (!$("ywNextName")) return;

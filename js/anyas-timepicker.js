@@ -88,6 +88,7 @@
     if (!label && input.getAttribute("aria-label")) label = input.getAttribute("aria-label");
     titleEl.textContent = label || "اختيار الوقت";
     overlay.hidden = false;
+    sync(input);
     requestAnimationFrame(function () {
       scrollToValue(hourCol, h12);
       scrollToValue(minCol, m);
@@ -110,14 +111,51 @@
     close();
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
+    sync(input);
+  }
+
+  // نص الحقل الأصلي يتبع لغة المتصفح فيظهر 06:00 AM داخل واجهة عربية،
+  // فنضع فوقه نصًا عربيًا ١٢ ساعة بالصيغة نفسها التي تعرضها اللوحة (٧:٣٠ م).
+  function timeLabel(input) {
+    var raw = String(input.value || "").match(/^(\d{1,2}):(\d{2})/);
+    if (!raw) return "";
+    var h = Number(raw[1]);
+    var h12 = h % 12 || 12;
+    var en = window.anyasIsEnglish && window.anyasIsEnglish();
+    var out = h12 + ":" + raw[2] + " " + (h >= 12 ? (en ? "PM" : "م") : (en ? "AM" : "ص"));
+    return en || !window.anyasArDigits ? out : window.anyasArDigits(out);
+  }
+
+  function sync(input) {
+    var holder = input.parentNode;
+    if (!holder || !holder.classList || !holder.classList.contains("tp-wrap")) return;
+    var value = holder.querySelector(".tp-value");
+    if (!value) return;
+    var cs = getComputedStyle(input);
+    value.textContent = timeLabel(input);
+    value.style.fontSize = cs.fontSize;
+    value.style.fontWeight = cs.fontWeight;
   }
 
   function prep(input) {
     if (input.dataset.tpReady === "1") return;
     input.dataset.tpReady = "1";
     input.setAttribute("readonly", "readonly");
+    if (!input.parentNode.classList.contains("tp-wrap")) {
+      var holder = document.createElement("span");
+      holder.className = "tp-wrap";
+      input.parentNode.insertBefore(holder, input);
+      holder.appendChild(input);
+      var value = document.createElement("span");
+      value.className = "tp-value";
+      value.setAttribute("aria-hidden", "true");
+      holder.appendChild(value);
+    }
     input.addEventListener("click", function (e) { e.preventDefault(); open(input); });
     input.addEventListener("focus", function () { input.blur(); open(input); });
+    input.addEventListener("change", function () { sync(input); });
+    input.addEventListener("input", function () { sync(input); });
+    sync(input);
   }
 
   function scan() {

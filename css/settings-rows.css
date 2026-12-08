@@ -53,6 +53,7 @@
 #page-settings .setting-row > .reminder-schedule-time,
 #page-settings .setting-row > .setting-actions,
 #page-settings .setting-row > .preview-button,
+#page-settings .setting-row > .tp-wrap,
 #page-settings .setting-row > button {
   grid-column: 1 / -1 !important;
   grid-row: auto;
@@ -75,7 +76,8 @@
 
 #page-settings .setting-row > select,
 #page-settings .setting-row > input.select-control,
-#page-settings .setting-row > input[type="time"] {
+#page-settings .setting-row > input[type="time"],
+#page-settings .setting-row .tp-wrap > input[type="time"] {
   font-size: 13px !important;
   line-height: 1.4;
   padding-inline: 12px !important;
