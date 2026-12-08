@@ -35,7 +35,6 @@ final class ReminderScheduler {
             String eveningVoice = data.optString("eveningVoice", "mishary");
             String ayatVoice = data.optString("ayatVoice", "mishary");
             AlarmManager alarm = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            cancelKnown(context, alarm);
             List<Reminder> reminders = new ArrayList<>();
 
             addCustomizableDaily(reminders, enabled, schedules, "notifyWardAwakening", "أذكار الاستيقاظ", "04:30", "03:00", "11:59", "adhkar-wakeup-mishary-alafasy.mp3");
@@ -112,11 +111,16 @@ final class ReminderScheduler {
                 String target = lastThirdStart(time(prayers, "Maghrib"), time(prayers, "Fajr"));
                 if (target != null) addDaily(reminders, "notifyLastThird", "الثلث الأخير من الليل", target, "qiyam-al-layl-reminder.mp3");
             }
+            // الإلغاء بعد نجاح بناء القائمة كاملةً: أي خطأ في البناء لا يترك المستخدم بلا تذكيرات.
+            cancelKnown(context, alarm);
             for (Reminder reminder : reminders) scheduleOne(context, alarm, reminder, sound, masterVolume, tableTimes(reminderTimes, reminder.id));
             scheduleAdhans(context, alarm, data, prayers, masterVolume);
             if (enabled(enabled, "notifyRainSunnah")) RainReceiver.schedule(context);
             else RainReceiver.cancel(context);
-        } catch (Exception ignored) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("scheduleError").apply();
+        } catch (Exception failure) {
+            android.util.Log.e("AnyasReminders", "scheduleSaved failed; existing alarms were kept", failure);
+            try { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("scheduleError", failure.getClass().getSimpleName() + " @ " + System.currentTimeMillis()).apply(); } catch (Exception ignored) { }
         }
     }
 
@@ -277,6 +281,7 @@ final class ReminderScheduler {
     private static void addDailyAyah(Context context, List<Reminder> list, JSONObject enabled, JSONObject data) {
         if (!enabled(enabled, "notifyDailyAyah")) return;
         String time = normalizeClockTime(data.optString("dailyAyahTime", "08:00"));
+        if (time == null) time = "08:00";
         String[] parts = time.split(":");
         Calendar target = Calendar.getInstance();
         target.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));

@@ -52,6 +52,12 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             city = root.optString("city", "");
             JSONObject prayers = root.optJSONObject("prayers");
             long now = System.currentTimeMillis();
+            // أوقات محفوظة منذ أكثر من ثلاثة أيام لا تُعرض كأنها اليوم (نفس قاعدة الأذان).
+            long syncedAt = root.optLong("prayersSyncedAt", 0L);
+            if (prayers != null && syncedAt > 0L && now - syncedAt > 3L * 24L * 60L * 60L * 1000L) {
+                prayers = null;
+                prayerName = "افتح أنياس لتحديث المواقيت";
+            }
             Calendar midnight = Calendar.getInstance();
             midnight.set(Calendar.HOUR_OF_DAY, 0); midnight.set(Calendar.MINUTE, 0); midnight.set(Calendar.SECOND, 0); midnight.set(Calendar.MILLISECOND, 0);
             long day0 = midnight.getTimeInMillis();
