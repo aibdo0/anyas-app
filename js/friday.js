@@ -12,7 +12,7 @@
   const isEnabled = id => localStorage.getItem(settings[id]) === "true";
   const pad = value => String(value).padStart(2, "0");
   const dateKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  const arabicTime = date => date.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  const arabicTime = date => date.toLocaleTimeString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { hour: "2-digit", minute: "2-digit" });
 
   function timeToday(name, fallbackHour, fallbackMinute, date = new Date()) {
     const raw = window.todayTimings?.[name];

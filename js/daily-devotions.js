@@ -235,8 +235,8 @@
   function renderWeekReport() {
     const bars = document.getElementById("weekReportBars");
     if (!bars) return;
-    const names = new Intl.DateTimeFormat("ar-EG", { weekday: "long" });
-    const short = new Intl.DateTimeFormat("ar-EG", { weekday: "short" });
+    const names = new Intl.DateTimeFormat((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long" });
+    const short = new Intl.DateTimeFormat((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "short" });
     const days = [];
     for (let i = 6; i >= 0; i--) {
       const date = new Date(); date.setDate(date.getDate() - i);

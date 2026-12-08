@@ -47,7 +47,7 @@
   }
   function head() {
     var d = new Date(), day = "";
-    try { day = d.toLocaleDateString("ar-EG", { weekday: "long" }); } catch (e) {}
+    try { day = d.toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long" }); } catch (e) {}
     var el = $("mdDay"); if (el) el.textContent = day;
     var h = $("hijriDate"), hv = $("mdHijri");
     if (hv && h) { var t = h.textContent.trim(); if (t && t.indexOf("جاري") < 0) hv.textContent = t; }

@@ -424,7 +424,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const primaryDate = document.createElement("strong");
       primaryDate.textContent = `${toArabic(hijri.day)} ${hijri.monthName} ${toArabic(hijri.year)} هـ`;
       const secondaryDate = document.createElement("span");
-      secondaryDate.textContent = date.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+      secondaryDate.textContent = date.toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long", day: "numeric", month: "long" });
       heading.append(primaryDate, secondaryDate);
       list.replaceChildren(heading);
       prayerKeys.forEach(key => addRow(prayerLabel(key, date), timings[key]));
@@ -469,7 +469,7 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
           : hijri.month?.ar || hijri.month?.en || monthName;
         const gregorianDate = document.createElement("small");
         const weekday = weekdays[gregorian.weekday?.en] || "";
-        gregorianDate.textContent = `${weekday ? `${weekday} · ` : ""}${dayDate.toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}`;
+        gregorianDate.textContent = `${weekday ? `${weekday} · ` : ""}${dayDate.toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { day: "numeric", month: "short" })}`;
         dateCopy.append(monthLabel, gregorianDate);
         dateHeader.append(dateNumber, dateCopy);
         const dayTimings = typeof applyPrayerOffsetsToTimings === "function" ? applyPrayerOffsetsToTimings(day.timings) : day.timings;

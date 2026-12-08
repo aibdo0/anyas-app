@@ -739,10 +739,9 @@ function convertTo12Hour(
   }
 
 
-  const period =
-    hour >= 12
-      ? "م"
-      : "ص";
+  const period = window.anyasIsEnglish && window.anyasIsEnglish()
+    ? (hour >= 12 ? "PM" : "AM")
+    : (hour >= 12 ? "م" : "ص");
 
 
   hour =

@@ -22,9 +22,9 @@
     var diff = Math.round((a - b) / 86400000);
     if (diff === 0) return "اليوم";
     if (diff === 1) return "أمس";
-    try { return t.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return arNum(t.getDate()) + "/" + arNum(t.getMonth() + 1); }
+    try { return t.toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return arNum(t.getDate()) + "/" + arNum(t.getMonth() + 1); }
   }
-  function timeLabel(ts) { try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+  function timeLabel(ts) { try { return new Date(ts).toLocaleTimeString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
   function noteText() { return bridge() ? "يُحفظ آخر ١٠٠ إشعار على هذا الجهاز فقط." : "على الويب يُسجَّل فقط ما أرسله أنياس والصفحة مفتوحة. سجل تطبيق أندرويد منفصل. يُحفظ آخر ١٠٠ إشعار على هذا الجهاز فقط."; }
   function render() {
     var list = $("nhList"); if (!list) return;

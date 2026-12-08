@@ -181,12 +181,25 @@
   const renderedTextNodes = new WeakMap();
   const originalAttributes = new WeakMap();
   const renderedAttributes = new WeakMap();
+  // الكلمات العربية تُطابق ككلمة كاملة لا كجزء من كلمة أطول، وإلا التصقت الكلمات ببعضها.
+  const ARABIC_RANGE = "\\u0600-\\u06FF";
+  const escapeKey = key => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const buildPairs = map => Object.entries(map)
+    .filter(([key, result]) => key.length > 4 && result && key !== result)
+    .sort((a, b) => b[0].length - a[0].length)
+    .map(([key, result]) => {
+      const startsWithArabic = new RegExp("^[" + ARABIC_RANGE + "]").test(key);
+      const endsWithArabic = new RegExp("[" + ARABIC_RANGE + "]$").test(key);
+      const pattern = (startsWithArabic ? "(^|[^" + ARABIC_RANGE + "])" : "")
+        + escapeKey(key)
+        + (endsWithArabic ? "(?![" + ARABIC_RANGE + "])" : "");
+      return { re: new RegExp(pattern, "g"), result, hasPrefix: startsWithArabic };
+    });
   const rebuildReverse = () => {
     reverse = {};
     for (const [ar, en] of Object.entries(dictionary)) if (en && !reverse[en]) reverse[en] = ar;
-    const prepare = map => Object.entries(map).filter(([key, result]) => key.length > 4 && result && key !== result).sort((a, b) => b[0].length - a[0].length);
-    forwardPairs = prepare(dictionary);
-    reversePairs = prepare(reverse);
+    forwardPairs = buildPairs(dictionary);
+    reversePairs = buildPairs(reverse);
   };
   rebuildReverse();
 
@@ -199,7 +212,9 @@
     if (exact) return exact;
     let output = source;
     const pairs = target === "en" ? forwardPairs : reversePairs;
-    for (const [key, result] of pairs) output = output.split(key).join(result);
+    for (const pair of pairs) {
+      output = output.replace(pair.re, (match, prefix) => (pair.hasPrefix ? (prefix || "") : "") + pair.result);
+    }
     return output;
   };
 
@@ -248,6 +263,9 @@
   };
 
   window.anyasTranslate = (value, language = current) => translatePhrase(value, language);
+  window.anyasIsEnglish = () => current === "en";
+  // اللغة المستخدمة في تنسيق التواريخ والأوقات: عربية في العربية، وإنجليزية في الإنجليزية.
+  window.anyasLocale = () => (current === "en" ? "en-GB" : "ar-EG");
   window.setAppLanguage = (language, persist = true) => {
     current = language === "en" ? "en" : "ar";
     document.documentElement.lang = current;

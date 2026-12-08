@@ -281,7 +281,7 @@ function updateDate() {
 
     dateElement.textContent =
       today.toLocaleDateString(
-        "ar-EG",
+        (window.anyasLocale ? window.anyasLocale() : "ar-EG"),
         {
           weekday: "long",
           day: "numeric",
@@ -1582,7 +1582,7 @@ function formatReportDayLabel(
   try {
 
     return new Intl.DateTimeFormat(
-      "ar-EG",
+      (window.anyasLocale ? window.anyasLocale() : "ar-EG"),
       {
         weekday: "long",
         day: "numeric",
