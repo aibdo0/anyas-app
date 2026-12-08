@@ -78,26 +78,47 @@ public class HijriWidgetProvider extends AppWidgetProvider {
         SharedPreferences prefs = context.getSharedPreferences(ReminderScheduler.PREFS, Context.MODE_PRIVATE);
         int adjustment = 0;
         boolean dark = isNightMode(context);
+        String pushedDay = "";
+        String pushedYear = "";
+        String pushedGregorian = "";
         try {
             JSONObject root = new JSONObject(prefs.getString("settings", "{}"));
             adjustment = root.optInt("hijriAdjustment", 0);
             String theme = root.optString("theme", "");
             if ("dark".equals(theme)) dark = true;
             else if ("light".equals(theme)) dark = false;
+            // نسخة التطبيق تحسب بالتقويم نفسه دائمًا؛ تُستخدم على أندرويد 6 حيث لا يتوفر تقويم أم القرى في النظام.
+            pushedDay = root.optString("hijriDayText", "");
+            pushedYear = root.optString("hijriYearText", "");
+            pushedGregorian = root.optString("gregorianText", "");
         } catch (Exception ignored) { }
 
         int layout = dark ? R.layout.widget_hijri_dark : R.layout.widget_hijri;
         RemoteViews views = new RemoteViews(context.getPackageName(), layout);
 
         Calendar now = Calendar.getInstance();
-        int[] hijri = hijriFor(now.getTimeInMillis(), adjustment);
-        views.setTextViewText(R.id.hijriWidgetDay, formatDigits(String.valueOf(hijri[0])) + " " + HIJRI_MONTHS[hijri[1]]);
-        views.setTextViewText(R.id.hijriWidgetYear, formatDigits(String.valueOf(hijri[2])) + " هـ");
-        views.setTextViewText(R.id.hijriWidgetGregorian,
-                WEEKDAYS[now.get(Calendar.DAY_OF_WEEK)] + " "
-                        + formatDigits(String.valueOf(now.get(Calendar.DAY_OF_MONTH))) + " "
-                        + GREGORIAN_MONTHS[now.get(Calendar.MONTH)] + " "
-                        + formatDigits(String.valueOf(now.get(Calendar.YEAR))));
+        String dayText;
+        String yearText;
+        String gregorianText;
+        if (Build.VERSION.SDK_INT >= 24) {
+            int[] hijri = hijriFor(now.getTimeInMillis(), adjustment);
+            dayText = formatDigits(String.valueOf(hijri[0])) + " " + HIJRI_MONTHS[hijri[1]];
+            yearText = formatDigits(String.valueOf(hijri[2])) + " هـ";
+            gregorianText = gregorianText(now);
+        } else if (!pushedDay.isEmpty() && !pushedYear.isEmpty()) {
+            dayText = pushedDay;
+            yearText = pushedYear;
+            gregorianText = pushedGregorian.isEmpty() ? gregorianText(now) : pushedGregorian;
+        } else {
+            int[] hijri = tabularHijri(now.getTimeInMillis());
+            dayText = formatDigits(String.valueOf(hijri[0])) + " " + HIJRI_MONTHS[hijri[1]];
+            yearText = formatDigits(String.valueOf(hijri[2])) + " هـ";
+            gregorianText = gregorianText(now);
+        }
+
+        views.setTextViewText(R.id.hijriWidgetDay, dayText);
+        views.setTextViewText(R.id.hijriWidgetYear, yearText);
+        views.setTextViewText(R.id.hijriWidgetGregorian, gregorianText);
 
         Intent open = new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -105,6 +126,13 @@ public class HijriWidgetProvider extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.hijriWidgetRoot, pending);
         manager.updateAppWidget(id, views);
+    }
+
+    private static String gregorianText(Calendar now) {
+        return WEEKDAYS[now.get(Calendar.DAY_OF_WEEK)] + " "
+                + formatDigits(String.valueOf(now.get(Calendar.DAY_OF_MONTH))) + " "
+                + GREGORIAN_MONTHS[now.get(Calendar.MONTH)] + " "
+                + formatDigits(String.valueOf(now.get(Calendar.YEAR)));
     }
 
     private static boolean isNightMode(Context context) {

@@ -2048,6 +2048,15 @@ function syncAndroidNotificationSettings() {
       if (ayatSchedule && ayatSchedule.mode === "custom") delete reminderTimes.notifyAyatKursi;
     }
   } catch (e) { /* يبقى الجدول الزمني الأصلي في التطبيق */ }
+  // نص التاريخ كما يعرضه التطبيق: يُستخدم في ودجت التاريخ الهجري على أندرويد 6 حيث لا يتوفر تقويم أم القرى في النظام.
+  let widgetHijri = null;
+  try { widgetHijri = typeof getDisplayedHijriParts === "function" ? getDisplayedHijriParts() : null; } catch (error) { widgetHijri = null; }
+  const widgetDigits = value => String(value).replace(/[0-9]/g, digit => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]);
+  let widgetGregorian = "";
+  try {
+    widgetGregorian = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      .format(new Date()).replace(/[،,]/g, "").replace(/\s+/g, " ").trim();
+  } catch (error) { widgetGregorian = ""; }
   window.AnyasAndroid.syncSettings(JSON.stringify({
     dailyAyahs: enabled.notifyDailyAyah ? anyasDailyAyahPayload() : [],
     dailyAyahReciter: anyasDailyAyahReciter() || { id: "", bitrate: 128 },
@@ -2056,6 +2065,9 @@ function syncAndroidNotificationSettings() {
     khatmaWird: enabled.notifyKhatmaWird && window.AnyasKhatma && window.AnyasKhatma.reminderPayload ? window.AnyasKhatma.reminderPayload() : [],
     widgetContent: anyasWidgetContent(),
     hijriAdjustment: Number(localStorage.getItem("anyas_hijri_adjustment") || 0) || 0,
+    hijriDayText: widgetHijri ? `${widgetDigits(widgetHijri.day)} ${widgetHijri.monthName}` : "",
+    hijriYearText: widgetHijri ? `${widgetDigits(widgetHijri.year)} هـ` : "",
+    gregorianText: widgetGregorian,
     theme: (document.documentElement.getAttribute("data-theme") === "dark" || document.documentElement.classList.contains("dark")) ? "dark" : "light",
     enabled,
     prayers,
