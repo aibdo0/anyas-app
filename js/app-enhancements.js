@@ -365,6 +365,75 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       await window.anyasShareImage.shareMonthCard(monthShare, "night", msg => { if (msg && monthShareStatus) { monthShareStatus.hidden = false; monthShareStatus.textContent = msg; } });
       monthShareButton.disabled = false;
     });
+    // حساب محلي بحساب التطبيق نفسه (adhan) ليعمل جدول المواقيت بلا إنترنت.
+    function localDayData(date) {
+      try {
+        const loc = currentCoordinates();
+        const lat = Number(loc?.latitude), lon = Number(loc?.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || !window.adhan) return null;
+        const method = window.getCalculationMethod?.() || 5;
+        const school = window.getAsrMadhab?.() === "hanafi" ? 1 : 0;
+        const factory = (typeof ADHAN_METHOD_FACTORIES !== "undefined" && ADHAN_METHOD_FACTORIES[method]) || "Egyptian";
+        const params = (window.adhan.CalculationMethod[factory] || window.adhan.CalculationMethod.Egyptian)();
+        params.madhab = school === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
+        const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+        const times = new window.adhan.PrayerTimes(new window.adhan.Coordinates(lat, lon), at, params);
+        const hhmm = value => String(value.getHours()).padStart(2, "0") + ":" + String(value.getMinutes()).padStart(2, "0");
+        return {
+          timings: {
+            Fajr: hhmm(times.fajr), Sunrise: hhmm(times.sunrise), Dhuhr: hhmm(times.dhuhr),
+            Asr: hhmm(times.asr), Maghrib: hhmm(times.maghrib), Isha: hhmm(times.isha)
+          }
+        };
+      } catch (error) {
+        return null;
+      }
+    }
+    function localMonthData(hijriMonth) {
+      const today = new Date();
+      const out = [];
+      for (let offset = -62; offset <= 62; offset += 1) {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+        const parts = window.getDisplayedHijriParts?.(date);
+        if (!parts) continue;
+        if (hijriMonth && (Number(parts.year) !== Number(hijriMonth.year) || Number(parts.month) !== Number(hijriMonth.month))) continue;
+        const day = localDayData(date);
+        if (!day) return null;
+        out.push({
+          timings: day.timings,
+          date: {
+            gregorian: { year: String(date.getFullYear()), month: { number: date.getMonth() + 1 }, day: String(date.getDate()) },
+            hijri: { day: parts.day, year: parts.year, month: { ar: parts.monthName, en: parts.monthName } }
+          }
+        });
+      }
+      return out.length ? out : null;
+    }
+    function markLocalSchedule() {
+      if (!list || list.querySelector(".schedule-offline-note")) return;
+      const note = document.createElement("div");
+      note.className = "schedule-offline-note";
+      note.textContent = "محسوبة على جهازك دون إنترنت";
+      list.appendChild(note);
+    }
+    function renderLocalSchedule(view, date, hijriMonth) {
+      if (view === "month") {
+        const month = localMonthData(hijriMonth);
+        if (!month) return false;
+        renderMonth(month, hijriMonth);
+      } else {
+        const day = localDayData(date);
+        if (!day) return false;
+        renderDay(day, date);
+      }
+      markLocalSchedule();
+      return true;
+    }
+    function setScheduleLocationLabel(location) {
+      const label = byId("scheduleLocationLabel");
+      if (label) label.textContent = `${location.city || "مدينتك"} · مواقيت الصلاة`;
+    }
+
     async function loadSchedule(view) {
       const requestId = ++latestScheduleRequest;
       const location = currentCoordinates();
@@ -380,6 +449,11 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
       const hijriMonth = view === "month" ? window.getDisplayedHijriParts?.(date) : null;
       const method = window.getCalculationMethod?.() || 5;
       const school = window.getAsrMadhab?.() === "hanafi" ? 1 : 0;
+      // بلا اتصال لا ننتظر الشبكة أصلًا: نحسب المواقيت على الجهاز مباشرة.
+      if (typeof navigator !== "undefined" && navigator.onLine === false && renderLocalSchedule(view, date, hijriMonth)) {
+        setScheduleLocationLabel(location);
+        return;
+      }
       try {
         let data;
         if (view === "tomorrow") {
@@ -403,10 +477,11 @@ window.anyasFetch = async function anyasFetch(url, options = {}, config = {}) {
           if (requestId !== latestScheduleRequest) return;
           renderMonth(data, null);
         }
-        const label = byId("scheduleLocationLabel");
-        if (label) label.textContent = `${location.city || "مدينتك"} · مواقيت الصلاة`;
+        setScheduleLocationLabel(location);
       } catch (error) {
-        if (requestId === latestScheduleRequest) list.textContent = "تعذر تحميل الجدول. تأكد من الاتصال بالإنترنت.";
+        if (requestId !== latestScheduleRequest) return;
+        if (renderLocalSchedule(view, date, hijriMonth)) { setScheduleLocationLabel(location); return; }
+        list.textContent = "تعذر تحميل الجدول. تأكد من الاتصال بالإنترنت.";
       }
     }
     function hijriDateFor(date, source) {

@@ -122,7 +122,8 @@
     var h = Number(raw[1]);
     var h12 = h % 12 || 12;
     var en = window.anyasIsEnglish && window.anyasIsEnglish();
-    var out = h12 + ":" + raw[2] + " " + (h >= 12 ? (en ? "PM" : "م") : (en ? "AM" : "ص"));
+    var hourText = (h12 < 10 ? "0" : "") + h12;
+    var out = hourText + ":" + raw[2] + " " + (h >= 12 ? (en ? "PM" : "م") : (en ? "AM" : "ص"));
     return en || !window.anyasArDigits ? out : window.anyasArDigits(out);
   }
 
