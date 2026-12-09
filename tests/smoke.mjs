@@ -259,7 +259,7 @@ check("quiet hours are optional and correctly handle midnight crossings", () => 
   assert.equal(isQuiet(new Date(2026, 9, 15, 5, 59), overnight), true);
   assert.equal(isQuiet(new Date(2026, 9, 15, 6, 0), overnight), false);
   assert.match(index, /id="quietHoursEnabled"/);
-  assert.match(index, /id="quietHoursStart" type="time" value="22:00"/);
+  assert.match(index, /id="quietHoursStart" type="time" value="00:00"/);
   assert.match(index, /id="quietHoursEnd" type="time" value="06:00"/);
   assert.match(settings, /quietHours: window\.anyasGetQuietHoursSettings/);
   assert.match(settings, /if \(window\.anyasIsQuietHours\?\.\(\)\) return/);
@@ -267,7 +267,29 @@ check("quiet hours are optional and correctly handle midnight crossings", () => 
   assert.match(scheduler, /static boolean quietHoursActive\(Context context\)/);
   assert.match(read("android/app/src/main/java/com/anyas/app/ReminderReceiver.java"), /if \(ReminderScheduler\.quietHoursActive\(context\)\)/);
   assert.match(read("android/app/src/main/java/com/anyas/app/RainReceiver.java"), /if \(ReminderScheduler\.quietHoursActive\(context\)\) return/);
-  assert.match(serviceWorker, /quiet-hours\.js\?v=20261014-1/);
+  assert.match(serviceWorker, /quiet-hours\.js\?v=20261209-196/);
+});
+
+check("quiet hours default to midnight and migrate a noon start left by the old picker", () => {
+  const storage = new Map([["anyas_quietHoursStart", "12:00"], ["anyas_quietHoursEnd", "06:00"]]);
+  const window = {};
+  vm.runInNewContext(quietHoursSource, {
+    window,
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    document: { getElementById: () => null }
+  });
+  const settings = window.anyasGetQuietHoursSettings();
+  assert.equal(settings.start, "00:00", "a stored noon start with the default 6am end is restored to midnight");
+  assert.equal(settings.end, "06:00");
+  assert.equal(storage.get("anyas_quietHoursStart"), "00:00");
+  const fresh = new Map();
+  const window2 = {};
+  vm.runInNewContext(quietHoursSource, {
+    window: window2,
+    localStorage: { getItem: key => fresh.get(key) ?? null, setItem: (key, value) => fresh.set(key, value) },
+    document: { getElementById: () => null }
+  });
+  assert.equal(window2.anyasGetQuietHoursSettings().start, "00:00", "the default window starts at midnight");
 });
 
 check("encrypted backups use local AES-GCM with password-protected import", () => {

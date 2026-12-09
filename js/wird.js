@@ -82,7 +82,7 @@
       total += state.total;
 
       const count = document.querySelector(`[data-wird-count="${id}"]`);
-      if (count) count.textContent = `${state.done} / ${state.total}`;
+      if (count) count.textContent = `${state.done}‎ / ‎${state.total}`;
 
       const sectionElement = document.getElementById(`wird-section-${id}`);
       if (sectionElement) {

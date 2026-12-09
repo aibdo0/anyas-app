@@ -550,6 +550,27 @@
   // والأصغر يترك هامشًا بسيطًا أسفل الصفحة، والأكبر يتجاوز الإطار قليلًا فيُمرَّر داخل الصفحة.
   var FILL = [0.85, 0.92, 1, 1.07, 1.14];
 
+  // نسبة امتلاء آخر سطر في الوجه: المصحف المطبوع لا ينتهي بكلمة وحيدة في سطر شبه فارغ.
+  function lastLineFill(art) {
+    var paras = art.querySelectorAll(".quran-text");
+    if (!paras.length) return 1;
+    var last = paras[paras.length - 1];
+    var width = last.clientWidth;
+    if (!width) return 1;
+    var range = document.createRange();
+    range.selectNodeContents(last);
+    var rects = range.getClientRects(), i, bottom = 0, left = Infinity, right = -Infinity;
+    if (!rects.length) return 1;
+    for (i = 0; i < rects.length; i++) if (rects[i].bottom > bottom) bottom = rects[i].bottom;
+    for (i = 0; i < rects.length; i++) {
+      if (rects[i].bottom < bottom - 2) continue;
+      if (rects[i].left < left) left = rects[i].left;
+      if (rects[i].right > right) right = rects[i].right;
+    }
+    if (!isFinite(left) || right <= left) return 1;
+    return (right - left) / width;
+  }
+
   function fitPageFrame(art) {
     var page = $("page-quran");
     art = art || document.querySelector("#quranReader .quran-page");
@@ -574,6 +595,21 @@
     var target = Math.max(10, Math.min(cap, fitMax * FILL[fsIdx()]));
     setF(target);
     if (!fits(target)) art.classList.add("quran-overflow");
+    // توزيع الأسطر: لو انتهى الوجه بكلمة وحيدة نُنقص الحجم قليلًا (حتى ١٢٪) فيمتد آخر سطر،
+    // ونعود إلى الحجم الأكبر إن لم يتحسّن الامتلاء. الصفحات المفتوحة (الفاتحة وأول البقرة) لا تُمسّ.
+    if (!art.classList.contains("quran-open") && !art.classList.contains("quran-overflow")) {
+      var balanced = target, size, step;
+      for (step = 1; step <= 16; step++) {
+        size = target - step * 0.3;
+        if (size < target * 0.88 || size < 10) break;
+        setF(size);
+        if (fits(size) && lastLineFill(art) >= 0.62) { balanced = size; break; }
+      }
+      setF(balanced);
+      if (!fits(balanced)) art.classList.add("quran-overflow");
+      target = balanced;
+    }
+    art.dataset.fitted = "1";
     return target;
   }
 
@@ -654,7 +690,9 @@
           cur = to;
           recordRead(to);
           commitPage(to);
-          fitPageFrame(next);
+          // الوجه الجديد يبدأ من أعلى الإطار دائمًا، ولا نعيد قياسه بعد وصوله كي لا يهتزّ النص.
+          if (!next.dataset.fitted) fitPageFrame(next);
+          jumpTo(0);
         } else if (next.parentNode) {
           next.parentNode.removeChild(next);
         }
@@ -1051,8 +1089,9 @@
       if (!drag || e.touches.length !== 1) return;
       var t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
       if (!drag.active) {
-        if (Math.abs(dx) < 8) return;
-        if (Math.abs(dx) <= Math.abs(dy) * 1.2) { drag = null; return; } // تمرير رأسي: اتركه للمتصفح
+        // لا يتحرك الوجه قبل أن يصبح السحب أفقيًا واضحًا؛ الحركة القُطرية تبقى تمريرًا رأسيًا للمتصفح.
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.5) { drag = null; return; } // تمرير رأسي: اتركه للمتصفح
         var rd = $("quranReader"), from = rd.querySelector(".quran-page");
         if (!from) { drag = null; return; }
         drag.active = true;
@@ -1073,6 +1112,9 @@
           turning = true;
         }
       }
+      if (!drag) return;
+      // بعد أن يُحسم الاتجاه الأفقي نمنع تمرير الصفحة، فلا يتحرك الوجه رأسيًا وأفقيًا معًا.
+      if (e.cancelable) e.preventDefault();
       drag.dx = dx;
       var w = drag.w || 1, p = Math.max(-w, Math.min(w, dx));
       drag.el.style.transform = "translateX(" + p + "px)";
@@ -1096,7 +1138,7 @@
     }
     var rv = $("quranReadView");
     rv.addEventListener("touchstart", dragStart, { passive: true });
-    rv.addEventListener("touchmove", dragMove, { passive: true });
+    rv.addEventListener("touchmove", dragMove, { passive: false });
     rv.addEventListener("touchend", dragEnd, { passive: true });
     rv.addEventListener("touchcancel", dragEnd, { passive: true });
     var rt = null;

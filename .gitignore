@@ -1,5 +1,7 @@
+*.jks
+*.keystore
 android/.gradle/
-android/local.properties
+android/anyas-release.jks
 android/app/build/
 android/app/src/main/assets/assets/
 android/app/src/main/assets/audio/
@@ -8,7 +10,6 @@ android/app/src/main/assets/data/
 android/app/src/main/assets/index.html
 android/app/src/main/assets/js/
 android/app/src/main/res/raw/
-*.jks
-*.keystore
 android/key.properties
-android/anyas-release.jks
+android/local.properties
+node_modules/

@@ -36,6 +36,8 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     static volatile boolean appInForeground = false;
     static final String HOST = "appassets.androidplatform.net";
+    private static final int REQ_FILE_CHOOSER = 45;
+    private android.webkit.ValueCallback<Uri[]> filePathCallback;
     WebView web;
     ImageView splashView;
     WebViewAssetLoader assetLoader;
@@ -62,6 +64,7 @@ public class MainActivity extends Activity {
         };
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/local/", new CustomAdhan.Handler(this))
                 .build();
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -71,7 +74,8 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
+        // content:// مطلوب لمنتقي الملفات (صوت الأذان المخصص)؛ ملفات file:// تبقى ممنوعة.
+        s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setSupportMultipleWindows(true);
@@ -107,6 +111,22 @@ public class MainActivity extends Activity {
                 transport.setWebView(popup);
                 resultMsg.sendToTarget();
                 return true;
+            }
+            // منتقي الملفات داخل WebView: بدونه لا يفتح زر «تغيير الصوت» شيئًا أبدًا.
+            @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) { filePathCallback.onReceiveValue(null); }
+                filePathCallback = callback;
+                try {
+                    Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("audio/*");
+                    pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "application/ogg"});
+                    startActivityForResult(Intent.createChooser(pick, "اختر ملف الصوت"), REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception error) {
+                    filePathCallback = null;
+                    return false;
+                }
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 if (!origin.startsWith("https://" + HOST)) { callback.invoke(origin, false, false); return; }
@@ -210,6 +230,16 @@ public class MainActivity extends Activity {
         }
         if (requestCode == 44) reportAboutPermission("location", aboutPermissionGranted("location"));
     }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            android.webkit.ValueCallback<Uri[]> callback = filePathCallback;
+            filePathCallback = null;
+            if (callback != null) callback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
     @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
     @Override protected void onPause() { appInForeground = false; super.onPause(); }
     @Override protected void onResume() {
@@ -411,6 +441,28 @@ public class MainActivity extends Activity {
             } catch (Exception error) {
                 return "notification_only";
             }
+        }
+        // صوت الأذان المخصص: يُنسخ إلى مساحة التطبيق ليعمل بعد إعادة التشغيل، ويقرأه مشغّل الأذان.
+        @JavascriptInterface public String saveCustomAdhan(String slot, String base64, String fileName) {
+            try {
+                if (!"normal".equals(slot) && !"fajr".equals(slot)) return "{\"ok\":false,\"error\":\"slot\"}";
+                byte[] data = android.util.Base64.decode(base64 == null ? "" : base64, android.util.Base64.DEFAULT);
+                String saved = CustomAdhan.save(MainActivity.this, slot, data, fileName);
+                if (!"ok".equals(saved)) return "{\"ok\":false,\"error\":\"" + saved + "\"}";
+                java.io.File file = CustomAdhan.fileFor(MainActivity.this, slot);
+                if (file == null) return "{\"ok\":false,\"error\":\"missing\"}";
+                return "{\"ok\":true,\"file\":\"" + file.getName() + "\",\"bytes\":" + file.length() + "}";
+            } catch (Exception error) {
+                return "{\"ok\":false,\"error\":\"decode\"}";
+            }
+        }
+        @JavascriptInterface public String customAdhanInfo(String slot) {
+            java.io.File file = CustomAdhan.fileFor(MainActivity.this, slot);
+            if (file == null) return "{\"exists\":false}";
+            return "{\"exists\":true,\"file\":\"" + file.getName() + "\",\"bytes\":" + file.length() + "}";
+        }
+        @JavascriptInterface public boolean clearCustomAdhan(String slot) {
+            return CustomAdhan.clear(MainActivity.this, slot);
         }
         @JavascriptInterface public void syncSettings(String json) {
             runOnUiThread(() -> {

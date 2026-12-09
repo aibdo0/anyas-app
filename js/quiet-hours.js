@@ -1,5 +1,5 @@
 (() => {
-  const DEFAULT_START = "22:00";
+  const DEFAULT_START = "00:00";
   const DEFAULT_END = "06:00";
   const storageKeys = {
     enabled: "anyas_quietHoursEnabled",
@@ -8,7 +8,20 @@
   };
 
   const validClock = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ""));
+
+  // ترحيل لمرة واحدة: واجهة قديمة كانت تحفظ منتصف الليل ١٢:٠٠ ظهرًا (12:00) مع نهاية ٠٦:٠٠،
+  // فيقرأ المستخدم النافذة كأنها تبدأ بعد الظهر. نعيدها منتصف ليل مرة واحدة فقط.
+  const migrateMidnightStart = () => {
+    try {
+      if (localStorage.getItem("anyas_quietHoursMigrated") === "1") return;
+      if (localStorage.getItem(storageKeys.start) === "12:00" && localStorage.getItem(storageKeys.end) === "06:00") {
+        localStorage.setItem(storageKeys.start, "00:00");
+      }
+      localStorage.setItem("anyas_quietHoursMigrated", "1");
+    } catch (error) { /* التخزين غير متاح: نكمل بالقيم الافتراضية */ }
+  };
   const readSettings = () => {
+    migrateMidnightStart();
     try {
       const start = localStorage.getItem(storageKeys.start);
       const end = localStorage.getItem(storageKeys.end);

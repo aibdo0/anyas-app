@@ -67,7 +67,8 @@ public class ReminderPlayerService extends Service {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build();
         // الصوت يُشغَّل من assets/audio مباشرة، فنسخة واحدة من الملفات تكفي التطبيق والتنبيهات معًا.
-        java.io.File local = DailyAyahAudio.resolve(this, file);
+        java.io.File local = CustomAdhan.fileForMarker(this, file);
+        if (local == null) local = DailyAyahAudio.resolve(this, file);
         player = local != null ? openLocalSound(local, audioAttributes) : openBundledSound(assetPath(file), audioAttributes);
         if (player == null) { finishPlayback(startId); return START_NOT_STICKY; }
         player.setVolume(volume, volume);
@@ -176,6 +177,8 @@ public class ReminderPlayerService extends Service {
     static String assetPath(String file) {
         if (file == null) return "";
         String name = file.trim();
+        // صوت مخصص غير محفوظ بعد: نرجع للأذان المدمج بدل الصمت.
+        if (name.startsWith("custom:")) return name.endsWith(":fajr") ? "audio/fajr.mp3" : "audio/adhan.mp3";
         int query = name.indexOf('?');
         if (query >= 0) name = name.substring(0, query);
         int slash = name.lastIndexOf('/');
@@ -191,7 +194,8 @@ public class ReminderPlayerService extends Service {
     private static android.os.PowerManager.WakeLock fallbackLock;
 
     static boolean playBundledSoundBestEffort(Context context, String file, float volume) {
-        java.io.File local = DailyAyahAudio.resolve(context, file);
+        java.io.File custom = CustomAdhan.fileForMarker(context, file);
+        java.io.File local = custom != null ? custom : DailyAyahAudio.resolve(context, file);
         String asset = local == null ? assetPath(file) : "";
         if (asset.isEmpty() && local == null) return false;
         try {

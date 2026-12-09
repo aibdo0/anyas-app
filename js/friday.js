@@ -70,7 +70,8 @@
     const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
     const allDone = prog.total > 0 && prog.done === prog.total;
     const countEl = document.getElementById("homeFridayCount");
-    if (countEl) countEl.textContent = allDone ? "أتممت مهام الجمعة" : `${toAr(prog.done)} / ${toAr(prog.total)} مهام`;
+    // الأرقام معزولة LTR داخل الجملة العربية حتى تُقرأ «٠ / ٣ مهام» لا «٣ / ٠ مهام».
+    if (countEl) countEl.textContent = allDone ? "أتممت مهام الجمعة" : `${toAr(prog.done)}‎ / ‎${toAr(prog.total)} مهام`;
     const barEl = document.getElementById("homeFridayBar");
     if (barEl) barEl.style.width = `${prog.total ? Math.round(prog.done / prog.total * 100) : 0}%`;
     document.querySelectorAll("#homeFridayChips [data-chip]").forEach(chip => chip.classList.toggle("is-done", prog.completed?.[chip.dataset.chip] === true));

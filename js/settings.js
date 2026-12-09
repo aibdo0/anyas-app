@@ -495,6 +495,29 @@ const DEFAULT_MUEZZIN_SOURCES = {
 };
 
 const MAX_MUEZZIN_FILE_SIZE = 15 * 1024 * 1024;
+const MAX_WEB_MUEZZIN_FILE_SIZE = 4 * 1024 * 1024;
+
+// مواضع الصوت المخصص في أندرويد: منتظم وفجر.
+const CUSTOM_ADHAN_SLOTS = { adhanAudio: "normal", fajrAudio: "fajr" };
+
+function nativeAdhanBridge() {
+  const bridge = window.AnyasAndroid;
+  return bridge && typeof bridge.saveCustomAdhan === "function" && typeof bridge.customAdhanInfo === "function" ? bridge : null;
+}
+
+function nativeAdhanJson(call) {
+  try {
+    const raw = call();
+    return typeof raw === "string" ? JSON.parse(raw) : raw;
+  } catch (error) {
+    return null;
+  }
+}
+
+// الصوت المخصص يُقدَّم للصفحة من مساحة التطبيق نفسها، فيعمل بعد إعادة التشغيل.
+function customAdhanUrl(fileName) {
+  return `${location.origin}/local/${encodeURIComponent(fileName)}`;
+}
 
 function restoreDefaultMuezzinAudio(audioId) {
   const audio = document.getElementById(audioId);
@@ -554,20 +577,49 @@ function setupAudioLibrary() {
     const customRadio = customRadioId ? document.getElementById(customRadioId) : null;
     if (!audio) return;
 
-    const savedSource = localStorage.getItem(`anyas_audio_${audioId}`);
+    const slot = CUSTOM_ADHAN_SLOTS[audioId] || "";
+    const native = nativeAdhanBridge();
     const savedName = localStorage.getItem(`anyas_audio_name_${audioId}`);
-    if (savedSource) {
-      audio.src = savedSource;
+    const savedSource = localStorage.getItem(`anyas_audio_${audioId}`);
+
+    const markSaved = (fileName, source) => {
+      audio.src = source;
       audio.load();
+      if (name) name.textContent = fileName;
+      if (selected) selected.textContent = fileName;
+      if (deleteButton) deleteButton.hidden = false;
+    };
+
+    const markEmpty = () => {
+      if (name) name.textContent = "لم يتم اختيار ملف";
+      if (deleteButton) deleteButton.hidden = true;
+      if (applyButton) applyButton.hidden = true;
+    };
+
+    if (native && slot) {
+      // أندرويد: الملف محفوظ في مساحة التطبيق، والحالة تُقرأ من هناك لا من تخزين الصفحة.
+      const info = nativeAdhanJson(() => native.customAdhanInfo(slot));
+      if (info && info.exists && info.file) {
+        markSaved(savedName || "صوت مخصص", customAdhanUrl(info.file));
+        if (customRadio) {
+          customRadio.checked = true;
+          if (input.dataset.muezzinName) localStorage.setItem(`anyas_${input.dataset.muezzinName}`, "custom");
+        }
+        if (applyButton) applyButton.hidden = true;
+      } else {
+        localStorage.removeItem(`anyas_audio_${audioId}`);
+        localStorage.removeItem(`anyas_audio_name_${audioId}`);
+        localStorage.removeItem(`anyas_audio_file_${audioId}`);
+        markEmpty();
+      }
+    } else if (savedSource) {
+      markSaved(savedName || "صوت مخصص", savedSource);
+      if (customRadio) {
+        customRadio.checked = true;
+        if (input.dataset.muezzinName) localStorage.setItem(`anyas_${input.dataset.muezzinName}`, "custom");
+      }
+      if (applyButton) applyButton.hidden = true;
     }
-    if (savedName && name) name.textContent = savedName;
-    if (savedName && selected) selected.textContent = savedName;
-    if (savedName && customRadio) {
-      customRadio.checked = true;
-      if (input.dataset.muezzinName) localStorage.setItem(`anyas_${input.dataset.muezzinName}`, "custom");
-    }
-    if (savedName && deleteButton) deleteButton.hidden = false;
-    if (savedName && applyButton) applyButton.hidden = true;
 
     input.addEventListener("change", () => {
       const file = input.files?.[0];
@@ -582,6 +634,36 @@ function setupAudioLibrary() {
         input.value = "";
         return;
       }
+      const fail = message => {
+        if (status) status.textContent = message;
+        input.value = "";
+      };
+      if (native && slot) {
+        // يُنسخ الملف إلى مساحة التطبيق (content:// يموت بعد إعادة التشغيل) ثم يُقرأ من هناك.
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const comma = dataUrl.indexOf(",");
+          const base64 = comma >= 0 ? dataUrl.slice(comma + 1) : "";
+          if (!base64) { fail("تعذر قراءة الملف — جرّب ملفًا آخر"); return; }
+          const saved = nativeAdhanJson(() => native.saveCustomAdhan(slot, base64, file.name));
+          if (!saved || !saved.ok || !saved.file) { fail("تعذر حفظ الملف داخل التطبيق — جرّب ملفًا آخر"); return; }
+          localStorage.removeItem(`anyas_audio_${audioId}`);
+          localStorage.setItem(`anyas_audio_name_${audioId}`, file.name);
+          localStorage.setItem(`anyas_audio_file_${audioId}`, saved.file);
+          markSaved(file.name, customAdhanUrl(saved.file));
+          if (status) status.textContent = "تم حفظ الصوت — يمكنك تغييره أو حذفه";
+          if (applyButton) applyButton.hidden = false;
+          if (typeof window.syncAndroidNotificationSettings === "function") window.syncAndroidNotificationSettings();
+        };
+        reader.onerror = () => fail("تعذر قراءة الملف — جرّب ملفًا آخر");
+        reader.readAsDataURL(file);
+        return;
+      }
+      if (file.size > MAX_WEB_MUEZZIN_FILE_SIZE) {
+        fail("الملف كبير على التخزين في المتصفح — الحد ٤ ميجابايت");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         const source = String(reader.result || "");
@@ -589,16 +671,14 @@ function setupAudioLibrary() {
           localStorage.setItem(`anyas_audio_${audioId}`, source);
           localStorage.setItem(`anyas_audio_name_${audioId}`, file.name);
         } catch (error) {
-          console.warn("تعذر حفظ الملف الصوتي محليًا:", error);
+          fail("تعذر حفظ الصوت في المتصفح — جرّب ملفًا أصغر");
+          return;
         }
-        audio.src = source;
-        audio.load();
-        if (name) name.textContent = file.name;
-        if (selected) selected.textContent = file.name;
+        markSaved(file.name, source);
         if (status) status.textContent = "تم حفظ الصوت — يمكنك تغييره أو حذفه";
-        if (deleteButton) deleteButton.hidden = false;
         if (applyButton) applyButton.hidden = false;
       };
+      reader.onerror = () => fail("تعذر قراءة الملف — جرّب ملفًا آخر");
       reader.readAsDataURL(file);
     });
 
@@ -607,6 +687,12 @@ function setupAudioLibrary() {
       event.stopPropagation();
       localStorage.removeItem(`anyas_audio_${audioId}`);
       localStorage.removeItem(`anyas_audio_name_${audioId}`);
+      localStorage.removeItem(`anyas_audio_file_${audioId}`);
+      const bridge = nativeAdhanBridge();
+      const slot = CUSTOM_ADHAN_SLOTS[audioId] || "";
+      if (bridge && slot) {
+        try { bridge.clearCustomAdhan(slot); } catch (error) { /* يُحذف عند المحاولة التالية */ }
+      }
       restoreDefaultMuezzinAudio(audioId);
       if (name) name.textContent = "لم يتم اختيار ملف";
       if (selected) selected.textContent = audioId === "fajrAudio" ? "مشاري العفاسي" : "مشاري العفاسي";
@@ -1624,7 +1710,7 @@ function setupNotificationGroupStatus() {
       const enabledCount = toggles.filter(toggle => toggle.checked).length;
       const enabledText = formatNumber.format(enabledCount);
       const totalText = formatNumber.format(toggles.length);
-      status.textContent = `${enabledText} / ${totalText}`;
+      status.textContent = `${enabledText}‎ / ‎${totalText}`;
       status.setAttribute("aria-label", `${enabledText} من ${totalText} تذكيرات مفعّلة`);
       group.classList.toggle("has-enabled-reminders", enabledCount > 0);
     };

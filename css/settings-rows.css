@@ -91,3 +91,40 @@
 #page-settings .setting-row > .setting-info > .setting-description {
   overflow-wrap: anywhere;
 }
+
+/* صفّ الموقع الجغرافي: العنوان والوصف بعرض البطاقة كاملًا، والزرّان في سطر مستقل تحتهما. */
+#page-settings .setting-row.location-setting > .location-setting-actions {
+  grid-column: 1 / -1 !important;
+  grid-row: auto;
+  justify-self: stretch;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+#page-settings .location-setting > .setting-info,
+#page-settings .location-setting .setting-title,
+#page-settings .location-setting .setting-description {
+  max-width: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+/* عدّادات «المفعّل / الكل»: الأرقام تبقى بترتيب LTR معزولة عن اتجاه الصفحة،
+   وإلا انقلب ٢/٣ إلى ٣/٢ في القراءة العربية. */
+.notification-settings-count,
+.sunnah-total,
+.friday-tasks-progress,
+#dailyOverviewPrayerCount,
+#dailyOverviewDhikrCount,
+#dailyOverviewSunnahCount,
+[data-wird-count] {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+/* صفّ الموقع: عمود واحد فقط، فلا يُحجز عمود فارغ بجانب التسمية. */
+#page-settings .setting-row.location-setting {
+  grid-template-columns: minmax(0, 1fr) !important;
+}

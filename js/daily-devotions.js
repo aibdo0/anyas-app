@@ -101,7 +101,7 @@
     });
     const done = catalog.sunnah.filter(item => state.sunnah[item.id]).length;
     const progress = document.getElementById("sunnahProgressText");
-    if (progress) progress.textContent = `${number(done)} / ${number(catalog.sunnah.length)}`;
+    if (progress) progress.textContent = `${number(done)}‎ / ‎${number(catalog.sunnah.length)}`;
   }
 
   function increment(id) {
@@ -193,9 +193,9 @@
     const prayer = document.getElementById("dailyOverviewPrayerCount");
     const dhikr = document.getElementById("dailyOverviewDhikrCount");
     const sunnah = document.getElementById("dailyOverviewSunnahCount");
-    if (prayer) prayer.textContent = `${number(prayerCount)}/${number(prayerTotal)}`;
-    if (dhikr) dhikr.textContent = `${number(dhikrDone)}/${number(catalog.adhkar.length)}`;
-    if (sunnah) sunnah.textContent = `${number(sunnahDone)}/${number(catalog.sunnah.length)}`;
+    if (prayer) prayer.textContent = `${number(prayerCount)}‎/‎${number(prayerTotal)}`;
+    if (dhikr) dhikr.textContent = `${number(dhikrDone)}‎/‎${number(catalog.adhkar.length)}`;
+    if (sunnah) sunnah.textContent = `${number(sunnahDone)}‎/‎${number(catalog.sunnah.length)}`;
     renderWeekReport();
     const nowPeriod = window.anyasDailyAdhkar?.getCurrentPeriod?.();
     const nowTitle = document.getElementById("tasksNowTitle");
@@ -283,7 +283,7 @@
       });
       const progress = document.getElementById("fridayTasksProgress");
       const status = document.getElementById("fridayTasksStatus");
-      if (progress) progress.textContent = `${number(done)} / ${number(buttons.length)}`;
+      if (progress) progress.textContent = `${number(done)}‎ / ‎${number(buttons.length)}`;
       const bar = document.getElementById("fridayTasksBar");
       if (bar) bar.style.width = `${Math.round(done / buttons.length * 100)}%`;
       const allDone = done === buttons.length;

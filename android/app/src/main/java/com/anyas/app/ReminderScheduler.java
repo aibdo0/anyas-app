@@ -190,6 +190,8 @@ final class ReminderScheduler {
     }
 
     static String adhanFile(String choice, boolean isFajr) {
+        // «custom» يُحلّ عند التشغيل إلى الملف المحفوظ في مساحة التطبيق، وإن غاب يرجع للأذان المدمج.
+        if ("custom".equals(choice)) return isFajr ? "custom:fajr" : "custom:normal";
         if (isFajr) return "fajr.mp3";
         if ("ahmedAlNafis".equals(choice)) return "ahmed-al-nafis-normal.mp3";
         if ("ahmedAlNafisOld".equals(choice)) return "ahmed-al-nafis-old-normal.mp3";
