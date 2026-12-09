@@ -59,12 +59,17 @@ html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header
   overflow: visible !important;
 }
 
+/* السهم يُرسم بحدّين لا بحرف: الحروف الزاوية تُقلب في الاتجاه العربي فيصير السهم شمالًا. */
 html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .back-button::before {
-  content: "\203A";
-  font-size: 17px;
-  font-weight: 900;
-  line-height: 1;
-  transform: translateY(-1px);
+  content: "" !important;
+  display: block !important;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-inline-end: 1px;
+  flex: 0 0 auto;
 }
 
 html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .back-button::after {
