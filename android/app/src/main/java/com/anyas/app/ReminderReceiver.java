@@ -20,15 +20,17 @@ public class ReminderReceiver extends BroadcastReceiver {
             ReminderScheduler.scheduleSaved(context);
             return;
         }
+        String title = intent.getStringExtra("title");
+        String body = intent.getStringExtra("body");
         if (ReminderScheduler.quietHoursActive(context)) {
             // الأذان لا يتأثر بساعات الهدوء (مثل أذان الصفحة)؛ بقية التذكيرات تتأجل.
             if (!isAdhan) {
+                // يُسجَّل في السجل بحالته حتى يعرف المستخدم أن التذكير جاء وأُجّل، لا أنه لم يأت.
+                NotificationHistory.recordState(context, id, title, body, "quiet");
                 ReminderScheduler.scheduleSaved(context);
                 return;
             }
         }
-        String title = intent.getStringExtra("title");
-        String body = intent.getStringExtra("body");
         boolean sound = intent.getBooleanExtra("sound", true);
         String soundFile = intent.getStringExtra("soundFile");
         float volume = intent.getFloatExtra("volume", 1f);
@@ -109,8 +111,14 @@ public class ReminderReceiver extends BroadcastReceiver {
         String safeBody = body == null || body.trim().isEmpty() ? "حان وقت تذكيرك. افتح أنياس للتفاصيل." : body.trim();
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return;
-        if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) return;
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) {
+            if (recordHistory) NotificationHistory.recordState(context, id, safeTitle, safeBody, "blocked");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            if (recordHistory) NotificationHistory.recordState(context, id, safeTitle, safeBody, "blocked");
+            return;
+        }
         manager.cancel(ReminderScheduler.requestCode(id) ^ 0x1f3);
         manager.notify(ReminderScheduler.requestCode(id), buildNotification(context, id, safeTitle, safeBody, false, snoozeAvailable, systemSound, verseSurah, verseAyah));
         if (recordHistory) NotificationHistory.record(context, id, safeTitle, safeBody);

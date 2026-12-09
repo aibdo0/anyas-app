@@ -15,6 +15,11 @@ final class NotificationHistory {
     private NotificationHistory() { }
 
     static void record(Context context, String tag, String title, String body) {
+        recordState(context, tag, title, body, "shown");
+    }
+
+    /** يسجّل التنبيه مع حالته: shown عرض فعلًا، quiet أُجّل لساعات الهدوء، blocked منعه إذن النظام. */
+    static void recordState(Context context, String tag, String title, String body, String state) {
         synchronized (NotificationHistory.class) {
             SharedPreferences preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             JSONArray previous = readArray(preferences.getString(ITEMS, "[]"));
@@ -35,6 +40,7 @@ final class NotificationHistory {
                 item.put("body", body == null ? "" : body.trim());
                 item.put("timestamp", now);
                 item.put("read", false);
+                item.put("state", state == null || state.trim().isEmpty() ? "shown" : state.trim());
             } catch (Exception ignored) {
                 return;
             }

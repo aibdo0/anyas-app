@@ -25,6 +25,13 @@
     try { return t.toLocaleDateString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return arNum(t.getDate()) + "/" + arNum(t.getMonth() + 1); }
   }
   function timeLabel(ts) { try { return new Date(ts).toLocaleTimeString((window.anyasLocale ? window.anyasLocale() : "ar-EG"), { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+  var STATE_LABEL = { quiet: "لم يُعرض · ساعات الهدوء", blocked: "لم يُعرض · الإشعارات موقوفة" };
+  function stateOf(it) { var st = it && it.state ? String(it.state) : "shown"; return st === "shown" ? "" : (STATE_LABEL[st] || "لم يُعرض"); }
+  function notificationsAllowed() {
+    var b = bridge();
+    if (!b || typeof b.hasAboutPermission !== "function") return true;
+    try { return Boolean(b.hasAboutPermission("notifications")); } catch (e) { return true; }
+  }
   function noteText() { return bridge() ? "يُحفظ آخر ١٠٠ إشعار على هذا الجهاز فقط." : "على الويب يُسجَّل فقط ما أرسله أنياس والصفحة مفتوحة. سجل تطبيق أندرويد منفصل. يُحفظ آخر ١٠٠ إشعار على هذا الجهاز فقط."; }
   function render() {
     var list = $("nhList"); if (!list) return;
@@ -32,16 +39,20 @@
     var bar = $("nhBar"), note = $("nhNote");
     if (!items.length) {
       bar.hidden = true;
-      list.innerHTML = '<div class="nh-empty"><strong>لا توجد إشعارات بعد</strong><p>ستظهر هنا التنبيهات التي يرسلها أنياس: الأذكار والتذكيرات والأذان.</p></div>';
+      list.innerHTML = notificationsAllowed()
+        ? '<div class="nh-empty"><strong>لا توجد إشعارات بعد</strong><p>ستظهر هنا التنبيهات التي يرسلها أنياس: الأذكار والتذكيرات والأذان.</p></div>'
+        : '<div class="nh-empty"><strong>الإشعارات موقوفة</strong><p>لم يسمح النظام لـ«أنياس» بإرسال إشعارات، فلن يصل شيء ولن يُسجَّل هنا حتى تسمح بها من إعدادات الجهاز.</p></div>';
       note.textContent = noteText(); return;
     }
     bar.hidden = false;
-    $("nhCount").textContent = arNum(items.length) + " إشعار";
+    var hidden = items.filter(function (it) { return stateOf(it); }).length;
+    $("nhCount").textContent = arNum(items.length - hidden) + " إشعار" + (hidden ? " · " + arNum(hidden) + " لم تُعرض" : "");
     var html = "", last = "";
     items.forEach(function (it) {
       var k = dayKey(Number(it.timestamp) || 0);
       if (k !== last) { html += '<div class="nh-day">' + esc(dayLabel(Number(it.timestamp) || 0)) + "</div>"; last = k; }
-      html += '<article class="nh-item" data-id="' + esc(it.id) + '"><h3 class="nh-title">' + esc(it.title || "أنياس") + '</h3><span class="nh-time">' + esc(timeLabel(Number(it.timestamp) || 0)) + '</span><p class="nh-body">' + esc(it.body || "") + '</p><button type="button" class="nh-del" data-nh-del>حذف</button></article>';
+      var st = stateOf(it);
+      html += '<article class="nh-item' + (st ? " nh-item--skipped" : "") + '" data-id="' + esc(it.id) + '"><h3 class="nh-title">' + esc(it.title || "أنياس") + '</h3><span class="nh-time">' + esc(timeLabel(Number(it.timestamp) || 0)) + '</span>' + (st ? '<span class="nh-state">' + esc(st) + "</span>" : "") + '<p class="nh-body">' + esc(it.body || "") + '</p><button type="button" class="nh-del" data-nh-del>حذف</button></article>';
     });
     list.innerHTML = html;
     note.textContent = noteText();
