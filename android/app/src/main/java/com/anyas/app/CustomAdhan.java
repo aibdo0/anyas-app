@@ -2,7 +2,7 @@ package com.anyas.app;
 
 import android.content.Context;
 import android.webkit.WebResourceResponse;
-import android.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
 import java.io.FileInputStream;

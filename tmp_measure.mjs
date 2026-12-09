@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-dev-shm-usage']});
+const p = await b.newPage();
+await p.setViewport({width:360,height:800,deviceScaleFactor:1,isMobile:true,hasTouch:true});
+const reqs = [];
+p.on('requestfinished', async r => { try { const res = await r.response(); const len = Number(res?.headers()['content-length']||0); reqs.push({u:r.url(), len}); } catch(e){} });
+const t0 = Date.now();
+await p.evaluateOnNewDocument(()=>{ localStorage.clear(); localStorage.setItem('anyas_onboarding_completed','true'); });
+await p.goto('http://127.0.0.1:8123/index.html',{waitUntil:'load'});
+const tLoad = Date.now()-t0;
+const timing = await p.evaluate(()=>{ const t=performance.getEntriesByType('navigation')[0]||{}; return {dcl:Math.round(t.domContentLoadedEventEnd||0), load:Math.round(t.loadEventEnd||0), respEnd:Math.round(t.responseEnd||0)}; });
+const audio = reqs.filter(r=>r.u.includes('/audio/'));
+const js = reqs.filter(r=>r.u.endsWith('.js')||r.u.includes('.js?'));
+const fonts = reqs.filter(r=>r.u.includes('.ttf')||r.u.includes('.woff'));
+const bytes = a => a.reduce((s,r)=>s+(r.len||0),0);
+console.log(JSON.stringify({tLoad, timing, counts:{all:reqs.length, audio:audio.length, js:js.length, fonts:fonts.length}, bytes:{audio:bytes(audio), js:bytes(js), fonts:bytes(fonts), all:bytes(reqs)}}, null, 1));
+await b.close();
