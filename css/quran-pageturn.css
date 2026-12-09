@@ -14,8 +14,11 @@ html:root[data-theme] body #page-quran #quranReader .quran-page:not(.quran-verse
 html:root[data-theme] body #page-quran #quranReader .quran-page.quran-overflow { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 html:root[data-theme] body #page-quran #quranReader .quran-page.quran-page-in {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  left: -8px;
+  right: -8px;
+  width: auto;
   z-index: 2;
   will-change: transform;
   backface-visibility: hidden;

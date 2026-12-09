@@ -1734,10 +1734,19 @@ function setupNotificationGroupStatus() {
 
   groups.forEach(group => {
     const status = group.querySelector("[data-notification-group-status]");
-    const toggles = [...group.querySelectorAll(".notification-settings-group-content input[type='checkbox']")];
-    if (!status || !toggles.length) return;
+    const content = group.querySelector(".notification-settings-group-content");
+    if (!status || !content) return;
+
+    // يُحسب من الصفوف الموجودة في المجموعة الآن. الصفوف تنتقل إلى قسم آخر عند ترتيب
+    // الإعدادات، فقائمة محفوظة مرة واحدة تعطي عددًا لا يطابق ما يراه المستخدم.
+    const liveToggles = () => [...content.querySelectorAll(".setting-row")]
+      .filter(row => !row.hidden)
+      .flatMap(row => [...row.querySelectorAll("input[type='checkbox']")]);
 
     const refreshStatus = () => {
+      const toggles = liveToggles();
+      if (!toggles.length) { status.hidden = true; group.classList.remove("has-enabled-reminders"); return; }
+      status.hidden = false;
       const enabledCount = toggles.filter(toggle => toggle.checked).length;
       const enabledText = formatNumber.format(enabledCount);
       const totalText = formatNumber.format(toggles.length);
@@ -1746,7 +1755,8 @@ function setupNotificationGroupStatus() {
       group.classList.toggle("has-enabled-reminders", enabledCount > 0);
     };
 
-    toggles.forEach(toggle => toggle.addEventListener("change", refreshStatus));
+    content.addEventListener("change", refreshStatus);
+    new MutationObserver(refreshStatus).observe(content, { childList: true, subtree: true });
     refreshStatus();
   });
 }

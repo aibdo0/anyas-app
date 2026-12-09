@@ -744,11 +744,13 @@
     var rd = $("quranReader"), from = rd.querySelector(".quran-page");
     if (!from) { openPage(to); return true; }
     var next = pageArticle(to);
+    // يُقاس الوجه القادم في وضعه النهائي (ساكنًا أسفل الوجه الحالي، مخفيًا داخل الإطار)،
+    // ثم يُحوَّل إلى طبقة متحركة. القياس في وضع مختلف كان يغيّر لفّ الأسطر فينقص الوجه أو يفيض.
+    rd.appendChild(next);
+    fitPageFrame(next);
     next.classList.add("quran-page-in");
     next.style.transition = "none";
     next.style.transform = "translateX(" + (dir > 0 ? "-100%" : "100%") + ")";
-    rd.appendChild(next);
-    fitPageFrame(next);
     void next.getBoundingClientRect();
     settleTurn({ el: from, next: next, dir: dir, to: to }, true);
     return true;

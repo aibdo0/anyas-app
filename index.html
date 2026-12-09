@@ -1183,7 +1183,7 @@ English
 <details class="notification-settings-group" data-notification-settings-group="prayer">
   <summary class="notification-settings-summary">
     <span class="notification-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v5M4.9 5.9l3.5 3.5M2 13h5M17 13h5M15.6 9.4l3.5-3.5"/><path d="M5 19h14M7 16a5 5 0 0 1 10 0"/></svg></span>
-    <span class="notification-settings-copy"><strong>تنبيهات صلاة إضافية</strong><small>الشروق، الثلث الأخير، وآية الكرسي</small></span>
+    <span class="notification-settings-copy"><strong>تنبيهات صلاة إضافية</strong><small>الشروق والثلث الأخير من الليل</small></span>
     <span class="notification-settings-count" data-notification-group-status aria-label="التذكيرات المفعّلة">٠‎ / ‎٣</span>
     <span class="notification-settings-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>
   </summary>
@@ -1302,7 +1302,7 @@ English
 <details class="notification-settings-group" data-notification-settings-group="extra">
   <summary class="notification-settings-summary">
     <span class="notification-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4.5 4.5l2 2"/></svg></span>
-    <span class="notification-settings-copy"><strong>تذكيرات إضافية</strong><small>تسجيل الصلاة وقارئ آية اليوم</small></span>
+    <span class="notification-settings-copy"><strong>تذكيرات إضافية</strong><small>تذكير تسجيل الصلاة بعد انتهاء وقتها</small></span>
     <span class="notification-settings-count" data-notification-group-status aria-label="التذكيرات المفعّلة">٠‎ / ‎٩</span>
     <span class="notification-settings-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>
   </summary>
@@ -2415,6 +2415,7 @@ data-audio="fajrAudio"
   </header>
   <div class="nh-bar" id="nhBar" hidden><span id="nhCount"></span><button type="button" id="nhClear">مسح الكل</button></div>
   <div class="nh-list" id="nhList" aria-live="polite"></div>
+  <div class="nh-undo" id="nhUndo" hidden><span>حُذف الإشعار</span><button type="button" id="nhUndoBtn">تراجع</button></div>
   <p class="nh-note" id="nhNote"></p>
 </main>
 

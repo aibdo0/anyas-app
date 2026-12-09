@@ -5,7 +5,7 @@ html:root[data-theme] body #page-notif-log .plain-header {
   border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; position: relative;
 }
 html:root[data-theme] body #page-notif-log .plain-header::after { display: none !important; }
-html:root[data-theme] body #page-notif-log .plain-header::before { content: ""; position: absolute; right: 2px; bottom: -1px; width: 56px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #c49a55, #d4b36f); }
+/* لا شريط ذهبي زائد تحت عنوان السجل؛ يكفي خط الفصل الرقيق */
 html:root[data-theme] body #page-notif-log .plain-header .brand { grid-column: 1; grid-row: 1; margin: 0; padding: 0; text-align: right; font-size: 25px !important; font-weight: 900; color: var(--ink) !important; }
 html:root[data-theme] body #page-notif-log .plain-header .brand::before { display: none !important; content: none !important; }
 html:root[data-theme] body #page-notif-log .plain-header .date { grid-column: 1; grid-row: 2; margin: 3px 0 0 !important; text-align: right; font-size: 12.5px !important; font-weight: 500; color: var(--muted) !important; }
@@ -42,3 +42,22 @@ html:root[data-theme="dark"] body .page#page-notif-log:not(#page-home):not(#page
 :root[data-theme="dark"] #page-notif-log .nh-time, :root[data-theme="dark"] #page-notif-log .nh-note { color: #a89a7f; }
 :root[data-theme="dark"] #page-notif-log .nh-day { color: #d4b36f; }
 :root[data-theme="dark"] #page-notif-log .nh-del, :root[data-theme="dark"] #page-notif-log .nh-bar button { color: #d99a9a; }
+
+/* ===== سحب الصف: يسارًا حذف، يمينًا فتح الوجهة ===== */
+#page-notif-log .nh-row { position: relative; border-radius: 14px; overflow: hidden; touch-action: pan-y; }
+#page-notif-log .nh-row .nh-item { background: #fffaf0; }
+:root[data-theme="dark"] #page-notif-log .nh-row .nh-item { background: #1b1c1f; }
+#page-notif-log .nh-act { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; padding: 0 16px; font-size: 12.5px; font-weight: 800; color: #fff; pointer-events: none; }
+#page-notif-log .nh-act i { font-style: normal; }
+#page-notif-log .nh-act-del { right: 0; background: #b4433f; }
+#page-notif-log .nh-act-del i { margin-left: auto; }
+#page-notif-log .nh-act-open { left: 0; background: #a8843f; }
+#page-notif-log .nh-act-open i { margin-right: auto; }
+#page-notif-log .nh-row--swiping .nh-item { will-change: transform; }
+:root[data-theme="dark"] #page-notif-log .nh-act-del { background: #8f3b37; }
+:root[data-theme="dark"] #page-notif-log .nh-act-open { background: #7f6531; }
+
+/* ===== شريط التراجع بعد الحذف ===== */
+#page-notif-log .nh-undo { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-height, 76px) + 12px); z-index: 1400; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 8px 14px; border-radius: 14px; background: #2c2015; color: #f6e9c8; font-size: 12.5px; box-shadow: 0 12px 26px -16px rgba(0,0,0,.65); }
+#page-notif-log .nh-undo[hidden] { display: none; }
+#page-notif-log .nh-undo button { border: 1px solid rgba(227,201,143,.55); background: none; color: #f0d9a3; font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 999px; min-height: 34px; }

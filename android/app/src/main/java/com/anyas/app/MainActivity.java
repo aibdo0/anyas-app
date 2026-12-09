@@ -345,6 +345,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getNotificationHistory() {
             return NotificationHistory.getJson(MainActivity.this);
         }
+        // فرق توقيت الهاتف عن UTC بالدقائق عند لحظة معيّنة، ليعرض سجل الإشعارات ساعة الهاتف نفسها.
+        @JavascriptInterface public int getTimeZoneOffsetMinutes(long timestamp) {
+            long ts = timestamp > 0 ? timestamp : System.currentTimeMillis();
+            return java.util.TimeZone.getDefault().getOffset(ts) / 60000;
+        }
         @JavascriptInterface public void markNotificationHistoryRead() {
             NotificationHistory.markAllRead(MainActivity.this);
         }
