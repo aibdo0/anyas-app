@@ -582,19 +582,42 @@ function setupAudioLibrary() {
     const savedName = localStorage.getItem(`anyas_audio_name_${audioId}`);
     const savedSource = localStorage.getItem(`anyas_audio_${audioId}`);
 
+    // اسم يختاره المستخدم للصوت المخصص، يُحفظ معه ويظهر مكان اسم الملف.
+    const labelKey = `anyas_audio_label_${audioId}`;
+    let label = localStorage.getItem(labelKey) || "";
+    const labelInput = document.querySelector(`[data-audio-label="${audioId}"]`);
+    const labelRow = labelInput ? labelInput.closest(".audio-label-row") : null;
+    const shownName = fileName => label || fileName;
+
     const markSaved = (fileName, source) => {
       audio.src = source;
       audio.load();
-      if (name) name.textContent = fileName;
-      if (selected) selected.textContent = fileName;
+      if (name) {
+        name.textContent = shownName(fileName);
+        name.title = fileName;
+      }
+      if (selected) selected.textContent = shownName(fileName);
       if (deleteButton) deleteButton.hidden = false;
+      if (labelRow) labelRow.hidden = false;
+      if (labelInput && labelInput.value !== label) labelInput.value = label;
     };
 
     const markEmpty = () => {
       if (name) name.textContent = "لم يتم اختيار ملف";
       if (deleteButton) deleteButton.hidden = true;
       if (applyButton) applyButton.hidden = true;
+      if (labelRow) labelRow.hidden = true;
+      if (labelInput) labelInput.value = "";
     };
+
+    labelInput?.addEventListener("input", () => {
+      label = labelInput.value.trim();
+      if (label) localStorage.setItem(labelKey, label);
+      else localStorage.removeItem(labelKey);
+      const fileName = localStorage.getItem(`anyas_audio_name_${audioId}`) || "صوت مخصص";
+      if (name) name.textContent = shownName(fileName);
+      if (selected && customRadio?.checked) selected.textContent = shownName(fileName);
+    });
 
     if (native && slot) {
       // أندرويد: الملف محفوظ في مساحة التطبيق، والحالة تُقرأ من هناك لا من تخزين الصفحة.
@@ -688,6 +711,10 @@ function setupAudioLibrary() {
       localStorage.removeItem(`anyas_audio_${audioId}`);
       localStorage.removeItem(`anyas_audio_name_${audioId}`);
       localStorage.removeItem(`anyas_audio_file_${audioId}`);
+      localStorage.removeItem(labelKey);
+      label = "";
+      if (labelInput) labelInput.value = "";
+      if (labelRow) labelRow.hidden = true;
       const bridge = nativeAdhanBridge();
       const slot = CUSTOM_ADHAN_SLOTS[audioId] || "";
       if (bridge && slot) {
@@ -1250,9 +1277,13 @@ function setupMuezzinPicker(
     const savedCustomName = customAudioId
       ? localStorage.getItem(`anyas_audio_name_${customAudioId}`)
       : "";
+    // اسم اختاره المستخدم للصوت المخصص يسبق اسم الملف.
+    const savedCustomLabel = customAudioId
+      ? localStorage.getItem(`anyas_audio_label_${customAudioId}`)
+      : "";
 
-    if (savedCustomName && checked.value === "custom") {
-      selected.textContent = savedCustomName;
+    if (checked.value === "custom" && (savedCustomLabel || savedCustomName)) {
+      selected.textContent = savedCustomLabel || savedCustomName;
     } else if (name) {
       selected.textContent = name.textContent;
     }

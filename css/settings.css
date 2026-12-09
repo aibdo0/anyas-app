@@ -396,3 +396,33 @@
 
 .backup-password-field { display: grid; gap: 5px; margin-top: 10px; color: var(--muted); font-size: 11px; }
 .backup-password-field input { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; color: var(--text); background: var(--card); font: inherit; }
+
+/* اسم الصوت المخصص: يكتبه المستخدم فيظهر مكان اسم الملف. */
+.audio-label-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 2px 0;
+}
+
+.audio-label-row[hidden] { display: none; }
+
+.audio-label-row label {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.audio-label-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.audio-label-input:focus { border-color: var(--primary); }
