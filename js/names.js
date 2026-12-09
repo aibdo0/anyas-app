@@ -89,8 +89,11 @@
       };
       var sunnahCard = '<article class="nm-card"><div class="nm-names">' + SUNNAH.map(function (n) { return '<span class="nm-chip">' + esc(n) + "</span>"; }).join("") +
         '</div><p class="nm-verse">' + esc(HADITH.text) + '</p><small class="nm-ref">' + esc(HADITH.ref) + " · " + esc(HADITH.grade) + "</small></article>";
+      var total = quranTotal + SUNNAH.length;
+      var totalNote = '<p class="nm-intro nm-total">مجموع ما في الصفحة ' + ar(total) + " اسمًا: " + ar(quranTotal) +
+        " في قسم القرآن، و" + ar(SUNNAH.length) + " في رواية الترمذي. والرفيع مذكور في القرآن وليس في رواية الترمذي، فالمجموع لا يساوي تسعة وتسعين.</p>";
       host.innerHTML = head("من القرآن", ar(GROUPS.length) + " آية · " + ar(quranTotal) + " اسمًا") + cards +
-        head("من السنة", ar(SUNNAH.length) + " اسمًا في حديث واحد") + sunnahCard;
+        head("من رواية الترمذي", ar(SUNNAH.length) + " اسمًا · إسناده ضعيف") + sunnahCard + totalNote;
       host.dataset.done = "1";
     }, function () { host.textContent = "تعذّر تحميل نص القرآن. افتح التطبيق مرة أخرى."; });
   }
