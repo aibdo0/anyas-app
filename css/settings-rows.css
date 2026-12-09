@@ -128,3 +128,42 @@
 #page-settings .setting-row.location-setting {
   grid-template-columns: minmax(0, 1fr) !important;
 }
+
+/* أزرار صفوف الأذان: تتّسع لنصّها كاملًا وتبقى داخل بطاقتها في أي عرض وأي حجم خط. */
+#page-settings .setting-row { overflow: visible !important; }
+#page-settings .audio-picker,
+#page-settings .audio-group-content,
+#page-settings .audio-library-group,
+#page-settings .audio-library-card,
+#page-settings .audio-group-card,
+#page-settings .settings-card { overflow: visible !important; }
+
+#page-settings .setting-row > .settings-arrow,
+#page-settings .settings-arrow {
+  justify-self: end !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  padding-inline: 14px !important;
+  box-sizing: border-box !important;
+}
+#page-settings .settings-arrow .audio-picker-arrow { flex: 0 0 auto; }
+
+#page-settings .audio-upload-button,
+#page-settings .audio-apply-button,
+#page-settings .audio-delete-button,
+#page-settings .preview-button {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  padding-inline: 14px !important;
+  box-sizing: border-box !important;
+}
+#page-settings .muezzin-row { overflow: visible !important; }
+#page-settings .muezzin-select { flex: 1 1 0% !important; min-width: 0 !important; }
+#page-settings .muezzin-name { overflow-wrap: anywhere; }

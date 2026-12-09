@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 mainHandler.post(openPending);
                 mainHandler.postDelayed(MainActivity.this::hideSplash, 150);
+                mainHandler.postDelayed(MainActivity.this::applyStatusBarInset, 60);
             }
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
@@ -152,6 +153,32 @@ public class MainActivity extends Activity {
         if (state == null) web.loadUrl("https://" + HOST + "/assets/index.html");
         else web.restoreState(state);
         mainHandler.postDelayed(openPending, 2500);
+    }
+
+    // يُمرّر ارتفاع شريط الحالة إلى الواجهة فقط إن كانت الواجهة مرسومة تحته،
+    // فتبدأ كل صفحة أسفل الشريط ولا يُقصّ أول سطر فيها. إن كانت الواجهة أسفل الشريط أصلًا تبقى القيمة صفرًا.
+    private void applyStatusBarInset() {
+        if (web == null) return;
+        try {
+            int[] location = new int[2];
+            web.getLocationOnScreen(location);
+            int pad = Math.max(0, statusBarHeightPx() - location[1]);
+            web.evaluateJavascript("(function(){document.documentElement.style.setProperty('--safe-top','" + pad + "px');})()", null);
+        } catch (Exception ignored) { }
+    }
+
+    private int statusBarHeightPx() {
+        try {
+            int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (id > 0) return getResources().getDimensionPixelSize(id);
+        } catch (Exception ignored) { }
+        try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                android.view.WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+                if (insets != null) return insets.getSystemWindowInsetTop();
+            }
+        } catch (Exception ignored) { }
+        return 0;
     }
 
     private void hideSplash() {
@@ -246,6 +273,7 @@ public class MainActivity extends Activity {
         super.onResume();
         appInForeground = true;
         if (web != null) web.post(() -> web.evaluateJavascript("if (window.anyasNotificationInboxRefresh) window.anyasNotificationInboxRefresh();", null));
+        if (web != null) web.postDelayed(this::applyStatusBarInset, 120);
     }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 

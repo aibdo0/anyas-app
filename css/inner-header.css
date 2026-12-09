@@ -1,0 +1,110 @@
+/* ترويسة واحدة لكل الصفحات الداخلية — تُحمَّل أخيرًا فتلغي البطاقات الداكنة القديمة.
+   قواعد ثابتة: عنوان الصفحة في اليمين بخط واحد، وزر رجوع واحد في اليمين بسهم يشير يمينًا،
+   وبلا شريط ذهبي زخرفي، وبلا قصّ لأي حرف مهما كبر حجم الخط على الجهاز. */
+
+/* أوقف تكبير النص التلقائي في WebView: كان يكبّر العناوين والأزرار داخل صناديق ثابتة فيُقصّ النص. */
+html { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  row-gap: 2px !important;
+  min-height: 0 !important;
+  margin: 0 0 14px !important;
+  padding: 8px 2px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  text-align: right !important;
+  color: var(--ink) !important;
+  isolation: auto !important;
+}
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header::before,
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* زر الرجوع: يمين السطر، سهم يشير يمينًا، هادئ لا ينافس العنوان */
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .back-button {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--gold-dark) !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .back-button::before {
+  content: "\203A";
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .back-button::after {
+  content: none !important;
+}
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .brand {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: right !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+  color: var(--ink) !important;
+  overflow: visible !important;
+}
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .brand::before,
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .brand::after {
+  content: none !important;
+  display: none !important;
+}
+
+html:root[data-theme] body .page:not(#page-home):not(#page-more) > .plain-header .date {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  margin: 3px 0 0 !important;
+  text-align: right !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: var(--muted) !important;
+}
+
+:root[data-theme="dark"] body .page:not(#page-home):not(#page-more) > .plain-header .back-button { color: #e3c98f !important; }
+:root[data-theme="dark"] body .page:not(#page-home):not(#page-more) > .plain-header .brand { color: #f4ecdc !important; }
+:root[data-theme="dark"] body .page:not(#page-home):not(#page-more) > .plain-header .date { color: #b8ad98 !important; }
+
+/* أول عنصر في الصفحة لا يلتصق بحافة الشاشة العلوية */
+html:root[data-theme] body .page:not(#page-home):not(#page-more) { padding-top: calc(14px + max(var(--safe-top, 0px), env(safe-area-inset-top, 0px))) !important; }

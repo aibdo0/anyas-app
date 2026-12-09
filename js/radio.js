@@ -71,7 +71,7 @@
   // في تطبيق أندرويد: التلاوة تعمل في الخدمة الأمامية نفسها التي تشغّل الإذاعة،
   // فيظهر إشعار باسم القارئ وزر إيقاف، ويُزال عند الإيقاف أو الخطأ.
   function playNative(slug, title) {
-    stop();
+    if (active) stop();
     active = slug;
     setState(slug, "loading", "جارٍ الاتصال بالبث…");
     try {
@@ -86,6 +86,19 @@
       if (stillPlaying) setState(slug, "playing", "يعمل الآن");
       else { active = null; setState(slug, "error", "تعذّر تشغيل هذا البث الآن. جرّب لاحقًا."); }
     }, 2600);
+    syncWithService();
+  }
+
+  // الزر يتبع التشغيل الفعلي: لو توقّف البث من الإشعار أو انقطع، يرجع إلى «تشغيل» وحده.
+  var syncTimer = null;
+  function syncWithService() {
+    if (syncTimer || !hasNative()) return;
+    syncTimer = setInterval(function () {
+      if (!active) { clearInterval(syncTimer); syncTimer = null; return; }
+      var live = true;
+      try { live = !!window.AnyasAndroid.isRadioPlaying(); } catch (error) { live = true; }
+      if (!live) { var old = active; active = null; setState(old, "idle"); }
+    }, 4000);
   }
 
   function render() {

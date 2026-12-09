@@ -20,11 +20,11 @@
 
   function setUI(isPlaying, message) {
     playing = isPlaying;
-    toggle.textContent = isPlaying ? "إيقاف مؤقت" : "تشغيل";
+    toggle.textContent = isPlaying ? "إيقاف" : "تشغيل";
     toggle.setAttribute("aria-pressed", isPlaying ? "true" : "false");
     if (stopButton) stopButton.hidden = !isPlaying;
     if (stateLabel) {
-      stateLabel.textContent = message || (isPlaying ? "يُبث الآن · يعمل في الخلفية" : "بث مباشر · يعمل في الخلفية");
+      stateLabel.textContent = message || (isPlaying ? "يُبث الآن · يعمل في الخلفية" : "اضغط تشغيل للاستماع");
     }
   }
 
@@ -62,6 +62,14 @@
     }
     setUI(false);
   }
+
+  // حالة الزر تتبع الخدمة فعليًا لا نيّة الضغط: لو توقّف البث من الإشعار، يرجع الزر إلى «تشغيل».
+  setInterval(function () {
+    if (!playing || !hasNative()) return;
+    var live = true;
+    try { live = !!window.AnyasAndroid.isRadioPlaying(); } catch (error) { live = true; }
+    if (!live) setUI(false, "توقّف البث");
+  }, 4000);
 
   toggle.addEventListener("click", function () { playing ? stop() : play(); });
   if (stopButton) stopButton.addEventListener("click", stop);
