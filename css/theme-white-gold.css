@@ -1533,7 +1533,7 @@ html[lang="en"] .prayer-time, html[lang="en"] .prayer-value { direction: ltr; }
   cursor: pointer;
   transition: background .18s ease, border-color .18s ease, transform .18s ease;
 }
-#page-home .prayer-city-chip::after { content: "‹"; color: #e5c684; font-size: 18px; line-height: 1; }
+#page-home .prayer-city-chip::after { content: ""; width: 7px; height: 7px; border-top: 1.8px solid #e5c684; border-right: 1.8px solid #e5c684; transform: rotate(225deg); }
 #page-home .prayer-city-chip:hover { border-color: #f1d89f !important; background: rgba(16, 15, 13, .88) !important; }
 #page-home .prayer-city-chip:active { transform: scale(.97); }
 
@@ -1688,7 +1688,7 @@ html[lang="en"] .prayer-time, html[lang="en"] .prayer-value { direction: ltr; }
   background: #fff;
   font-size: 18px;
 }
-#page-home #nearbyMosqueButton::after { content: "‹"; margin-inline-start: auto; color: var(--gold-dark); font-size: 21px; }
+#page-home #nearbyMosqueButton::after { content: ""; width: 8px; height: 8px; margin-inline-start: auto; border-top: 2px solid var(--gold-dark); border-right: 2px solid var(--gold-dark); transform: rotate(225deg); }
 #page-home #nearbyMosqueButton .nearby-mosque-title { font-size: 14px; }
 #page-home #nearbyMosqueButton:hover { border-color: var(--gold) !important; box-shadow: 0 7px 18px rgba(128, 101, 59, .1); }
 #page-home #nearbyMosqueButton:active { transform: scale(.985); }

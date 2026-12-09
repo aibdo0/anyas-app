@@ -61,20 +61,6 @@ html:root body #page-home .main-header {
   padding: 4px 2px 12px !important;
   position: relative;
 }
-html:root body #page-home .main-header::after {
-  display: block !important;
-  content: "";
-  position: absolute;
-  inset-block-end: -1px;
-  inset-inline-start: 2px;
-  width: 44px;
-  height: 2px;
-  border-radius: 2px;
-  background: #c49a55;
-  opacity: 1;
-  inset-inline-end: auto;
-  top: auto;
-}
 html:root body #page-home .home-brand { font-size: 26px; font-weight: 800; letter-spacing: 0; }
 html:root body #page-home .date-line { font-size: 12.5px; gap: 8px; }
 html:root body #page-home .date-line .date-separator { display: inline-block; width: 1px; height: 12px; overflow: hidden; font-size: 0; background: currentColor; opacity: .35; }
