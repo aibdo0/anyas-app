@@ -1943,7 +1943,11 @@ async function anyasPrayerDays(lat, lon, method, school, zone, today) {
   if (!days.length) {
     if (!window.adhan) return [];
     const factory = (typeof ADHAN_METHOD_FACTORIES !== "undefined" && ADHAN_METHOD_FACTORIES[method]) || "Egyptian";
-    const clock = value => value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(zone ? { timeZone: zone } : {}) });
+    const clock = value => zone
+      ? value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone })
+      : (typeof window.anyasClock24 === "function"
+        ? window.anyasClock24(value)
+        : value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
     for (let i = 0; i < 30; i++) {
       const day = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
       const params = (window.adhan.CalculationMethod[factory] || window.adhan.CalculationMethod.Egyptian)();

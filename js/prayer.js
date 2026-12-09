@@ -368,7 +368,9 @@ async function loadPrayerTimes(latitude, longitude) {
   const setDataStatus = (source, timestamp = Date.now()) => {
     if (!statusElement) return;
     const language = document.documentElement.lang === "en";
-    const time = new Intl.DateTimeFormat(language ? "en" : "ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }).format(new Date(timestamp));
+    const time = !language && typeof window.anyasStampArabic === "function"
+      ? window.anyasStampArabic(new Date(timestamp))
+      : new Intl.DateTimeFormat(language ? "en" : "ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }).format(new Date(timestamp));
     statusElement.textContent = source === "online"
       ? (language ? `Updated online at ${time}.` : `محدّثة من الإنترنت — آخر تحديث ${time}`)
       : source === "cache"
@@ -400,7 +402,12 @@ async function loadPrayerTimes(latitude, longitude) {
     parameters.madhab = madhab === "hanafi" ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
     const prayerTimes = new window.adhan.PrayerTimes(coordinates, zone ? new Date(today.year, today.month - 1, today.day, 12) : now, parameters);
     const zoneOption = zone ? { timeZone: zone } : {};
-    const format = value => value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zoneOption });
+    // منطقة المدينة إن اختيرت مدينة يدويًا، وإلا ساعة الهاتف صراحةً (لا Intl بتوقيت UTC).
+    const format = value => zone
+      ? value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone })
+      : (typeof window.anyasClock24 === "function"
+        ? window.anyasClock24(value)
+        : value.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
     return {
       Fajr: format(prayerTimes.fajr),
       Sunrise: format(prayerTimes.sunrise),
