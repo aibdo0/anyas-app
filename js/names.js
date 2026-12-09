@@ -54,7 +54,10 @@
     [112, 2, ["الصمد"]]
   ];
   var SURAH = {2:"البقرة", 3:"آل عمران", 4:"النساء", 5:"المائدة", 6:"الأنعام", 10:"يونس", 11:"هود", 13:"الرعد", 22:"الحج", 23:"المؤمنون", 24:"النور", 34:"سبأ", 39:"الزمر", 40:"غافر", 42:"الشورى", 51:"الذاريات", 52:"الطور", 54:"القمر", 55:"الرحمن", 57:"الحديد", 59:"الحشر", 64:"التغابن", 85:"البروج", 112:"الإخلاص"};
-  var api = { GROUPS: GROUPS };
+  var SUNNAH = ["القابض", "الباسط", "الخافض", "الرافع", "المعز", "المذل", "العدل", "الجليل", "الباعث", "المحصي", "المبدئ", "المعيد", "المحيي", "المميت", "الواجد", "الماجد", "المقدم", "المؤخر", "الوالي", "المنتقم", "المقسط", "المغني", "المانع", "الضار", "النافع", "الباقي", "الوارث", "الرشيد", "الصبور"];
+  var HADITH = { ref: "جامع الترمذي ٣٥٠٧", grade: "حكم دار السلام: ضعيف",
+    text: "عن أبي هريرة أن رسول الله ﷺ قال: «إن لله تسعةً وتسعين اسمًا، مائةً غير واحد، من أحصاها دخل الجنة» — وذكر الأسماء في الحديث." };
+  var api = { GROUPS: GROUPS, SUNNAH: SUNNAH, HADITH: HADITH };
   if (typeof window !== "undefined") window.AnyasNames = api;
   if (typeof module !== "undefined") module.exports = api;
   if (typeof document === "undefined") return;
@@ -73,11 +76,21 @@
     var host = document.getElementById("namesList");
     if (!host || host.dataset.done) return;
     loadQuran().then(function (Q) {
-      host.innerHTML = GROUPS.map(function (g) {
+      var cards = GROUPS.map(function (g) {
         var text = Q.ayahs[g[0] - 1][g[1] - 1];
         return '<article class="nm-card"><div class="nm-names">' + g[2].map(function (n) { return '<span class="nm-chip">' + esc(n) + "</span>"; }).join("") +
           '</div><p class="nm-verse">' + esc(text) + '</p><small class="nm-ref">سورة ' + esc(SURAH[g[0]] || "") + " · الآية " + ar(g[1]) + "</small></article>";
       }).join("");
+      var quranTotal = GROUPS.reduce(function (n, g) { return n + g[2].length; }, 0);
+      var head = function (title, sub) {
+        return '<div class="nm-section-head" style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 10px;padding-top:14px;border-top:1px solid var(--line)">' +
+          '<strong style="font-size:14px;color:var(--ink)">' + esc(title) + "</strong>" +
+          '<small style="font-size:10px;color:var(--muted)">' + esc(sub) + "</small></div>";
+      };
+      var sunnahCard = '<article class="nm-card"><div class="nm-names">' + SUNNAH.map(function (n) { return '<span class="nm-chip">' + esc(n) + "</span>"; }).join("") +
+        '</div><p class="nm-verse">' + esc(HADITH.text) + '</p><small class="nm-ref">' + esc(HADITH.ref) + " · " + esc(HADITH.grade) + "</small></article>";
+      host.innerHTML = head("من القرآن", ar(GROUPS.length) + " آية · " + ar(quranTotal) + " اسمًا") + cards +
+        head("من السنة", ar(SUNNAH.length) + " اسمًا في حديث واحد") + sunnahCard;
       host.dataset.done = "1";
     }, function () { host.textContent = "تعذّر تحميل نص القرآن. افتح التطبيق مرة أخرى."; });
   }
