@@ -87,13 +87,28 @@
           '<strong style="font-size:14px;color:var(--ink)">' + esc(title) + "</strong>" +
           '<small style="font-size:10px;color:var(--muted)">' + esc(sub) + "</small></div>";
       };
-      var sunnahCard = '<article class="nm-card"><div class="nm-names">' + SUNNAH.map(function (n) { return '<span class="nm-chip">' + esc(n) + "</span>"; }).join("") +
-        '</div><p class="nm-verse">' + esc(HADITH.text) + '</p><small class="nm-ref">' + esc(HADITH.ref) + " · " + esc(HADITH.grade) + "</small></article>";
       var total = quranTotal + SUNNAH.length;
       var totalNote = '<p class="nm-intro nm-total">مجموع ما في الصفحة ' + ar(total) + " اسمًا: " + ar(quranTotal) +
         " في قسم القرآن، و" + ar(SUNNAH.length) + " في رواية الترمذي. والرفيع مذكور في القرآن وليس في رواية الترمذي، فالمجموع لا يساوي تسعة وتسعين.</p>";
+      var tirmidhi = '<article class="nm-tirmidhi">' +
+        '<header class="nm-tirmidhi-head">' +
+          '<span class="nm-tirmidhi-eyebrow">أسماء الله الحسنى</span>' +
+          '<h3 class="nm-tirmidhi-title">من رواية الترمذي</h3>' +
+          '<span class="nm-tirmidhi-meta">' + ar(SUNNAH.length) + ' اسمًا · إسناده ضعيف</span>' +
+        '</header>' +
+        '<div class="nm-tirmidhi-names">' + SUNNAH.map(function (n) {
+          return '<span class="nm-tirmidhi-name">' + esc(n) + '</span>';
+        }).join("") + '</div>' +
+        '<div class="nm-tirmidhi-hadith">' +
+          '<p class="nm-tirmidhi-text">' + esc(HADITH.text) + '</p>' +
+          '<div class="nm-tirmidhi-foot">' +
+            '<span class="nm-tirmidhi-ref">' + esc(HADITH.ref) + '</span>' +
+            '<span class="nm-tirmidhi-grade">' + esc(HADITH.grade) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
       host.innerHTML = head("من القرآن", ar(GROUPS.length) + " آية · " + ar(quranTotal) + " اسمًا") + cards +
-        head("من رواية الترمذي", ar(SUNNAH.length) + " اسمًا · إسناده ضعيف") + sunnahCard + totalNote;
+        tirmidhi + totalNote;
       host.dataset.done = "1";
     }, function () { host.textContent = "تعذّر تحميل نص القرآن. افتح التطبيق مرة أخرى."; });
   }

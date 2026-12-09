@@ -31,3 +31,142 @@ html:root[data-theme] body .page#page-names:not(#page-home):not(#page-more):not(
 html:root[data-theme] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .date { color: #7a6a4f !important; }
 html:root[data-theme="dark"] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .brand { color: #f4ecdc !important; }
 html:root[data-theme="dark"] body .page#page-names:not(#page-home):not(#page-more):not(#page-x) .plain-header .date { color: #b8ad98 !important; }
+
+/* ===== بطاقة رواية الترمذي: رأس وأسماء وحديث في كتلة واحدة ===== */
+#page-names .nm-tirmidhi {
+    margin: 18px 2px 0;
+    border: 1px solid #ecdfc6;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fffdf7;
+    box-shadow: 0 12px 26px -24px rgba(122, 90, 34, .6);
+}
+
+#page-names .nm-tirmidhi-head {
+    position: relative;
+    padding: 16px 16px 14px;
+    text-align: center;
+    background: linear-gradient(180deg, #f8ecd4, #fffdf7 92%);
+    border-bottom: 1px solid #efe3cb;
+}
+
+#page-names .nm-tirmidhi-head::after {
+    content: "◆";
+    position: absolute;
+    right: 50%;
+    bottom: -7px;
+    transform: translateX(50%);
+    padding: 0 6px;
+    background: #fffdf7;
+    color: #c9a86a;
+    font-size: 9px;
+    line-height: 1;
+}
+
+#page-names .nm-tirmidhi-eyebrow {
+    display: block;
+    color: #a08a5f;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .05em;
+}
+
+#page-names .nm-tirmidhi-title {
+    margin: 5px 0 9px;
+    color: #6b4a17;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.4;
+}
+
+#page-names .nm-tirmidhi-meta {
+    display: inline-block;
+    padding: 3px 11px;
+    border: 1px solid #e6d6b4;
+    border-radius: 999px;
+    background: #fffaf0;
+    color: #8a6a2a;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+#page-names .nm-tirmidhi-names {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 6px 10px 10px;
+}
+
+#page-names .nm-tirmidhi-name {
+    padding: 9px 4px;
+    border-bottom: 1px solid rgba(198, 166, 105, .22);
+    color: #7a5a22;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+#page-names .nm-tirmidhi-name::before {
+    content: "◆";
+    margin-inline-end: 6px;
+    color: #d8bd85;
+    font-size: 7px;
+    vertical-align: middle;
+}
+
+#page-names .nm-tirmidhi-name:last-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+}
+
+#page-names .nm-tirmidhi-hadith {
+    margin: 0 12px 14px;
+    padding: 14px 14px 12px;
+    border: 1px solid #efe3cb;
+    border-radius: 14px;
+    background: #fffaf0;
+}
+
+#page-names .nm-tirmidhi-text {
+    margin: 0;
+    color: #2b2418;
+    font-family: "Amiri", "Amiri Quran", serif;
+    font-size: 18px;
+    line-height: 2;
+    text-align: center;
+}
+
+#page-names .nm-tirmidhi-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #efe3cb;
+}
+
+#page-names .nm-tirmidhi-ref { color: #8a7b60; font-size: 11.5px; }
+
+#page-names .nm-tirmidhi-grade {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f6ead3;
+    color: #8a5a12;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+html:root[data-theme="dark"] #page-names .nm-tirmidhi { background: #1b1c1f; border-color: #2d2f34; box-shadow: none; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-head { background: linear-gradient(180deg, #241f16, #1b1c1f 92%); border-bottom-color: #2d2f34; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-head::after { background: #1b1c1f; color: #8a7444; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-eyebrow { color: #a89a7f; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-title { color: #e3c98f; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-meta { background: #2a2418; border-color: #3a3325; color: #d4b36f; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-name { color: #d4b36f; border-bottom-color: rgba(212, 179, 111, .16); }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-name::before { color: #7d6a42; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-hadith { background: #17181b; border-color: #2d2f34; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-text { color: #efe7d6; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-foot { border-top-color: #2d2f34; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-ref { color: #a89a7f; }
+html:root[data-theme="dark"] #page-names .nm-tirmidhi-grade { background: #2a2418; color: #d4b36f; }

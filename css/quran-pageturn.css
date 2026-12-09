@@ -57,9 +57,10 @@ html:root[data-theme] body #page-quran .quran-pill {
   letter-spacing: .01em !important;
 }
 html:root[data-theme="dark"] body #page-quran .quran-pill { color: #cfae74 !important; }
-/* رقم الصفحة يلتصق بآخر سطر بدل أن يُدفع إلى أسفل الإطار فيتكوّن فراغ */
+/* رقم الصفحة يقف في مكان واحد أسفل كل وجه، فلا يتحرك مع طول النص */
 html:root[data-theme] body #page-quran #quranReader .quran-page:not(.quran-verses) > .quran-pageno {
-  margin-top: 12px !important;
+  margin-top: auto !important;
+  padding-top: 6px;
   display: flex;
   justify-content: center;
 }
@@ -72,3 +73,8 @@ html:root[data-theme] body #page-quran .quran-pageno span {
   padding: 3px 14px !important;
 }
 html:root[data-theme="dark"] body #page-quran .quran-pageno span { color: #cfae74 !important; border-color: rgba(176, 138, 79, .38) !important; }
+
+/* أسطر الوجه لا تُضغط داخل الصندوق: التباعد هو الذي يوزّعها. */
+html:root[data-theme] body #page-quran #quranReader .quran-page:not(.quran-verses) > .quran-text {
+  flex: 0 0 auto;
+}
