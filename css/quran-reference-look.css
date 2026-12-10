@@ -1,7 +1,7 @@
 /* LOCAL preview: Mushaf-like page look (cream, borderless, wide lines). Amiri + Tanzil text unchanged. */
 html:root[data-theme] body #page-quran .quran-reader { gap: 8px; }
 html:root[data-theme] body #page-quran .quran-page { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 6px 2px 4px !important; margin: 0 -8px; background: #faf3e3 !important; }
-html:root[data-theme] body #page-quran .quran-text { font-size: 27px !important; line-height: 2.02 !important; letter-spacing: 0 !important; word-spacing: 0 !important; text-align: justify !important; text-align-last: justify !important; color: #16130c !important; }
+html:root[data-theme] body #page-quran .quran-text { font-size: 27px !important; line-height: 2.02 !important; letter-spacing: 0 !important; word-spacing: 0 !important; text-align: right !important; text-align-last: right !important; color: #16130c !important; }
 html:root[data-theme] body #page-quran .quran-text .quran-ayah:last-child { }
 html:root[data-theme] body #page-quran .quran-end { min-width: 1.55em !important; height: 1.55em !important; line-height: 1.6em !important; margin: 0 3px !important; font-size: .62em !important; color: #0f4d47 !important; background: #8fcfc6 !important; border-radius: 50% !important; font-weight: 700; }
 html:root[data-theme] body #page-quran .quran-pills { margin: 0 6px 6px !important; }
@@ -19,9 +19,9 @@ html:root[data-theme] body #page-quran .quran-text { font-size: 26px !important;
 html:root[data-theme] body #page-quran .quran-text { font-size: 21.5px !important; line-height: 1.8 !important; }
 html:root[data-theme] body #page-quran .quran-pills { flex-direction: row-reverse !important; margin: 0 6px 2px !important; }
 html:root[data-theme] body #page-quran .quran-pill { font-size: 13px !important; }
-html:root[data-theme] body #page-quran .quran-pageno { margin-top: 4px !important; }
+html:root[data-theme] body #page-quran .quran-pageno { margin-top: auto !important; }
 html:root[data-theme] body #page-quran .quran-end { font-size: .66em !important; }
-html:root[data-theme] body #page-quran .quran-text { text-align-last: center !important; }
+html:root[data-theme] body #page-quran .quran-text { text-align-last: right !important; }
 html:root[data-theme] body #page-quran .quran-read-confirm { display: none !important; }
 
 /* Original rosette marker geometry (own SVG, no font glyph) */

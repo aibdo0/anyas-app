@@ -5,7 +5,7 @@ html:root[data-theme] body:has(#page-quran.active) { background: #f5eedc !import
 html:root[data-theme="dark"] body:has(#page-quran.active) { background: #17110a !important; }
 html:root[data-theme] body #page-quran.active { background: #f5eedc !important; min-height: 100dvh; }
 html:root[data-theme="dark"] body #page-quran.active { background: #17110a !important; }
-html:root[data-theme] body #page-quran .quran-text { font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif !important; font-size: var(--quran-fs, 20.5px) !important; line-height: 1.75 !important; word-spacing: 0 !important; text-align: justify !important; text-align-last: center !important; }
+html:root[data-theme] body #page-quran .quran-text { font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif !important; font-size: var(--quran-fs, 20.5px) !important; line-height: 1.75 !important; word-spacing: 0 !important; text-align: right !important; text-align-last: right !important; }
 html:root[data-theme] body #page-quran .quran-end { min-width: 1.7em !important; height: 1.7em !important; line-height: 1.75em !important; margin: 0 2px !important; font-size: .56em !important; }
 html:root[data-theme] body #page-quran .quran-page { padding: 4px 10px 0 !important; margin: 0 -8px !important; }
 html:root[data-theme] body #page-quran { padding-bottom: calc(var(--nav-height, 76px) + 20px + env(safe-area-inset-bottom, 0px)) !important; }

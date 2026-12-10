@@ -507,7 +507,10 @@
     while (s <= 114 && (s < en[0] || (s === en[0] && a < en[1]))) {
       var n = Q.ayahs[s - 1].length;
       if (a === 1) {
-        body += '<div class="quran-surah-banner">سورة ' + Q.names[s - 1] + "</div>" + (s !== 1 && s !== 9 ? '<p class="quran-bism">' + BISM + "</p>" : "");
+        // اسم السورة مكتوب في شريط الوجه أعلاه، فلا نكرّره للوجه نفسه؛
+        // ونبقيه للسورة التي تبدأ في وسط الوجه.
+        if (s !== st[0]) body += '<div class="quran-surah-banner">سورة ' + Q.names[s - 1] + "</div>";
+        if (s !== 1 && s !== 9) body += '<p class="quran-bism">' + BISM + "</p>";
       }
       var txt = "";
       for (; a <= n && (s < en[0] || a < en[1]); a++) {
@@ -515,7 +518,7 @@
         var shift = 0;
         if (a === 1 && s !== 1 && s !== 9 && t.indexOf(BISM + " ") === 0) { t = t.slice(BISM.length + 1); shift = Array.from(BISM).length + 1; }
         if (tjOn() && window.ANIAS_TAJWEED) t = tjHtml(s, a, t, shift);
-        var one = '<span class="quran-ayah" data-s="' + s + '" data-a="' + a + '">' + t + ' <span class="quran-end">' + ar(a) + "</span>" + (isSajda(s, a) ? '<span class="quran-sajda" title="موضع سجدة تلاوة">\u06E9</span>' : "") + (getNote(s + ":" + a) ? '<span class="quran-notedot" title="لديك ملاحظة"></span>' : "") + "</span> ";
+        var one = '<span class="quran-ayah" data-s="' + s + '" data-a="' + a + '">' + t + '\u2060<span class="quran-end">' + ar(a) + "</span>" + (isSajda(s, a) ? '<span class="quran-sajda" title="موضع سجدة تلاوة">\u06E9</span>' : "") + (getNote(s + ":" + a) ? '<span class="quran-notedot" title="لديك ملاحظة"></span>' : "") + "</span> ";
         if (viewMode() === "verse") body += '<div class="quran-vcard"><p class="quran-text">' + one + '</p><div class="quran-vref">سورة ' + Q.names[s - 1] + " · آية " + ar(a) + "</div></div>";
         else txt += one;
       }
@@ -574,6 +577,56 @@
   // ملء الوجه: كل صفحة تأخذ الصندوق نفسه، فيقف أول سطر وآخر سطر ورقم الصفحة في المكان نفسه على كل وجه.
   // نختار حجم الخط ثم نضبط تباعد الأسطر ليملأ المساحة المتاحة بين الشرائح ورقم الصفحة بالضبط،
   // مع حد أعلى للتباعد حتى لا تبدو الصفحة القصيرة مفرغة، وحد أدنى حتى لا تتلاصق الأسطر.
+  // إيقاع ثابت لكل المصحف: حجم خط واحد وتباعد أسطر واحد على كل وجه،
+  // يُختار من أكثف الصفحات، فالصفحة القصيرة تترك الفراغ أسفلها ولا تفرّق كلماتها.
+  var PITCH = 2.2;
+  var GLOBAL = { key: "", f: 0 };
+
+  function textNodesOf(art) { return Array.prototype.slice.call(art.querySelectorAll(".quran-text")); }
+
+  function measureFit(art, pitch) {
+    var paras = textNodesOf(art);
+    if (!paras.length) return 0;
+    var pageno = art.querySelector(".quran-pageno");
+    var setF = function (f) { paras.forEach(function (e) { e.style.setProperty("font-size", f.toFixed(2) + "px", "important"); }); };
+    var setLh = function (v) { paras.forEach(function (e) { e.style.setProperty("line-height", v.toFixed(2) + "px", "important"); }); };
+    var availNow = function () {
+      if (!pageno) return Math.max(140, art.clientHeight - 60);
+      return Math.max(140, pageno.getBoundingClientRect().top - 6 - paras[0].getBoundingClientRect().top);
+    };
+    var textH = function () { return paras.reduce(function (n, e) { return n + e.offsetHeight; }, 0); };
+    var lo = 10, hi = 46, mid, i;
+    for (i = 0; i < 11; i++) {
+      mid = (lo + hi) / 2;
+      setF(mid); setLh(mid * pitch);
+      if (textH() <= availNow()) lo = mid; else hi = mid;
+    }
+    setF(lo); setLh(lo * pitch);
+    return lo;
+  }
+
+  // أكثف الأوجه في المصحف (بعدد الحروف) هي التي تحدّد حجم الخط للجميع.
+  var DENSE_PAGES = [552, 565, 117];
+
+  function globalFont() {
+    var rd = $("quranReader");
+    if (!rd) return 0;
+    var key = frameHeight() + "x" + Math.round(rd.clientWidth);
+    if (GLOBAL.key === key && GLOBAL.f) return GLOBAL.f;
+    var temps = [], f = Infinity;
+    DENSE_PAGES.forEach(function (pg) {
+      var a = pageArticle(pg);
+      rd.appendChild(a);
+      temps.push(a);
+      var v = measureFit(a, PITCH);
+      if (v > 0 && v < f) f = v;
+    });
+    temps.forEach(function (a) { if (a.parentNode) a.parentNode.removeChild(a); });
+    if (!isFinite(f)) f = 0;
+    GLOBAL = { key: key, f: f };
+    return f;
+  }
+
   function fitPageFrame(art) {
     var page = $("page-quran");
     art = art || document.querySelector("#quranReader .quran-page");
@@ -583,67 +636,35 @@
     var H = frameHeight();
     if (!H) return 0;
     page.style.setProperty("--quran-frame-h", H + "px");
-    var paras = Array.prototype.slice.call(art.querySelectorAll(".quran-text"));
+    var paras = textNodesOf(art);
     if (!paras.length) return 0;
-    var pills = art.querySelector(".quran-pills");
-    var pageno = art.querySelector(".quran-pageno");
-    var setF = function (f) { paras.forEach(function (e) { e.style.setProperty("font-size", f.toFixed(2) + "px", "important"); }); };
+    var open = art.classList.contains("quran-open");
+    var pitch = open ? 2.35 : PITCH;
+    var f = measureFit(art, pitch);
+    if (!open) {
+      var gf = globalFont();
+      if (gf > 0 && gf < f) f = gf;
+    }
+    var setF = function (v) {
+      paras.forEach(function (e) { e.style.setProperty("font-size", v.toFixed(2) + "px", "important"); });
+      // البسملة وعنوان السورة بمقياس النص نفسه، فلا تظهر أكبر منه على وجه قصير.
+      Array.prototype.forEach.call(art.querySelectorAll(".quran-bism"), function (e) {
+        e.style.setProperty("font-size", v.toFixed(2) + "px", "important");
+        e.style.setProperty("line-height", (v * pitch).toFixed(2) + "px", "important");
+      });
+      Array.prototype.forEach.call(art.querySelectorAll(".quran-surah-banner"), function (e) {
+        e.style.setProperty("font-size", (v * 1.35).toFixed(2) + "px", "important");
+      });
+    };
     var setLh = function (v) { paras.forEach(function (e) { e.style.setProperty("line-height", v.toFixed(2) + "px", "important"); }); };
-    // المساحة المتاحة للنص: الصندوق ناقص الشرائح ورقم الصفحة والفواصل بينها.
-    // الشرائح ورقم الصفحة يتغيّران مع حجم الخط، فتُقاس المساحة المتاحة بعد ضبط الحجم في كل محاولة.
-    var availNow = function () {
-      if (!pageno) return Math.max(140, art.clientHeight - 60);
-      // المساحة الحقيقية = من أعلى أول سطر نصّي إلى رقم الصفحة المثبّت أسفل الصندوق.
-      return Math.max(140, pageno.getBoundingClientRect().top - 6 - paras[0].getBoundingClientRect().top);
-    };
-    var avail = availNow();
-    var linesAt = function (f) {
-      setF(f);
-      setLh(f * 1.9);
-      var h = paras.reduce(function (n, e) { return n + e.offsetHeight; }, 0);
-      return Math.max(1, Math.round(h / (f * 1.9)));
-    };
-    var textH = function () { return paras.reduce(function (n, e) { return n + e.offsetHeight; }, 0); };
-    // ١) أكبر حجم خط يجعل النص يدخل المساحة بتباعد طبيعي.
-    var lo = 10, hi = 46, f, mid;
-    setLh(1.9 * 10);
-    for (var i = 0; i < 12; i++) {
-      mid = (lo + hi) / 2;
-      setF(mid);
-      setLh(mid * 1.9);
-      if (textH() <= availNow()) lo = mid; else hi = mid;
-    }
-    f = Math.max(10, lo);
     setF(f);
-    setLh(f * 1.9);
-    avail = availNow();
-    var n = Math.max(1, Math.round(textH() / (f * 1.9)));
-    // ٢) نوزّع الأسطر على المساحة كلها: التباعد = المساحة ÷ عدد الأسطر، بحد أعلى وأدنى.
-    var lh = avail / n;
-    if (lh > f * 2.4) lh = f * 2.4;
-    if (lh < f * 1.45) lh = f * 1.45;
-    setLh(lh);
-    // لا يتجاوز النص رقم الصفحة في أي حال.
+    setLh(f * pitch);
+    // وجه فيه اسم سورة أو بسمله زائدة قد يطول عن الإطار عند الإيقاع الموحّد، فنصغّره قليلًا بدل أن يُقطع.
     var guard = 0;
-    while (textH() > avail + 1 && lh > f * 1.45 && guard++ < 20) {
-      lh -= 1;
-      setLh(lh);
-    }
-    // تصحيح أخير: نقيس آخر سطر فعليًا ونوزّع أي فراغ متبقٍّ عليه، فيقف آخر سطر عند الحد نفسه على كل وجه.
-    var lastLineBottom = function () {
-      var last = paras[paras.length - 1];
-      var range = document.createRange();
-      range.selectNodeContents(last);
-      var rects = range.getClientRects(), b = 0;
-      for (var k = 0; k < rects.length; k++) if (rects[k].bottom > b) b = rects[k].bottom;
-      return b;
-    };
-    for (var pass = 0; pass < 6; pass++) {
-      var gap = pageno.getBoundingClientRect().top - 6 - lastLineBottom();
-      if (Math.abs(gap) < 1.5 || lh > f * 2.9 || lh < f * 1.4) break;
-      var lineCount = Math.max(2, Math.round(textH() / lh));
-      lh = Math.min(f * 2.9, Math.max(f * 1.4, lh + gap / (lineCount - 1)));
-      setLh(lh);
+    while (art.scrollHeight > H + 1 && f > 8 && guard++ < 24) {
+      f -= 0.25;
+      setF(f);
+      setLh(f * pitch);
     }
     art.dataset.fitted = "1";
     return f;
@@ -657,11 +678,18 @@
     return art;
   }
 
-  function commitPage(pg) {
+  function paintPageLabel(pg) {
     var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
+    if (!Q || !PG || !PG.pages[pg - 1]) return;
     var st = PG.pages[pg - 1];
     $("quranTitle").textContent = "سورة " + Q.names[st[0] - 1];
     $("quranSub").textContent = "صفحة " + ar(pg) + " من ٦٠٤";
+  }
+
+  function commitPage(pg) {
+    var Q = window.ANIAS_QURAN, PG = window.ANIAS_QURAN_PAGES;
+    var st = PG.pages[pg - 1];
+    paintPageLabel(pg);
     setLast({ p: pg, n: Q.names[st[0] - 1] });
     try { if (window.AnyasAndroid && typeof window.AnyasAndroid.syncReading === "function") window.AnyasAndroid.syncReading(pg, Q.names[st[0] - 1]); } catch (e) {}
     paintHomeResume();
@@ -752,6 +780,8 @@
     next.style.transition = "none";
     next.style.transform = "translateX(" + (dir > 0 ? "-100%" : "100%") + ")";
     void next.getBoundingClientRect();
+    // العنوان ورقم الصفحة يتغيّران مع بداية التقليب لا بعد انتهائه، فلا يتأخر الرقم عن الوجه.
+    paintPageLabel(to);
     settleTurn({ el: from, next: next, dir: dir, to: to }, true);
     return true;
   }

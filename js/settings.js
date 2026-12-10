@@ -587,7 +587,8 @@ function setupAudioLibrary() {
     let label = localStorage.getItem(labelKey) || "";
     const labelInput = document.querySelector(`[data-audio-label="${audioId}"]`);
     const labelRow = labelInput ? labelInput.closest(".audio-label-row") : null;
-    const shownName = fileName => label || fileName;
+    // اسم الملف الخام لا يظهر للمستخدم: إما الاسم الذي اختاره، أو «صوت مخصص».
+    const shownName = fileName => label || "صوت مخصص";
 
     const markSaved = (fileName, source) => {
       audio.src = source;
